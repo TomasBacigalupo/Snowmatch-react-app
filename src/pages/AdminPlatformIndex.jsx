@@ -55,6 +55,7 @@ export default function AdminPlatformIndex() {
           name="description"
           content="Snowmatch admin platform for ski schools powered with AI and rental operations—bookings, gear, and teams in one place."
         />
+        <meta name="robots" content="noindex, nofollow" />
         <link rel="canonical" href={`${typeof window !== 'undefined' ? window.location.origin : ''}/index`} />
       </Helmet>
 

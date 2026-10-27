@@ -1,11 +1,6 @@
-# https://www.robotstxt.org/robotstxt.html
+# Admin platform host (app.snowmatch.pro) — pages are noindex via meta tags.
+# Keep crawlable so search engines can see noindex and drop old public URLs.
 User-agent: *
 Allow: /
 
-# Sitemap
-Sitemap: https://snowmatch.pro/sitemap.xml
-
-# Allow all ski trip landing pages
-Allow: /aspen-ski-camp
-Allow: /vail-ski-camp
-Allow: /jackson-hole-ski-camp
+# Do not advertise a sitemap from this app host

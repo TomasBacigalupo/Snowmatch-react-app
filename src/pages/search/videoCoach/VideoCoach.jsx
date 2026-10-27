@@ -101,7 +101,7 @@ export default function VideoCoachLanding() {
                 <meta property="og:description" content={seo.description} />
                 <meta property="og:url" content={seo.url} />
                 <link rel="canonical" href={seo.canonical} />
-                <meta name="robots" content="index, follow" />
+                <meta name="robots" content="noindex, nofollow" />
             </Helmet>
             <JSONLD />
 

@@ -148,6 +148,7 @@ export default function EcommerceTeacherDetails({ isGuest = false }) {
             })}
         </title>
         <meta name="description" content={teacher?.information} />
+        <meta name="robots" content="noindex, nofollow" />
         <meta name="keywords" content="clases de esqui, clases de snowboard, clases de ski, clases de snowboard, clases de esqui, clases de ski, clases de esqui, clases de snowboard, clases de ski, clases de snowboard, clases de esqui, clases de ski" />
         <meta property="og:title" content={teacher?.name} />
         <meta property="og:description" content={teacher?.description} />

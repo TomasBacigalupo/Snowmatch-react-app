@@ -191,9 +191,9 @@ export default function Router() {
 
           ),
           children: [
-            { path: 'instructores/:id', element: <EcommerceTeacherDetails isGuest={true} /> },
-            { path: 'bariloche/esqui/:id', element: <EcommerceProductDetails /> },
-            { path: 'bariloche/snowboard/:id', element: <EcommerceProductDetails /> },
+            { path: 'instructores/:id', element: <Navigate to="/404" replace /> },
+            { path: 'bariloche/esqui/:id', element: <Navigate to="/404" replace /> },
+            { path: 'bariloche/snowboard/:id', element: <Navigate to="/404" replace /> },
           ]
         },
         {
@@ -290,7 +290,7 @@ export default function Router() {
 
           ),
           children: [
-            { path: ':slug', element: <EcommerceTeacherDetails isGuest={true} /> }
+            { path: ':slug', element: <Navigate to="/404" replace /> }
           ]
         },
         {
@@ -302,13 +302,9 @@ export default function Router() {
 
           ),
           children: [
-            { path: 'teacher/:id', element: <EcommerceTeacherDetails isGuest={true} /> },
-            { path: 'product/:id', element: <EcommerceProductDetails /> },
-            { path: 'teacher/:id/products/:productId', element: <EcommerceTeacherProducts /> },
-            {
-              path: 'teacher/:id', element:
-                <EcommerceTeacherDetails isGuest={true} />
-            },
+            { path: 'teacher/:id', element: <Navigate to="/404" replace /> },
+            { path: 'product/:id', element: <Navigate to="/404" replace /> },
+            { path: 'teacher/:id/products/:productId', element: <Navigate to="/404" replace /> },
             {
               path: 'teacher/:id/review', element:
                 <AuthGuard>
@@ -316,10 +312,7 @@ export default function Router() {
                 </AuthGuard>
             },
             {
-              path: 'teacher/:id/hire', element:
-                <AuthGuard>
-                  <EcommerceCheckoutTeacher />
-                </AuthGuard>
+              path: 'teacher/:id/hire', element: <Navigate to="/404" replace />
             },
             {
               path: 'product/:id/hire', element:
@@ -571,35 +564,28 @@ export default function Router() {
           children: [
             { path: 'video-onboarding', element: <VideoOnboardingPage /> },
             { element: <AdminPlatformIndex />, index: true },
-            {
-              path: 'ai',
-              element: isMobile ? <Navigate to="/match/videoCoach/upload" replace /> : <HomePage />,
-            },
-            { path: 'profile/:slug', element: <EcommerceTeacherDetails isGuest={true} /> },
-            {
-              path: 'profile/:slug/hire', element:
-                <AuthGuard>
-                  <EcommerceCheckoutTeacher />
-                </AuthGuard>
-            },
-            { path: 'all-teachers', element: <AllTeachers /> },
-            { path: 'escuela-de-esqui-y-snowboard', element: <SnowMatchLanding /> },
-            { path: 'tips-esqui-snowboard/:tip', element: <SnowMatchLanding /> },
-            { path: 'heliski', element: <HeliSki /> },
-            { path: 'aspen-ski-camp', element: <AspenSkiCamp /> },
-            { path: 'vail-ski-camp', element: <VailSkiCamp /> },
-            { path: 'jackson-hole-ski-camp', element: <JacksonHoleSkiCamp /> },
-            { path: 'about-us', element: <About /> },
-            { path: 'video-coach', element: <VideoCoach /> },
-            { path: ':lng/video-coach', element: <VideoCoach /> },
-            { path: 'contact-us', element: <Contact /> },
-            { path: 'faqs', element: <Faqs /> },
-            { path: 'instructor', element: <InstructorLanding /> },
-            { path: 'enterprise', element: <EnterpriseLanding /> },
-            { path: 'agencias', element: <TravelAgencyLanding /> },
-            { path: ':resort/:discipline/:type', element: <SearchPage /> },
-            { path: ':resort/:discipline', element: <SearchPage /> },
-            { path: ':resort', element: <SearchPage /> },
+            { path: 'ai', element: <Navigate to="/404" replace /> },
+            // Public marketplace routes disabled on admin platform host
+            { path: 'profile/:slug', element: <Navigate to="/404" replace /> },
+            { path: 'profile/:slug/hire', element: <Navigate to="/404" replace /> },
+            { path: 'all-teachers', element: <Navigate to="/404" replace /> },
+            { path: 'escuela-de-esqui-y-snowboard', element: <Navigate to="/404" replace /> },
+            { path: 'tips-esqui-snowboard/:tip', element: <Navigate to="/404" replace /> },
+            { path: 'heliski', element: <Navigate to="/404" replace /> },
+            { path: 'aspen-ski-camp', element: <Navigate to="/404" replace /> },
+            { path: 'vail-ski-camp', element: <Navigate to="/404" replace /> },
+            { path: 'jackson-hole-ski-camp', element: <Navigate to="/404" replace /> },
+            { path: 'about-us', element: <Navigate to="/404" replace /> },
+            { path: 'video-coach', element: <Navigate to="/404" replace /> },
+            { path: ':lng/video-coach', element: <Navigate to="/404" replace /> },
+            { path: 'contact-us', element: <Navigate to="/404" replace /> },
+            { path: 'faqs', element: <Navigate to="/404" replace /> },
+            { path: 'instructor', element: <Navigate to="/404" replace /> },
+            { path: 'enterprise', element: <Navigate to="/404" replace /> },
+            { path: 'agencias', element: <Navigate to="/404" replace /> },
+            { path: ':resort/:discipline/:type', element: <Navigate to="/404" replace /> },
+            { path: ':resort/:discipline', element: <Navigate to="/404" replace /> },
+            { path: ':resort', element: <Navigate to="/404" replace /> },
           ],
         },
         {
@@ -611,24 +597,24 @@ export default function Router() {
               element: isMobile ? <Navigate to="/match/videoCoach/upload" replace /> : <Navigate to="/es" replace />,
               index: true
             },
-            { path: 'all-teachers', element: <AllTeachers /> },
-            { path: 'heliski', element: <HeliSki /> },
-            { path: 'en/heliski', element: <HeliSki /> },
-            { path: 'escuela-de-esqui-y-snowboard', element: <SnowMatchLanding /> },
-            { path: 'tips-esqui-snowboard/:tip', element: <SnowMatchLanding /> },
-            { path: 'clases-de-ski-bariloche', element: <HomePageBariloche /> },
-            { path: 'clases-de-ski-lago-hermoso', element: <HomePageLagoHermoso /> },
-            { path: 'aspen-ski-camp', element: <AspenSkiCamp /> },
-            { path: 'vail-ski-camp', element: <VailSkiCamp /> },
-            { path: 'jackson-hole-ski-camp', element: <JacksonHoleSkiCamp /> },
-            { path: ':resort/:discipline/:type', element: <SearchPage /> },
-            { path: ':resort/:discipline', element: <SearchPage /> },
-            { path: ':resort', element: <SearchPage /> },
-            { path: 'about-us', element: <About /> },
-            { path: 'video-coach', element: <VideoCoach /> },
-            { path: ':lng/video-coach', element: <VideoCoach /> },
-            { path: 'contact-us', element: <Contact /> },
-            { path: 'faqs', element: <Faqs /> },
+            { path: 'all-teachers', element: <Navigate to="/404" replace /> },
+            { path: 'heliski', element: <Navigate to="/404" replace /> },
+            { path: 'en/heliski', element: <Navigate to="/404" replace /> },
+            { path: 'escuela-de-esqui-y-snowboard', element: <Navigate to="/404" replace /> },
+            { path: 'tips-esqui-snowboard/:tip', element: <Navigate to="/404" replace /> },
+            { path: 'clases-de-ski-bariloche', element: <Navigate to="/404" replace /> },
+            { path: 'clases-de-ski-lago-hermoso', element: <Navigate to="/404" replace /> },
+            { path: 'aspen-ski-camp', element: <Navigate to="/404" replace /> },
+            { path: 'vail-ski-camp', element: <Navigate to="/404" replace /> },
+            { path: 'jackson-hole-ski-camp', element: <Navigate to="/404" replace /> },
+            { path: ':resort/:discipline/:type', element: <Navigate to="/404" replace /> },
+            { path: ':resort/:discipline', element: <Navigate to="/404" replace /> },
+            { path: ':resort', element: <Navigate to="/404" replace /> },
+            { path: 'about-us', element: <Navigate to="/404" replace /> },
+            { path: 'video-coach', element: <Navigate to="/404" replace /> },
+            { path: ':lng/video-coach', element: <Navigate to="/404" replace /> },
+            { path: 'contact-us', element: <Navigate to="/404" replace /> },
+            { path: 'faqs', element: <Navigate to="/404" replace /> },
           ],
         },
         { path: '*', element: <Navigate to="/404" replace /> },

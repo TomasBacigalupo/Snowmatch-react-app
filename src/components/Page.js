@@ -10,6 +10,7 @@ const Page = forwardRef(({ children, title = '', meta, ...other }, ref) => (
   <>
     <Helmet>
       <title>{`${title} | SnowMatch`}</title>
+      <meta name="robots" content="noindex, nofollow" />
       {meta}
     </Helmet>
 

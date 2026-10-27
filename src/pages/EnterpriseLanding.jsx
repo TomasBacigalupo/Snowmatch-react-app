@@ -589,7 +589,7 @@ ${formData.message || 'Sin mensaje adicional'}
         <meta name="description" content={seoData.description} />
         <meta name="keywords" content={seoData.keywords} />
         <meta name="author" content="Snowmatch" />
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content="noindex, nofollow" />
         <meta name="language" content="es" />
         <meta name="revisit-after" content="7 days" />
         

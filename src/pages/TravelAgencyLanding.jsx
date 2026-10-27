@@ -616,7 +616,7 @@ Hola, me interesa conocer más sobre los servicios de Snowmatch para agencias de
         <meta name="description" content={seoData.description} />
         <meta name="keywords" content={seoData.keywords} />
         <meta name="author" content="Snowmatch" />
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content="noindex, nofollow" />
         <meta name="language" content={i18n.language || 'es'} />
         <meta name="revisit-after" content="7 days" />
         

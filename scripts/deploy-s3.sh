@@ -46,7 +46,9 @@ aws_s3_sync \
   --exclude "service-worker.js" \
   --exclude "manifest.json"
 
+# --delete so stale prerendered HTML (e.g. en/profile/*/index.html) is removed
 aws_s3_sync \
+  --delete \
   --exclude "*" \
   --include "*.html" \
   --cache-control "no-cache, no-store, must-revalidate"

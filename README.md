@@ -4,6 +4,8 @@ This project was bootstrapped with [Create React App](https://github.com/faceboo
 
 https://docs-minimals.vercel.app/introduction
 
+Identity verification (email / WhatsApp) is currently **non-blocking** so login can reach `/dashboard` without the “Validar identidad” wall. See [IDENTITY_VERIFICATION_README.md](./IDENTITY_VERIFICATION_README.md).
+
 ## 1.Install
 
 ### npm

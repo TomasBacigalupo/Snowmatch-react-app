@@ -20,6 +20,11 @@ import { isValidToken } from '../utils/jwt';
 
 // ----------------------------------------------------------------------
 
+// Opt-in gate. Default false so unverified users can reach /dashboard.
+// See IDENTITY_VERIFICATION_README.md — re-enable when email/WhatsApp delivery is solid.
+const REQUIRE_IDENTITY_VERIFICATION =
+  process.env.REACT_APP_REQUIRE_IDENTITY_VERIFICATION === 'true';
+
 AuthGuard.propTypes = {
   children: PropTypes.node,
 };
@@ -64,18 +69,21 @@ export default function AuthGuard({ children }) {
     return <Login />;
   }
 
-  // If user is authenticated but not verified
-  if (isAuthenticated && !emailVerified && !phoneVerified ) {
+  // Optional identity gate — off by default while verification delivery is improved.
+  if (
+    REQUIRE_IDENTITY_VERIFICATION &&
+    isAuthenticated &&
+    !emailVerified &&
+    !phoneVerified
+  ) {
     console.log('AuthGuard: User authenticated but not verified', { pathname, emailVerified, phoneVerified });
 
     if (pathname !== requestedLocation) {
       setRequestedLocation(pathname);
     }
-    if(!emailVerified && !phoneVerified){
-      console.log('AuthGuard: Redirecting to verification page');
-      return <PageVerifyWhatsApp />;
-    }
-  }  
+    console.log('AuthGuard: Redirecting to verification page');
+    return <PageVerifyWhatsApp />;
+  }
 
 
   // If user is authenticated and verified, or on registration page, allow access

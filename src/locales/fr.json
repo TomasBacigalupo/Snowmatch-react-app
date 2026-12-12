@@ -1023,81 +1023,89 @@
     },
     "teacherImageAlt": "Photo de profil de l'instructeur {{name}} - Instructeur certifié de ski et snowboard sur SnowMatch",
     "videoCoachLanding": {
-      "title": "VideoCoach : corrections par IA et pros",
-      "subtitle": "Téléchargez votre vidéo et recevez des commentaires en quelques minutes.",
-      "cta": "Accéder à VideoCoach"
-    }
-    ,
+        "title": "VideoCoach : corrections par IA et pros",
+        "subtitle": "Téléchargez votre vidéo et recevez des commentaires en quelques minutes.",
+        "cta": "Accéder à VideoCoach"
+    },
     "videoCoachPage": {
-      "seo": {
-        "title": "SnowMatch VideoCoach | Téléchargez votre vidéo et recevez des retours en minutes",
-        "description": "Téléchargez votre vidéo de ski ou de snowboard et recevez des retours de Snow (notre IA). Abonnez-vous à Premium et obtenez des corrections d'instructeurs certifiés en moins d'une heure dans n'importe quelle station.",
-        "keywords": "VideoCoach, analyse vidéo ski, analyse snowboard, IA neige, retour ski, instructeurs certifiés"
-      },
-      "hero": {
-        "title": "SnowMatch VideoCoach",
-        "subtitle": "Téléchargez votre vidéo. Recevez des retours de notre IA Snow. Abonnez-vous à Premium et obtenez des corrections d'instructeurs certifiés en moins d'une heure.",
-        "ctaUpload": "Télécharger ma vidéo",
-        "ctaInstructor": "Êtes-vous instructeur ? Corriger des élèves",
-        "chips": {
-          "aiFeedback": "Retour IA",
-          "proUnder1h": "Pro en < 1h",
-          "anyResort": "Dans n'importe quelle station"
+        "seo": {
+            "title": "SnowMatch VideoCoach | Téléchargez votre vidéo et recevez des retours en minutes",
+            "description": "Téléchargez votre vidéo de ski ou de snowboard et recevez des retours de Snow (notre IA). Abonnez-vous à Premium et obtenez des corrections d'instructeurs certifiés en moins d'une heure dans n'importe quelle station.",
+            "keywords": "VideoCoach, analyse vidéo ski, analyse snowboard, IA neige, retour ski, instructeurs certifiés"
+        },
+        "hero": {
+            "title": "SnowMatch VideoCoach",
+            "subtitle": "Téléchargez votre vidéo. Recevez des retours de notre IA Snow. Abonnez-vous à Premium et obtenez des corrections d'instructeurs certifiés en moins d'une heure.",
+            "ctaUpload": "Télécharger ma vidéo",
+            "ctaInstructor": "Êtes-vous instructeur ? Corriger des élèves",
+            "chips": {
+                "aiFeedback": "Retour IA",
+                "proUnder1h": "Pro en < 1h",
+                "anyResort": "Dans n'importe quelle station"
+            }
+        },
+        "examples": {
+            "tag": "Exemple réel",
+            "carving": "Carving • Intermédiaire-Avancé",
+            "bumps": "Bumps • Intermédiaire",
+            "braking": "Freinage • Débutant"
+        },
+        "howItWorks": {
+            "title": "Comment ça marche",
+            "steps": [
+                {
+                    "title": "1. Téléchargez votre vidéo",
+                    "description": "Choisissez un clip de 20–40s où votre corps entier est visible pendant le mouvement."
+                },
+                {
+                    "title": "2. Snow (IA) vous donne un retour",
+                    "description": "Recevez une analyse automatique avec points clés et recommandations."
+                },
+                {
+                    "title": "3. Premium : Retour humain",
+                    "description": "Des instructeurs certifiés vous corrigent en moins d'une heure, où que vous soyez."
+                }
+            ],
+            "cta": "Télécharger ma première vidéo"
+        },
+        "success": {
+            "title": "Cas de réussite",
+            "items": [
+                {
+                    "name": "Camila — Catedral",
+                    "text": "J'ai plus progressé en une semaine que tout l'hiver dernier."
+                },
+                {
+                    "name": "Guido — La Hoya",
+                    "text": "Les points clés de Snow ont structuré ma technique."
+                },
+                {
+                    "name": "Mariana — Chapelco",
+                    "text": "Le ProCheck en moins d'une heure a été excellent."
+                }
+            ]
+        },
+        "feed": {
+            "title": "Vidéos des utilisateurs",
+            "viewMore": "Voir plus de vidéos",
+            "likes": "J'aime",
+            "comments": "Commentaires",
+            "aiScore": "Snow",
+            "loading": "Chargement..."
+        },
+        "finalCta": {
+            "title": "Prêt à améliorer votre technique",
+            "subtitle": "Téléchargez votre vidéo maintenant et recevez des retours en minutes",
+            "ctaUpload": "Télécharger ma vidéo",
+            "ctaInstructor": "Je suis instructeur : Je veux corriger"
+        },
+        "jsonld": {
+            "name": "Comment fonctionne SnowMatch VideoCoach",
+            "description": "Téléchargez votre vidéo et recevez un retour automatique de l'IA et des corrections Premium d'instructeurs certifiés.",
+            "step1": "Téléchargez votre vidéo",
+            "step2": "Recevez un retour de l'IA (Snow)",
+            "step3": "Premium : Correction d'un instructeur"
         }
-      },
-      "examples": {
-        "tag": "Exemple réel",
-        "carving": "Carving • Intermédiaire-Avancé",
-        "bumps": "Bumps • Intermédiaire",
-        "braking": "Freinage • Débutant"
-      },
-      "howItWorks": {
-        "title": "Comment ça marche",
-        "steps": [
-          {
-            "title": "1. Téléchargez votre vidéo",
-            "description": "Choisissez un clip de 20–40s où votre corps entier est visible pendant le mouvement."
-          },
-          {
-            "title": "2. Snow (IA) vous donne un retour",
-            "description": "Recevez une analyse automatique avec points clés et recommandations."
-          },
-          {
-            "title": "3. Premium : Retour humain",
-            "description": "Des instructeurs certifiés vous corrigent en moins d'une heure, où que vous soyez."
-          }
-        ],
-        "cta": "Télécharger ma première vidéo"
-      },
-      "success": {
-        "title": "Cas de réussite",
-        "items": [
-          { "name": "Camila — Catedral", "text": "J'ai plus progressé en une semaine que tout l'hiver dernier." },
-          { "name": "Guido — La Hoya", "text": "Les points clés de Snow ont structuré ma technique." },
-          { "name": "Mariana — Chapelco", "text": "Le ProCheck en moins d'une heure a été excellent." }
-        ]
-      },
-      "feed": {
-        "title": "Vidéos des utilisateurs",
-        "viewMore": "Voir plus de vidéos",
-        "likes": "J'aime",
-        "comments": "Commentaires",
-        "aiScore": "Snow",
-        "loading": "Chargement..."
-      },
-      "finalCta": {
-        "title": "Prêt à améliorer votre technique",
-        "subtitle": "Téléchargez votre vidéo maintenant et recevez des retours en minutes",
-        "ctaUpload": "Télécharger ma vidéo",
-        "ctaInstructor": "Je suis instructeur : Je veux corriger"
-      },
-      "jsonld": {
-        "name": "Comment fonctionne SnowMatch VideoCoach",
-        "description": "Téléchargez votre vidéo et recevez un retour automatique de l'IA et des corrections Premium d'instructeurs certifiés.",
-        "step1": "Téléchargez votre vidéo",
-        "step2": "Recevez un retour de l'IA (Snow)",
-        "step3": "Premium : Correction d'un instructeur"
-      }
     },
     "resortsAndLessons": {
         "title": "Stations et Cours",
@@ -1340,5 +1348,196 @@
             "location": "San Martín de los Andes, Patagonie Argentine"
         },
         "copyright": "Tous droits réservés."
+    },
+    "schoolPlatform": {
+        "seo": {
+            "title": "Snowmatch pour les écoles de ski",
+            "description": "Logiciel pour écoles de ski : vendez et gérez les cours, calendriers moniteurs, réservations et finances. L’école garde ses clients et moniteurs."
+        },
+        "nav": {
+            "hoy": "Aujourd’hui",
+            "calendario": "Calendrier",
+            "reservas": "Réservations",
+            "finanzas": "Finances",
+            "signIn": "Connexion"
+        },
+        "hero": {
+            "eyebrow": "Logiciel pour écoles de ski",
+            "title": "Vendez, opérez et gardez vos clients",
+            "subtitle": "Réservation sur le web, l’app ou WhatsApp. Les moniteurs confirment le calendrier. L’école voit la journée, les réservations et l’argent.",
+            "ctaPrimary": "Connexion",
+            "ctaSecondary": "Voir le produit"
+        },
+        "stage": {
+            "eyebrow": "La journée de l’école",
+            "title": "Tout pour opérer sur la neige",
+            "hoy": {
+                "title": "Aujourd’hui : qui enseigne et ce qui reste à confirmer",
+                "body": "Le tableau du jour montre les cours confirmés, les acceptations en attente et qui est libre. Moins d’allers-retours, plus de piste."
+            },
+            "calendario": {
+                "title": "Un calendrier que le moniteur confirme",
+                "body": "Chaque moniteur voit et accepte son agenda. L’école voit la journée complète : assignés, en attente et blocages."
+            },
+            "reservas": {
+                "title": "Réservations via web, app ou WhatsApp",
+                "body": "Privés, groupes, cliniques et matériel arrivent au même endroit. Le canal n’importe pas : l’école gère une seule file."
+            },
+            "finanzas": {
+                "title": "Prix, encaissements et règlements",
+                "body": "Suivez l’encaissé, le restant dû et ce qui revient à chaque moniteur. Ops et argent dans le même hub."
+            }
+        },
+        "possibilities": {
+            "eyebrow": "Plus du logiciel",
+            "title": "Tout ce dont une école a besoin",
+            "subtitle": "L’école garde ses clients et moniteurs. Le reste du logiciel accompagne l’opération au quotidien.",
+            "items": {
+                "clients": {
+                    "title": "Clients de l’école",
+                    "body": "L’école conserve sa base d’élèves. Historique, contact et prochains cours au même endroit."
+                },
+                "members": {
+                    "title": "Équipe de l’école",
+                    "body": "Membres, inscriptions en attente et cours par moniteur. Qui fait partie de l’équipe et ce qu’il enseigne."
+                },
+                "chat": {
+                    "title": "Chat opérationnel",
+                    "body": "Coordonnez moniteurs et clients sans quitter la plateforme."
+                },
+                "broadcast": {
+                    "title": "Diffuser un cours",
+                    "body": "Proposez un cours ou un créneau à l’équipe quand un horaire doit être couvert."
+                },
+                "discounts": {
+                    "title": "Remises",
+                    "body": "Créez promotions et tarifs spéciaux sans perdre le contrôle de l’opération."
+                },
+                "clinics": {
+                    "title": "Cliniques",
+                    "body": "Organisez cliniques et listes d’intérêt avec les cours privés et de groupe."
+                },
+                "rental": {
+                    "title": "Comptoir location",
+                    "body": "Commandes de matériel et catalogue dans le même admin que les cours, si l’école loue aussi."
+                }
+            }
+        },
+        "close": {
+            "title": "Déjà avec Snowmatch ?",
+            "subtitle": "Ouvrez le tableau de bord pour la journée, les réservations, le calendrier et les finances.",
+            "cta": "Aller à l’admin",
+            "privacy": "Confidentialité",
+            "copyright": "© Snowmatch. Tous droits réservés."
+        },
+        "mock": {
+            "status": {
+                "confirmed": "Confirmé",
+                "pending": "En attente",
+                "own": "Client école"
+            },
+            "hoy": {
+                "title": "Aujourd’hui",
+                "subtitle": "Mardi · Cerro Catedral",
+                "chipConfirmed": "Assigné",
+                "chipPending": "En attente",
+                "chipOwn": "Client école",
+                "row1Title": "Privé · 2 élèves",
+                "row1Meta": "Moniteur A · Demi-journée",
+                "row2Title": "Groupe intermédiaires",
+                "row2Meta": "Moniteur B · Accepter",
+                "row3Title": "App Class · famille",
+                "row3Meta": "Moniteur C · Client de l’école"
+            },
+            "calendario": {
+                "title": "Calendrier",
+                "subtitle": "Moniteur A · Aujourd’hui",
+                "block1": "Privé assigné",
+                "block2": "Acceptation en attente",
+                "block3": "Blocage"
+            },
+            "reservas": {
+                "title": "Réservations",
+                "subtitle": "Entrées du jour",
+                "channelWeb": "Web",
+                "channelApp": "App",
+                "channelWa": "WhatsApp",
+                "channelDesk": "Comptoir",
+                "row1Title": "Privé journée",
+                "row1Meta": "2 adultes · Catedral",
+                "row2Title": "Groupe enfants",
+                "row2Meta": "4 places · matin",
+                "row3Title": "Clinique freeride",
+                "row3Meta": "Intérêt confirmé",
+                "row4Title": "Location ski set",
+                "row4Meta": "Retrait 08:30"
+            },
+            "finanzas": {
+                "title": "Finances",
+                "subtitle": "Résumé du jour",
+                "metric1Label": "Encaissé",
+                "metric1Value": "$ 420.000",
+                "metric2Label": "En attente",
+                "metric2Value": "$ 85.000",
+                "row1Time": "Règlement",
+                "row1Title": "Moniteur A",
+                "row1Meta": "3 cours · prêt à payer",
+                "row2Time": "Paiement",
+                "row2Title": "Privé · Mercado Pago",
+                "row2Meta": "Confirmé",
+                "row3Time": "Prix",
+                "row3Title": "Tarif haute saison",
+                "row3Meta": "Privé demi-journée"
+            }
+        },
+        "teachersApp": {
+            "eyebrow": "App moniteurs",
+            "title": "Vos moniteurs confirment et gèrent la journée depuis le téléphone",
+            "subtitle": "La même app Snowmatch qu’ils utilisent sur la neige : accueil avec la saison, validations en attente, calendrier et offres diffusées.",
+            "features": {
+                "home": {
+                    "title": "Accueil du jour et de la saison",
+                    "body": "Salutation, disponibilité du jour, heures enseignées et la suite. Le moniteur voit l’opération d’un coup d’œil."
+                },
+                "pending": {
+                    "title": "En attente d’approbation",
+                    "body": "Quand l’école assigne un cours, il apparaît dans le carrousel en attente jusqu’à ce que le moniteur l’ouvre et réponde."
+                },
+                "calendar": {
+                    "title": "Calendrier",
+                    "body": "Agenda jour et semaine : privés, groupes, clients propres et blocages—avec les mêmes couleurs que l’admin."
+                },
+                "offers": {
+                    "title": "Offres diffusées",
+                    "body": "Le mégaphone ouvre les cours que l’école a poussés à l’équipe. Accepter ou passer se fait là, pas sur l’accueil."
+                }
+            },
+            "mock": {
+                "greeting": "Bonjour, Ana",
+                "subGreeting": "Votre saison en un coup d’œil",
+                "available": "Disponible",
+                "availableMeta": "Aujourd’hui · toute la journée",
+                "hoursTaught": "Heures enseignées cette saison",
+                "hoursTaughtValue": "86h",
+                "hoursUpcoming": "Heures réservées à venir (saison)",
+                "hoursUpcomingValue": "24h",
+                "pendingApproval": "En attente d’approbation",
+                "calendarLink": "Calendrier",
+                "pendingTitle": "Privé demi-journée",
+                "pendingMeta": "12 mars · 09:00 · Cerro Catedral",
+                "upNext": "À venir",
+                "upNext1Title": "Groupe intermédiaires · Confirmé",
+                "upNext1Meta": "13 mars · 09:00 · 3h · Cerro Catedral",
+                "upNext1Client": "Client A",
+                "upNext2Title": "App Class · famille",
+                "upNext2Meta": "14 mars · 14:00 · 2h · Cerro Catedral",
+                "upNext2Client": "Client B",
+                "tabHome": "Accueil",
+                "tabCalendar": "Calendrier",
+                "tabExplore": "Explorer",
+                "tabMessages": "Messages",
+                "tabProfile": "Profil"
+            }
+        }
     }
 }

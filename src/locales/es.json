@@ -448,7 +448,7 @@
         "clientList": "Agenda de clientes"
     },
     "home": {
-        "videoStats":{
+        "videoStats": {
             "title": "Mejorá con SnowMatch",
             "1": {
                 "total": "160",
@@ -643,7 +643,6 @@
         "title": "Clases de {{discipline}} {{type}} en {{resort}} - Reserva Online | SnowMatch",
         "description": "Instructores certificados, clases privadas y grupales en {{resort}}. ¡Reserva online y evita colas!",
         "keywords": "clases de {{discipline}} {{type}} en {{resort}}, instructores certificados, clases privadas, clases grupales, reserva online",
-        
         "sur": "Sur",
         "ski&snowboard": "Ski y Snowboard",
         "esqui&snowboard": "Esqui y Snowboard",
@@ -674,7 +673,6 @@
         "group": "grupal",
         "groupPlural": "grupales",
         "ski": "ski",
-        
         "snowboard": "snowboard",
         "children": "para niños",
         "childrenPlural": "para niños",
@@ -4271,8 +4269,7 @@
         "title": "VideoCoach: Correcciones por IA y Pros",
         "subtitle": "Subí tu video y recibí feedback en minutos.",
         "cta": "Ir a VideoCoach"
-    }
-    ,
+    },
     "videoCoachPage": {
         "seo": {
             "title": "SnowMatch VideoCoach | Subí tu video y recibí feedback en minutos",
@@ -4317,9 +4314,18 @@
         "success": {
             "title": "Casos de éxito",
             "items": [
-                { "name": "Camila — Catedral", "text": "Mejoré más en una semana que en todo el invierno pasado." },
-                { "name": "Guido — La Hoya", "text": "Los puntos clave de Snow me ordenaron la técnica." },
-                { "name": "Mariana — Chapelco", "text": "El ProCheck en menos de una hora fue un golazo." }
+                {
+                    "name": "Camila — Catedral",
+                    "text": "Mejoré más en una semana que en todo el invierno pasado."
+                },
+                {
+                    "name": "Guido — La Hoya",
+                    "text": "Los puntos clave de Snow me ordenaron la técnica."
+                },
+                {
+                    "name": "Mariana — Chapelco",
+                    "text": "El ProCheck en menos de una hora fue un golazo."
+                }
             ]
         },
         "feed": {
@@ -4505,6 +4511,197 @@
         "CERRO_CATEDRAL": {
             "description": "muy bueno para esquiar",
             "country": "Argentina"
+        }
+    },
+    "schoolPlatform": {
+        "seo": {
+            "title": "Snowmatch para escuelas de ski",
+            "description": "Software para escuelas de ski: vendé y operá clases, calendario de instructores, reservas y finanzas. La escuela conserva sus clientes e instructores."
+        },
+        "nav": {
+            "hoy": "Hoy",
+            "calendario": "Calendario",
+            "reservas": "Reservas",
+            "finanzas": "Finanzas",
+            "signIn": "Ingresar"
+        },
+        "hero": {
+            "eyebrow": "Software para escuelas de ski",
+            "title": "Vendé, operá y conservá tus clientes",
+            "subtitle": "Web, app y WhatsApp para reservar. Los instructores confirman el calendario. La escuela ve el día, las reservas y el dinero.",
+            "ctaPrimary": "Ingresar",
+            "ctaSecondary": "Ver el producto"
+        },
+        "stage": {
+            "eyebrow": "El día de la escuela",
+            "title": "Todo lo que necesitás para operar en la nieve",
+            "hoy": {
+                "title": "Hoy: quién enseña y qué falta confirmar",
+                "body": "El tablero del día muestra clases confirmadas, pendientes de aceptación y quién está libre. Menos ida y vuelta, más pista."
+            },
+            "calendario": {
+                "title": "Calendario que el instructor confirma",
+                "body": "Cada instructor ve y acepta su agenda. La escuela mira el día completo: asignadas, pendientes y bloqueos."
+            },
+            "reservas": {
+                "title": "Reservas desde web, app o WhatsApp",
+                "body": "Privadas, grupales, clínicas y equipos llegan al mismo lugar. El canal no importa: la escuela opera una sola cola."
+            },
+            "finanzas": {
+                "title": "Precios, cobros y liquidaciones",
+                "body": "Seguí lo cobrado, lo pendiente y lo que corresponde a cada instructor. Operación y plata en el mismo hub."
+            }
+        },
+        "possibilities": {
+            "eyebrow": "Más del software",
+            "title": "Todo lo que una escuela necesita",
+            "subtitle": "La escuela conserva sus clientes e instructores. El resto del software acompaña la operación del día a día.",
+            "items": {
+                "clients": {
+                    "title": "Clientes propios",
+                    "body": "La escuela conserva su base de alumnos. Historial, contacto y próximas clases en un solo lugar."
+                },
+                "members": {
+                    "title": "Equipo de la escuela",
+                    "body": "Miembros, pendientes de alta y lecciones por instructor. Quién forma parte y qué está dando."
+                },
+                "chat": {
+                    "title": "Chat operativo",
+                    "body": "Coordiná con instructores y clientes sin salir de la plataforma."
+                },
+                "broadcast": {
+                    "title": "Difundir una clase",
+                    "body": "Publicá una clase o cupo a tu equipo cuando hace falta cubrir un horario."
+                },
+                "discounts": {
+                    "title": "Descuentos",
+                    "body": "Armá promociones y tarifas especiales sin perder el control de la operación."
+                },
+                "clinics": {
+                    "title": "Clínicas",
+                    "body": "Organizá clínicas y listas de interés junto a las clases privadas y grupales."
+                },
+                "rental": {
+                    "title": "Mostrador de rental",
+                    "body": "Pedidos de equipos y catálogo en el mismo admin que las clases, cuando tu escuela también alquila."
+                }
+            }
+        },
+        "close": {
+            "title": "¿Ya formás parte de Snowmatch?",
+            "subtitle": "Entrá al panel para el día, las reservas, el calendario y las finanzas.",
+            "cta": "Ingresar al admin",
+            "privacy": "Privacidad",
+            "copyright": "© Snowmatch. Todos los derechos reservados."
+        },
+        "mock": {
+            "status": {
+                "confirmed": "Confirmada",
+                "pending": "Pendiente",
+                "own": "Propia"
+            },
+            "hoy": {
+                "title": "Hoy",
+                "subtitle": "Martes · Cerro Catedral",
+                "chipConfirmed": "Asignada",
+                "chipPending": "Pendiente",
+                "chipOwn": "Cliente propio",
+                "row1Title": "Privada · 2 alumnos",
+                "row1Meta": "Instructor A · Media jornada",
+                "row2Title": "Grupal intermedios",
+                "row2Meta": "Instructor B · Aceptar",
+                "row3Title": "App Class · familia",
+                "row3Meta": "Instructor C · Cliente de la escuela"
+            },
+            "calendario": {
+                "title": "Calendario",
+                "subtitle": "Instructor A · Hoy",
+                "block1": "Privada asignada",
+                "block2": "Pendiente de aceptar",
+                "block3": "Bloqueo"
+            },
+            "reservas": {
+                "title": "Reservas",
+                "subtitle": "Entradas de hoy",
+                "channelWeb": "Web",
+                "channelApp": "App",
+                "channelWa": "WhatsApp",
+                "channelDesk": "Mostrador",
+                "row1Title": "Privada full day",
+                "row1Meta": "2 adultos · Catedral",
+                "row2Title": "Grupal niños",
+                "row2Meta": "4 cupos · mañana",
+                "row3Title": "Clínica freeride",
+                "row3Meta": "Interés confirmado",
+                "row4Title": "Rental ski set",
+                "row4Meta": "Retiro 08:30"
+            },
+            "finanzas": {
+                "title": "Finanzas",
+                "subtitle": "Resumen del día",
+                "metric1Label": "Cobrado",
+                "metric1Value": "$ 420.000",
+                "metric2Label": "Pendiente",
+                "metric2Value": "$ 85.000",
+                "row1Time": "Liquidación",
+                "row1Title": "Instructor A",
+                "row1Meta": "3 clases · listo para pagar",
+                "row2Time": "Cobro",
+                "row2Title": "Privada · Mercado Pago",
+                "row2Meta": "Confirmado",
+                "row3Time": "Precio",
+                "row3Title": "Tarifa temporada alta",
+                "row3Meta": "Privada media jornada"
+            }
+        },
+        "teachersApp": {
+            "eyebrow": "App de instructores",
+            "title": "Tus teachers confirman y corren el día desde el celular",
+            "subtitle": "La misma app Snowmatch que usan en la nieve: inicio con la temporada, pendientes de aprobación, calendario y ofertas difundidas.",
+            "features": {
+                "home": {
+                    "title": "Inicio del día y la temporada",
+                    "body": "Saludo, disponibilidad de hoy, horas impartidas y lo próximo. El instructor ve su operación de un vistazo."
+                },
+                "pending": {
+                    "title": "Pendiente de aprobación",
+                    "body": "Cuando la escuela asigna una clase, aparece en el carrusel de pendientes hasta que el instructor la abre y responde."
+                },
+                "calendar": {
+                    "title": "Calendario",
+                    "body": "Agenda por día y semana: privadas, grupales, clientes propios y bloqueos, con los mismos colores que el admin."
+                },
+                "offers": {
+                    "title": "Ofertas difundidas",
+                    "body": "El megáfono abre las clases que la escuela publicó al equipo. Aceptar o pasar es ahí, no en el inicio."
+                }
+            },
+            "mock": {
+                "greeting": "Hola, Ana",
+                "subGreeting": "Tu temporada de un vistazo",
+                "available": "Disponible",
+                "availableMeta": "Hoy · todo el día",
+                "hoursTaught": "Horas impartidas esta temporada",
+                "hoursTaughtValue": "86h",
+                "hoursUpcoming": "Horas próximas reservadas (temporada)",
+                "hoursUpcomingValue": "24h",
+                "pendingApproval": "Pendiente de aprobación",
+                "calendarLink": "Calendario",
+                "pendingTitle": "Privada media jornada",
+                "pendingMeta": "12 mar · 09:00 · Cerro Catedral",
+                "upNext": "Próximo",
+                "upNext1Title": "Grupal intermedios · Confirmada",
+                "upNext1Meta": "13 mar · 09:00 · 3hs · Cerro Catedral",
+                "upNext1Client": "Cliente A",
+                "upNext2Title": "App Class · familia",
+                "upNext2Meta": "14 mar · 14:00 · 2hs · Cerro Catedral",
+                "upNext2Client": "Cliente B",
+                "tabHome": "Inicio",
+                "tabCalendar": "Calendario",
+                "tabExplore": "Explorar",
+                "tabMessages": "Mensajes",
+                "tabProfile": "Perfil"
+            }
         }
     }
 }

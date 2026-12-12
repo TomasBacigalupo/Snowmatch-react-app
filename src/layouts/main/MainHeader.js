@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useLocation, Link as RouterLink } from 'react-router-dom';
 // @mui
-import { styled, useTheme } from '@mui/material/styles';
-import { Box, Button, AppBar, Toolbar, Container, Menu, MenuItem } from '@mui/material';
+import { styled, useTheme, alpha } from '@mui/material/styles';
+import { Box, Button, AppBar, Toolbar, Container, Menu, MenuItem, Stack } from '@mui/material';
 // hooks
 import useOffSetTop from '../../hooks/useOffSetTop';
 import useResponsive from '../../hooks/useResponsive';
@@ -12,9 +12,7 @@ import cssStyles from '../../utils/cssStyles';
 import { HEADER } from '../../config';
 // components
 import Logo from '../../components/Logo';
-import Label from '../../components/Label';
 //
-import MenuDesktop from './MenuDesktop';
 import MenuMobile from './MenuMobile';
 import navConfig from './MenuConfig';
 import AccountPopover from '../dashboard/header/AccountPopover';
@@ -23,6 +21,8 @@ import useLocales from 'src/hooks/useLocales';
 import HoverButton from 'src/components/HoverButton';
 import Iconify from 'src/components/Iconify';
 import { snowmatchBookingWhatsAppUrl } from 'src/utils/snowmatchWhatsApp';
+import { PATH_AUTH } from '../../routes/paths';
+import { isSchoolPlatformLandingPath, STAGE_BEATS, SCHOOL_PLATFORM_COLORS as C } from '../../sections/school-platform/constants';
 
 const LANG_PREFIX_PATH = /^\/(es|en|pt|fr)(\/|$)/i;
 
@@ -61,11 +61,12 @@ export default function MainHeader() {
 
   const { pathname } = useLocation();
 
-  const {translate} = useLocales()
+  const { translate } = useLocales();
 
   const isDesktop = useResponsive('up', 'md');
 
   const isHome = pathname === '/';
+  const isSchoolLanding = isSchoolPlatformLandingPath(pathname);
 
   const [tarifasAnchor, setTarifasAnchor] = useState(null);
   const [escuelaAnchor, setEscuelaAnchor] = useState(null);
@@ -74,8 +75,87 @@ export default function MainHeader() {
   const aboutTeamPath = langPrefix ? `${langPrefix}/about-us` : '/about-us';
   const bookWhatsAppHref = snowmatchBookingWhatsAppUrl(translate('languageHome.whatsapp.bookMessage'));
 
+  const schoolNavColor = isOffset ? C.text : C.background;
+
+  if (isSchoolLanding) {
+    return (
+      <AppBar sx={{ boxShadow: 0, bgcolor: 'transparent', paddingTop: 'env(safe-area-inset-top)' }}>
+        <ToolbarStyle
+          disableGutters
+          sx={{
+            color: schoolNavColor,
+            ...(isOffset && {
+              ...cssStyles(theme).bgBlur({ color: C.background, opacity: 0.92 }),
+              height: { md: HEADER.MAIN_DESKTOP_HEIGHT - 16 },
+              color: C.text,
+            }),
+          }}
+        >
+          <Container
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <Logo sx={isOffset ? undefined : { filter: 'brightness(0) invert(1)' }} />
+
+            <Box sx={{ flexGrow: 1 }} />
+
+            {isDesktop && (
+              <Stack direction="row" spacing={0.5} sx={{ mr: 2 }}>
+                {STAGE_BEATS.map((id) => (
+                  <Button
+                    key={id}
+                    color="inherit"
+                    onClick={() => {
+                      const el = document.getElementById(id);
+                      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    sx={{
+                      fontWeight: 600,
+                      color: 'inherit',
+                      opacity: 0.85,
+                      '&:hover': { opacity: 1, bgcolor: alpha(schoolNavColor, 0.08) },
+                    }}
+                  >
+                    {translate(`schoolPlatform.nav.${id}`)}
+                  </Button>
+                ))}
+              </Stack>
+            )}
+
+            <Button
+              component={RouterLink}
+              to={PATH_AUTH.login}
+              variant="contained"
+              sx={{
+                mr: 1,
+                px: 2,
+                fontWeight: 700,
+                boxShadow: 'none',
+                bgcolor: isOffset ? C.black : C.background,
+                color: isOffset ? C.background : C.black,
+                '&:hover': {
+                  boxShadow: 'none',
+                  bgcolor: isOffset ? alpha(C.black, 0.85) : alpha(C.background, 0.9),
+                },
+              }}
+            >
+              {translate('schoolPlatform.nav.signIn')}
+            </Button>
+
+            <LanguagePopover />
+            <AccountPopover />
+          </Container>
+        </ToolbarStyle>
+        {isOffset && <ToolbarShadowStyle />}
+      </AppBar>
+    );
+  }
+
   return (
-    <AppBar sx={{ boxShadow: 0, bgcolor: 'transparent', paddingTop: 'env(safe-area-inset-top)'}}>
+    <AppBar sx={{ boxShadow: 0, bgcolor: 'transparent', paddingTop: 'env(safe-area-inset-top)' }}>
       <ToolbarStyle
         disableGutters
         sx={{
@@ -94,9 +174,6 @@ export default function MainHeader() {
         >
           <Logo />
 
-          {/* <Label color="info" sx={{ ml: 1 }}>
-            v3.3.0
-          </Label> */}
           <Box sx={{ flexGrow: 1 }} />
 
           {langPrefix && (
@@ -217,41 +294,41 @@ export default function MainHeader() {
           >
             {translate('mainHeader.nuestroEquipo')}
           </Button>
-          
-          {/* {pathname === '/' && isDesktop && <MenuDesktop isOffset={isOffset} isHome={isHome} navConfig={navConfig} />} */}
-          {pathname === '/' && !isDesktop && <MenuMobile isOffset={isOffset} isHome={isHome} navConfig={navConfig} />} 
 
-          {pathname === '/' && isDesktop && (
-          <HoverButton
-            component={RouterLink}
-            to={"/match/independent"}
-            variant="contained"
-            sx={{ 
-              marginRight: '15px',
-              marginLeft: '15px'
-           }}
-          >
-            {translate("landingPRO.independent")}
-          </HoverButton>)} 
+          {pathname === '/' && !isDesktop && (
+            <MenuMobile isOffset={isOffset} isHome={isHome} navConfig={navConfig} />
+          )}
 
           {pathname === '/' && isDesktop && (
             <HoverButton
               component={RouterLink}
-              to={"/match"}
+              to="/match/independent"
               variant="contained"
               sx={{
                 marginRight: '15px',
-                marginLeft: '15px'
+                marginLeft: '15px',
               }}
             >
-              {translate("landingPRO.school")}
-            </HoverButton>)}
+              {translate('landingPRO.independent')}
+            </HoverButton>
+          )}
 
-          {/* just for testing */}
+          {pathname === '/' && isDesktop && (
+            <HoverButton
+              component={RouterLink}
+              to="/match"
+              variant="contained"
+              sx={{
+                marginRight: '15px',
+                marginLeft: '15px',
+              }}
+            >
+              {translate('landingPRO.school')}
+            </HoverButton>
+          )}
+
           <LanguagePopover />
-          <AccountPopover/>
-
-          {/* {!isDesktop && <MenuMobile isOffset={isOffset} isHome={isHome} navConfig={navConfig} />} */}
+          <AccountPopover />
         </Container>
       </ToolbarStyle>
       {isOffset && <ToolbarShadowStyle />}

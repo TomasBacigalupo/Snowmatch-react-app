@@ -44,10 +44,13 @@ export default function LanguagePopover() {
   const handleLanguageChange = (languageValue) => {
     const path = location.pathname;
     const prefix = `/${currentLang.value}`;
+    const isLangRoot = path === '/' || path === prefix || path === `${prefix}/`;
 
-    if (path === '/' || path === prefix) {
+    if (isLangRoot) {
+      onChangeLang(languageValue);
       navigate(`/${languageValue}`);
     } else if (path === `${prefix}/ai` || path.startsWith(`${prefix}/ai/`)) {
+      onChangeLang(languageValue);
       navigate(`/${languageValue}${path.slice(prefix.length)}`);
     } else {
       onChangeLang(languageValue);

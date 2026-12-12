@@ -1,147 +1,147 @@
 {
-  "mainHeader": {
-    "nuestroEquipo": "Nossa equipe"
-  },
-  "premiumVideoPlans": {
-    "paymentMethodTitle": "Concluir sua compra",
-    "continueOnWhatsApp": "Continuar no WhatsApp",
-    "cancel": "Cancelar"
-  },
-  "aboutPage": {
-    "pageTitle": "Sobre nós",
-    "hero": {
-      "headline": "Quem somos",
-      "subheadline": "A SnowMatch conecta esquiadores e snowboarders a instrutores certificados e ferramentas para evoluir na neve — de reservar aulas a feedback em vídeo."
+    "mainHeader": {
+        "nuestroEquipo": "Nossa equipe"
     },
-    "what": {
-      "title": "O que é a SnowMatch?",
-      "body": "Facilitamos reservar aulas em grandes estações, receber feedback honesto sobre seu esqui e aprender com treinadores de confiança. Viagem em família ou meta na neve: unimos instrutores e tecnologia num só lugar.",
-      "feature1Title": "Instrutores verificados",
-      "feature1Body": "Perfis, avaliações e certificações para saber com quem você esquia antes de reservar.",
-      "feature2Title": "Estações pelo mundo",
-      "feature2Body": "Dos Andes aos Rockies e aos Alpes — encontre aulas onde você viaja.",
-      "feature3Title": "Vídeo e IA",
-      "feature3Body": "Envie suas descidas e receba feedback estruturado de coaches e das nossas ferramentas de IA.",
-      "cta": "Buscar aulas",
-      "image1Alt": "Esquiador na montanha",
-      "image2Alt": "Paisagem da estação de esqui"
+    "premiumVideoPlans": {
+        "paymentMethodTitle": "Concluir sua compra",
+        "continueOnWhatsApp": "Continuar no WhatsApp",
+        "cancel": "Cancelar"
     },
-    "vision": {
-      "quote": "Acreditamos que todos merecem um coaching claro e honesto — na montanha e em vídeo — para o esqui continuar divertido e o progresso parecer possível.",
-      "imageAlt": "Esqui na montanha"
-    },
-    "team": {
-      "title": "Nossa equipe",
-      "subtitle": "As pessoas por trás da SnowMatch.",
-      "members": {
-        "tomasBacigalupo": {
-          "name": "Tomas Bacigalupo",
-          "role": "Fundador",
-          "subtitle": "Esquiador alpino · Jogos Olímpicos da Juventude",
-          "bio": "Fundador da SnowMatch. Lidera a visão do produto e o Snow, seu instrutor de IA."
+    "aboutPage": {
+        "pageTitle": "Sobre nós",
+        "hero": {
+            "headline": "Quem somos",
+            "subheadline": "A SnowMatch conecta esquiadores e snowboarders a instrutores certificados e ferramentas para evoluir na neve — de reservar aulas a feedback em vídeo."
         },
-        "juanManuelFaccio": {
-          "name": "Juan Manuel Faccio",
-          "role": "Equipe",
-          "subtitle": "",
-          "bio": "Parte da equipe SnowMatch."
+        "what": {
+            "title": "O que é a SnowMatch?",
+            "body": "Facilitamos reservar aulas em grandes estações, receber feedback honesto sobre seu esqui e aprender com treinadores de confiança. Viagem em família ou meta na neve: unimos instrutores e tecnologia num só lugar.",
+            "feature1Title": "Instrutores verificados",
+            "feature1Body": "Perfis, avaliações e certificações para saber com quem você esquia antes de reservar.",
+            "feature2Title": "Estações pelo mundo",
+            "feature2Body": "Dos Andes aos Rockies e aos Alpes — encontre aulas onde você viaja.",
+            "feature3Title": "Vídeo e IA",
+            "feature3Body": "Envie suas descidas e receba feedback estruturado de coaches e das nossas ferramentas de IA.",
+            "cta": "Buscar aulas",
+            "image1Alt": "Esquiador na montanha",
+            "image2Alt": "Paisagem da estação de esqui"
         },
-        "maricuManzano": {
-          "name": "Maricu Manzano",
-          "role": "Equipe",
-          "subtitle": "",
-          "bio": "Parte da equipe SnowMatch."
+        "vision": {
+            "quote": "Acreditamos que todos merecem um coaching claro e honesto — na montanha e em vídeo — para o esqui continuar divertido e o progresso parecer possível.",
+            "imageAlt": "Esqui na montanha"
         },
-        "mathiasPinna": {
-          "name": "Mathias Pinna",
-          "role": "Equipe",
-          "subtitle": "",
-          "bio": "Parte da equipe SnowMatch."
+        "team": {
+            "title": "Nossa equipe",
+            "subtitle": "As pessoas por trás da SnowMatch.",
+            "members": {
+                "tomasBacigalupo": {
+                    "name": "Tomas Bacigalupo",
+                    "role": "Fundador",
+                    "subtitle": "Esquiador alpino · Jogos Olímpicos da Juventude",
+                    "bio": "Fundador da SnowMatch. Lidera a visão do produto e o Snow, seu instrutor de IA."
+                },
+                "juanManuelFaccio": {
+                    "name": "Juan Manuel Faccio",
+                    "role": "Equipe",
+                    "subtitle": "",
+                    "bio": "Parte da equipe SnowMatch."
+                },
+                "maricuManzano": {
+                    "name": "Maricu Manzano",
+                    "role": "Equipe",
+                    "subtitle": "",
+                    "bio": "Parte da equipe SnowMatch."
+                },
+                "mathiasPinna": {
+                    "name": "Mathias Pinna",
+                    "role": "Equipe",
+                    "subtitle": "",
+                    "bio": "Parte da equipe SnowMatch."
+                },
+                "danisa": {
+                    "name": "Danisa",
+                    "role": "Equipe",
+                    "subtitle": "",
+                    "bio": "Parte da equipe SnowMatch."
+                },
+                "tomasSoleno": {
+                    "name": "Tomas Soleño",
+                    "role": "Coach principal",
+                    "subtitle": "Instrutor nível 5 · Patagônia",
+                    "bio": "Instrutor de esqui no Japão, Argentina e Estados Unidos. Lidera coaching e correções."
+                },
+                "fedeMarcachini": {
+                    "name": "Fede Marcachini",
+                    "role": "Equipe",
+                    "subtitle": "",
+                    "bio": "Parte da equipe SnowMatch."
+                },
+                "matiMarcachini": {
+                    "name": "Mati Marcachini",
+                    "role": "Equipe",
+                    "subtitle": "",
+                    "bio": "Parte da equipe SnowMatch."
+                },
+                "juanaPinedo": {
+                    "name": "Juana Pinedo",
+                    "role": "Equipe",
+                    "subtitle": "Instrutora AADIDESS nível 3 — professora em Aspen e Catedral",
+                    "bio": "Parte da equipe SnowMatch."
+                },
+                "cocoEvia": {
+                    "name": "Coco Evia",
+                    "role": "Equipe",
+                    "subtitle": "",
+                    "bio": "Parte da equipe SnowMatch."
+                },
+                "juanaCastroSicneros": {
+                    "name": "Juana Castro Sicneros",
+                    "role": "Equipe",
+                    "subtitle": "Instrutora N3 AADIDESS - PSIA",
+                    "bio": "Parte da equipe SnowMatch."
+                }
+            }
         },
-        "danisa": {
-          "name": "Danisa",
-          "role": "Equipe",
-          "subtitle": "",
-          "bio": "Parte da equipe SnowMatch."
-        },
-        "tomasSoleno": {
-          "name": "Tomas Soleño",
-          "role": "Coach principal",
-          "subtitle": "Instrutor nível 5 · Patagônia",
-          "bio": "Instrutor de esqui no Japão, Argentina e Estados Unidos. Lidera coaching e correções."
-        },
-        "fedeMarcachini": {
-          "name": "Fede Marcachini",
-          "role": "Equipe",
-          "subtitle": "",
-          "bio": "Parte da equipe SnowMatch."
-        },
-        "matiMarcachini": {
-          "name": "Mati Marcachini",
-          "role": "Equipe",
-          "subtitle": "",
-          "bio": "Parte da equipe SnowMatch."
-        },
-        "juanaPinedo": {
-          "name": "Juana Pinedo",
-          "role": "Equipe",
-          "subtitle": "Instrutora AADIDESS nível 3 — professora em Aspen e Catedral",
-          "bio": "Parte da equipe SnowMatch."
-        },
-        "cocoEvia": {
-          "name": "Coco Evia",
-          "role": "Equipe",
-          "subtitle": "",
-          "bio": "Parte da equipe SnowMatch."
-        },
-        "juanaCastroSicneros": {
-          "name": "Juana Castro Sicneros",
-          "role": "Equipe",
-          "subtitle": "Instrutora N3 AADIDESS - PSIA",
-          "bio": "Parte da equipe SnowMatch."
+        "testimonials": {
+            "overline": "Histórias na neve",
+            "title": "O que dizem quem aprende",
+            "intro": "Somos gratos a cada esquiador e família que confia na SnowMatch para reservar uma aula ou aprimorar a técnica.",
+            "readMore": "Fale conosco",
+            "items": [
+                {
+                    "name": "Sofía M.",
+                    "date": "março 2025",
+                    "content": "Reservar em Catedral foi simples e nosso instrutor foi ótimo com as crianças. Vamos usar a SnowMatch de novo na próxima temporada."
+                },
+                {
+                    "name": "James K.",
+                    "date": "fevereiro 2025",
+                    "content": "O feedback em vídeo me ajudou a corrigir a postura de um jeito que as aulas em grupo não conseguiram. Notas claras e rápidas."
+                },
+                {
+                    "name": "Valentina R.",
+                    "date": "janeiro 2025",
+                    "content": "Comparei instrutores, li avaliações e escolhi alguém no meu nível. O fluxo inteiro levou minutos."
+                },
+                {
+                    "name": "Thomas H.",
+                    "date": "dezembro 2024",
+                    "content": "Enfim um só lugar para achar pros certificados nas estações que visitamos. O suporte respondeu na hora."
+                },
+                {
+                    "name": "Lucía P.",
+                    "date": "agosto 2024",
+                    "content": "A SnowMatch facilitou planejar a viagem. Ter tudo num app faz diferença para famílias."
+                },
+                {
+                    "name": "Marco D.",
+                    "date": "julho 2024",
+                    "content": "Instrutores profissionais, reserva fácil e progresso real na neve. Recomendo para quem quer melhorar de verdade."
+                }
+            ]
         }
-      }
     },
-    "testimonials": {
-      "overline": "Histórias na neve",
-      "title": "O que dizem quem aprende",
-      "intro": "Somos gratos a cada esquiador e família que confia na SnowMatch para reservar uma aula ou aprimorar a técnica.",
-      "readMore": "Fale conosco",
-      "items": [
-        {
-          "name": "Sofía M.",
-          "date": "março 2025",
-          "content": "Reservar em Catedral foi simples e nosso instrutor foi ótimo com as crianças. Vamos usar a SnowMatch de novo na próxima temporada."
-        },
-        {
-          "name": "James K.",
-          "date": "fevereiro 2025",
-          "content": "O feedback em vídeo me ajudou a corrigir a postura de um jeito que as aulas em grupo não conseguiram. Notas claras e rápidas."
-        },
-        {
-          "name": "Valentina R.",
-          "date": "janeiro 2025",
-          "content": "Comparei instrutores, li avaliações e escolhi alguém no meu nível. O fluxo inteiro levou minutos."
-        },
-        {
-          "name": "Thomas H.",
-          "date": "dezembro 2024",
-          "content": "Enfim um só lugar para achar pros certificados nas estações que visitamos. O suporte respondeu na hora."
-        },
-        {
-          "name": "Lucía P.",
-          "date": "agosto 2024",
-          "content": "A SnowMatch facilitou planejar a viagem. Ter tudo num app faz diferença para famílias."
-        },
-        {
-          "name": "Marco D.",
-          "date": "julho 2024",
-          "content": "Instrutores profissionais, reserva fácil e progresso real na neve. Recomendo para quem quer melhorar de verdade."
-        }
-      ]
-    }
-  },
-  "homeHero": {
+    "homeHero": {
         "headlinePart1": "Leve seu esqui ao",
         "headlinePart2": "próximo nível.",
         "description": "Melhore sua técnica de esqui, conecte-se com instrutores na sua estação de esqui, ou envie seus vídeos e receba feedback de treinadores certificados.",
@@ -198,115 +198,115 @@
         "keywords": "treinador digital de esqui, análise de vídeo de esqui, melhorar técnica de esqui, aulas de esqui online, coaching de esqui com IA, instrutores certificados de esqui, feedback de esqui, coaching de snowboard, melhoria de técnica de esqui",
         "ogTitle": "SnowMatch - Seu Treinador Digital de Esqui",
         "ogDescription": "Envie seus vídeos de esqui e receba feedback com IA de instrutores certificados. Melhore sua técnica de qualquer lugar do mundo.",
-    "ogImageAlt": "SnowMatch plataforma de treinador digital de esqui - Análise de vídeo IA e coaching profissional"
-  },
-  "languageHome": {
-    "seo": {
-      "title": "SnowMatch — Reserve aulas de esqui e snowboard online | Instrutores certificados",
-      "description": "Encontre e reserve aulas particulares e em grupo de esqui e snowboard nas principais estações. Compare instrutores certificados, veja disponibilidade e confirme em minutos.",
-      "keywords": "aulas de esqui, aulas de snowboard, instrutor de esqui, escola de esqui online, aula particular de esqui, aula em grupo, instrutor certificado, SnowMatch",
-      "ogTitle": "SnowMatch — Aulas de esqui e snowboard na sua estação",
-      "ogDescription": "Busque aulas por estação, nível e data. Instrutores verificados na Argentina, Chile, EUA, Canadá e Europa.",
-      "ogImageAlt": "Aula de esqui — reserve aulas de esqui e snowboard no SnowMatch"
+        "ogImageAlt": "SnowMatch plataforma de treinador digital de esqui - Análise de vídeo IA e coaching profissional"
     },
-    "hero": {
-      "headline": "Sua próxima aula começa aqui",
-      "subheadline": "Busque aulas de esqui e snowboard por estação, compare instrutores certificados e reserve com confiança.",
-      "cta": "Buscar aulas"
+    "languageHome": {
+        "seo": {
+            "title": "SnowMatch — Reserve aulas de esqui e snowboard online | Instrutores certificados",
+            "description": "Encontre e reserve aulas particulares e em grupo de esqui e snowboard nas principais estações. Compare instrutores certificados, veja disponibilidade e confirme em minutos.",
+            "keywords": "aulas de esqui, aulas de snowboard, instrutor de esqui, escola de esqui online, aula particular de esqui, aula em grupo, instrutor certificado, SnowMatch",
+            "ogTitle": "SnowMatch — Aulas de esqui e snowboard na sua estação",
+            "ogDescription": "Busque aulas por estação, nível e data. Instrutores verificados na Argentina, Chile, EUA, Canadá e Europa.",
+            "ogImageAlt": "Aula de esqui — reserve aulas de esqui e snowboard no SnowMatch"
+        },
+        "hero": {
+            "headline": "Sua próxima aula começa aqui",
+            "subheadline": "Busque aulas de esqui e snowboard por estação, compare instrutores certificados e reserve com confiança.",
+            "cta": "Buscar aulas"
+        },
+        "whatsapp": {
+            "bookMessage": "Quero reservar",
+            "bookMessageResort": "Quero reservar — {{resort}}"
+        },
+        "features": {
+            "title": "Por que reservar com o SnowMatch",
+            "card1Title": "Instrutores verificados",
+            "card1Body": "Perfis, avaliações e certificações para você saber com quem vai esquiar antes de reservar.",
+            "card2Title": "Grandes estações",
+            "card2Body": "Dos Andes às Rochosas e aos Alpes — encontre aulas onde você viaja.",
+            "card3Title": "Reserva simples",
+            "card3Body": "Escolha datas, tipo de aula e instrutor em um fluxo pensado para esquiadores e famílias."
+        },
+        "tarifas": {
+            "menuLabel": "Tarifas",
+            "adultos": "Tarifas para adultos",
+            "ninos": "Tarifas para crianças",
+            "equipos": "Tarifas de equipamento",
+            "reservar": "Reservar",
+            "sectionTitle": "Tarifas",
+            "sectionSubtitle": "Escolha uma categoria para ver detalhes e reservar.",
+            "adultosBody": "Os preços de aulas particulares e em grupo para adultos variam conforme a estação, duração e instrutor.",
+            "ninosBody": "Aulas para crianças e famílias — os valores dependem da faixa etária e do formato em cada estação.",
+            "equiposBody": "Aluguel e pacotes de equipamento são oferecidos por cada estação; conectamos você ao fluxo certo.",
+            "requestRateButton": "Solicitar orçamento",
+            "requestRateMessageAdultos": "Gostaria de solicitar um orçamento para aulas de adultos.",
+            "requestRateMessageNinos": "Gostaria de solicitar um orçamento para aulas infantis / em família.",
+            "requestRateMessageEquipos": "Gostaria de solicitar um orçamento para aluguel de equipamento."
+        },
+        "escuela": {
+            "menuLabel": "Escola",
+            "clases": "Aulas",
+            "rental": "Rental",
+            "ninos": "Crianças",
+            "reservar": "Reservar",
+            "sectionTitle": "Escola de esqui e snowboard",
+            "sectionSubtitle": "O que oferecemos nas estações parceiras e como começar.",
+            "clasesBody": "Aulas particulares e em grupo de esqui e snowboard com instrutores certificados — busque por estação, nível e datas.",
+            "rentalBody": "Esquis, botas, pranchas e capacetes no rental de cada estação; os detalhes aparecem no fluxo de reserva.",
+            "ninosBody": "Programas infantis e aulas para famílias — filtre por estação para ver opções por idade e tamanho do grupo.",
+            "requestRateMessageClases": "Gostaria de solicitar um orçamento para aulas de esqui ou snowboard.",
+            "requestRateMessageRental": "Gostaria de solicitar um orçamento para aluguel de equipamento de esqui ou snowboard.",
+            "requestRateMessageNinos": "Gostaria de solicitar um orçamento para aulas infantis ou em família."
+        },
+        "resorts": {
+            "title": "Destinos populares",
+            "subtitle": "Acesse direto a busca de aulas nestas estações.",
+            "cerroCatedral": "Cerro Catedral",
+            "chapelco": "Chapelco",
+            "lasLenas": "Las Leñas",
+            "valleNevado": "Valle Nevado"
+        },
+        "how": {
+            "title": "Como funciona",
+            "step1Title": "Escolha sua estação",
+            "step1Body": "Abra a busca de aulas e selecione a montanha onde você vai esquiar ou andar de snowboard.",
+            "step2Title": "Compare opções",
+            "step2Body": "Filtre por aulas particulares ou em grupo, disciplina e nível conforme seus objetivos.",
+            "step3Title": "Reserve e pronto",
+            "step3Body": "Conclua a reserva e receba a confirmação para o dia da sua aula."
+        },
+        "faq": {
+            "sectionTitle": "Perguntas frequentes",
+            "q1": "O que é o SnowMatch?",
+            "a1": "O SnowMatch é uma plataforma para descobrir e reservar aulas de esqui e snowboard com instrutores certificados em estações parceiras.",
+            "q2": "Posso reservar aulas particulares e em grupo?",
+            "a2": "Sim. A disponibilidade depende da estação e do instrutor; a busca mostra o que está disponível para suas datas.",
+            "q3": "Os instrutores são certificados?",
+            "a3": "Destacamos profissionais certificados e perfis transparentes para você escolher conforme seu nível e estilo.",
+            "q4": "Quais estações são atendidas?",
+            "a4": "Você pode navegar aulas em muitos destinos na Argentina, Chile, Estados Unidos, Canadá e Europa, com mais ao longo do tempo.",
+            "q5": "Há feedback em vídeo?",
+            "a5": "Sim. Você também pode explorar coaching em vídeo assistido por IA na nossa experiência dedicada à análise de técnica."
+        },
+        "bottom": {
+            "title": "Pronto para a neve?",
+            "subtitle": "Busque aulas para sua viagem e garanta um instrutor antes dos teleféricos abrirem.",
+            "contact": "Fale conosco"
+        },
+        "images": {
+            "heroPrimary": "Encostas nevadas em uma estação de esqui",
+            "heroSecondary": "Esquiador em uma aula na neve fresca",
+            "feature1": "Instrutores certificados ensinando na montanha",
+            "feature2": "Estações de esqui nos Andes e além",
+            "feature3": "Reserva fácil de aulas de esqui e snowboard",
+            "howSide": "Família pronta para um dia de esqui",
+            "resortCerroCatedral": "Área de esqui Cerro Catedral",
+            "resortChapelco": "Vistas da montanha Chapelco",
+            "resortLasLenas": "Terreno de esqui Las Leñas",
+            "resortValleNevado": "Esqui alpino em Valle Nevado"
+        }
     },
-    "whatsapp": {
-      "bookMessage": "Quero reservar",
-      "bookMessageResort": "Quero reservar — {{resort}}"
-    },
-    "features": {
-      "title": "Por que reservar com o SnowMatch",
-      "card1Title": "Instrutores verificados",
-      "card1Body": "Perfis, avaliações e certificações para você saber com quem vai esquiar antes de reservar.",
-      "card2Title": "Grandes estações",
-      "card2Body": "Dos Andes às Rochosas e aos Alpes — encontre aulas onde você viaja.",
-      "card3Title": "Reserva simples",
-      "card3Body": "Escolha datas, tipo de aula e instrutor em um fluxo pensado para esquiadores e famílias."
-    },
-    "tarifas": {
-      "menuLabel": "Tarifas",
-      "adultos": "Tarifas para adultos",
-      "ninos": "Tarifas para crianças",
-      "equipos": "Tarifas de equipamento",
-      "reservar": "Reservar",
-      "sectionTitle": "Tarifas",
-      "sectionSubtitle": "Escolha uma categoria para ver detalhes e reservar.",
-      "adultosBody": "Os preços de aulas particulares e em grupo para adultos variam conforme a estação, duração e instrutor.",
-      "ninosBody": "Aulas para crianças e famílias — os valores dependem da faixa etária e do formato em cada estação.",
-      "equiposBody": "Aluguel e pacotes de equipamento são oferecidos por cada estação; conectamos você ao fluxo certo.",
-      "requestRateButton": "Solicitar orçamento",
-      "requestRateMessageAdultos": "Gostaria de solicitar um orçamento para aulas de adultos.",
-      "requestRateMessageNinos": "Gostaria de solicitar um orçamento para aulas infantis / em família.",
-      "requestRateMessageEquipos": "Gostaria de solicitar um orçamento para aluguel de equipamento."
-    },
-    "escuela": {
-      "menuLabel": "Escola",
-      "clases": "Aulas",
-      "rental": "Rental",
-      "ninos": "Crianças",
-      "reservar": "Reservar",
-      "sectionTitle": "Escola de esqui e snowboard",
-      "sectionSubtitle": "O que oferecemos nas estações parceiras e como começar.",
-      "clasesBody": "Aulas particulares e em grupo de esqui e snowboard com instrutores certificados — busque por estação, nível e datas.",
-      "rentalBody": "Esquis, botas, pranchas e capacetes no rental de cada estação; os detalhes aparecem no fluxo de reserva.",
-      "ninosBody": "Programas infantis e aulas para famílias — filtre por estação para ver opções por idade e tamanho do grupo.",
-      "requestRateMessageClases": "Gostaria de solicitar um orçamento para aulas de esqui ou snowboard.",
-      "requestRateMessageRental": "Gostaria de solicitar um orçamento para aluguel de equipamento de esqui ou snowboard.",
-      "requestRateMessageNinos": "Gostaria de solicitar um orçamento para aulas infantis ou em família."
-    },
-    "resorts": {
-      "title": "Destinos populares",
-      "subtitle": "Acesse direto a busca de aulas nestas estações.",
-      "cerroCatedral": "Cerro Catedral",
-      "chapelco": "Chapelco",
-      "lasLenas": "Las Leñas",
-      "valleNevado": "Valle Nevado"
-    },
-    "how": {
-      "title": "Como funciona",
-      "step1Title": "Escolha sua estação",
-      "step1Body": "Abra a busca de aulas e selecione a montanha onde você vai esquiar ou andar de snowboard.",
-      "step2Title": "Compare opções",
-      "step2Body": "Filtre por aulas particulares ou em grupo, disciplina e nível conforme seus objetivos.",
-      "step3Title": "Reserve e pronto",
-      "step3Body": "Conclua a reserva e receba a confirmação para o dia da sua aula."
-    },
-    "faq": {
-      "sectionTitle": "Perguntas frequentes",
-      "q1": "O que é o SnowMatch?",
-      "a1": "O SnowMatch é uma plataforma para descobrir e reservar aulas de esqui e snowboard com instrutores certificados em estações parceiras.",
-      "q2": "Posso reservar aulas particulares e em grupo?",
-      "a2": "Sim. A disponibilidade depende da estação e do instrutor; a busca mostra o que está disponível para suas datas.",
-      "q3": "Os instrutores são certificados?",
-      "a3": "Destacamos profissionais certificados e perfis transparentes para você escolher conforme seu nível e estilo.",
-      "q4": "Quais estações são atendidas?",
-      "a4": "Você pode navegar aulas em muitos destinos na Argentina, Chile, Estados Unidos, Canadá e Europa, com mais ao longo do tempo.",
-      "q5": "Há feedback em vídeo?",
-      "a5": "Sim. Você também pode explorar coaching em vídeo assistido por IA na nossa experiência dedicada à análise de técnica."
-    },
-    "bottom": {
-      "title": "Pronto para a neve?",
-      "subtitle": "Busque aulas para sua viagem e garanta um instrutor antes dos teleféricos abrirem.",
-      "contact": "Fale conosco"
-    },
-    "images": {
-      "heroPrimary": "Encostas nevadas em uma estação de esqui",
-      "heroSecondary": "Esquiador em uma aula na neve fresca",
-      "feature1": "Instrutores certificados ensinando na montanha",
-      "feature2": "Estações de esqui nos Andes e além",
-      "feature3": "Reserva fácil de aulas de esqui e snowboard",
-      "howSide": "Família pronta para um dia de esqui",
-      "resortCerroCatedral": "Área de esqui Cerro Catedral",
-      "resortChapelco": "Vistas da montanha Chapelco",
-      "resortLasLenas": "Terreno de esqui Las Leñas",
-      "resortValleNevado": "Esqui alpino em Valle Nevado"
-    }
-  },
-  "landing": {
+    "landing": {
         "advertisement": {
             "subtitle": "Junte-se à nossa comunidade de esquiadores e snowboarders. Aprenda com os melhores instrutores certificados da Argentina."
         }
@@ -643,12 +643,11 @@
         "dizin": "Dizin",
         "amirsoy": "Amirsoy",
         "tiffindell": "Tiffindell",
-        "las-lenas": "Las Leñas",
+        "las-lenas": "Las Lenas",
         "valle-nevado": "Valle Nevado",
         "cerro-catedral": "Cerro Catedral",
         "portes-du-soleil": "Portes du Soleil",
         "la-plagne": "La Plagne",
-        "meribel": "Meribel",
         "meribel": "Méribel",
         "les-menuires": "Les Menuires",
         "saas-fee": "Saas-Fee",
@@ -846,7 +845,6 @@
         "eLearn": "Envie seu vídeo de {{discipline}} em {{resort}} e receba correções da sua descida",
         "topTeachers": "Os melhores instrutores para aulas de {{discipline}} {{type}} em {{resort}}",
         "guestAgree": "Os clientes do SnowMatch concordam: estes instrutores são altamente qualificados para {{discipline}} {{type}} em {{resort}}",
-        "cerro-catedral": "Cerro Catedral",
         "cerro-chapelco": "Cerro Chapelco",
         "portillo": "Portillo",
         "cerro-la-parva": "Cerro La Parva",
@@ -902,7 +900,6 @@
         "bolson": "Bolson",
         "el-bolson": "El Bolson",
         "las-leñas": "Las Leñas",
-        "las-lenas": "Las Lenas",
         "tierra-del-fuego": "Tierra del Fuego",
         "cerro-castor": "Cerro Castor",
         "castor": "Castor",
@@ -3476,8 +3473,7 @@
         "title": "VideoCoach: correções com IA e profissionais",
         "subtitle": "Envie seu vídeo e receba feedback em minutos.",
         "cta": "Acessar o VideoCoach"
-    }
-    ,
+    },
     "videoCoachPage": {
         "seo": {
             "title": "SnowMatch VideoCoach | Envie seu vídeo e receba feedback em minutos",
@@ -3522,9 +3518,18 @@
         "success": {
             "title": "Casos de sucesso",
             "items": [
-                { "name": "Camila — Catedral", "text": "Melhorei mais em uma semana do que em todo o inverno passado." },
-                { "name": "Guido — La Hoya", "text": "Os pontos-chave da Snow organizaram minha técnica." },
-                { "name": "Mariana — Chapelco", "text": "O ProCheck em menos de uma hora foi incrível." }
+                {
+                    "name": "Camila — Catedral",
+                    "text": "Melhorei mais em uma semana do que em todo o inverno passado."
+                },
+                {
+                    "name": "Guido — La Hoya",
+                    "text": "Os pontos-chave da Snow organizaram minha técnica."
+                },
+                {
+                    "name": "Mariana — Chapelco",
+                    "text": "O ProCheck em menos de uma hora foi incrível."
+                }
             ]
         },
         "feed": {
@@ -3724,6 +3729,197 @@
             "title": "Vídeo Enviado!",
             "message": "Seu vídeo foi enviado para análise profissional. Você receberá seu ProCheck com comentários detalhados nas próximas 24 horas.",
             "goToDashboard": "Ir ao Dashboard"
+        }
+    },
+    "schoolPlatform": {
+        "seo": {
+            "title": "Snowmatch para escolas de ski",
+            "description": "Software para escolas de ski: venda e opere aulas, calendário de instrutores, reservas e finanças. A escola mantém seus clientes e instrutores."
+        },
+        "nav": {
+            "hoy": "Hoje",
+            "calendario": "Calendário",
+            "reservas": "Reservas",
+            "finanzas": "Finanças",
+            "signIn": "Entrar"
+        },
+        "hero": {
+            "eyebrow": "Software para escolas de ski",
+            "title": "Venda, opere e conserve seus clientes",
+            "subtitle": "Web, app e WhatsApp para reservar. Os instrutores confirmam o calendário. A escola vê o dia, as reservas e o dinheiro.",
+            "ctaPrimary": "Entrar",
+            "ctaSecondary": "Ver o produto"
+        },
+        "stage": {
+            "eyebrow": "O dia da escola",
+            "title": "Tudo o que você precisa para operar na neve",
+            "hoy": {
+                "title": "Hoje: quem ensina e o que falta confirmar",
+                "body": "O painel do dia mostra aulas confirmadas, pendentes de aceite e quem está livre. Menos vai e vem, mais pista."
+            },
+            "calendario": {
+                "title": "Calendário que o instrutor confirma",
+                "body": "Cada instrutor vê e aceita a agenda. A escola enxerga o dia inteiro: atribuídas, pendentes e bloqueios."
+            },
+            "reservas": {
+                "title": "Reservas pela web, app ou WhatsApp",
+                "body": "Privadas, grupos, clínicas e equipamentos chegam ao mesmo lugar. O canal não importa: a escola opera uma só fila."
+            },
+            "finanzas": {
+                "title": "Preços, cobranças e liquidações",
+                "body": "Acompanhe o cobrado, o pendente e o que cabe a cada instrutor. Operação e dinheiro no mesmo hub."
+            }
+        },
+        "possibilities": {
+            "eyebrow": "Mais do software",
+            "title": "Tudo o que uma escola precisa",
+            "subtitle": "A escola mantém seus clientes e instrutores. O restante do software apoia a operação do dia a dia.",
+            "items": {
+                "clients": {
+                    "title": "Clientes próprios",
+                    "body": "A escola mantém sua base de alunos. Histórico, contato e próximas aulas em um só lugar."
+                },
+                "members": {
+                    "title": "Equipe da escola",
+                    "body": "Membros, pendentes de entrada e aulas por instrutor. Quem faz parte e o que está dando."
+                },
+                "chat": {
+                    "title": "Chat operacional",
+                    "body": "Coordene com instrutores e clientes sem sair da plataforma."
+                },
+                "broadcast": {
+                    "title": "Divulgar uma aula",
+                    "body": "Publique uma aula ou vaga para a equipe quando um horário precisa ser coberto."
+                },
+                "discounts": {
+                    "title": "Descontos",
+                    "body": "Monte promoções e tarifas especiais sem perder o controle da operação."
+                },
+                "clinics": {
+                    "title": "Clínicas",
+                    "body": "Organize clínicas e listas de interesse junto com aulas privadas e em grupo."
+                },
+                "rental": {
+                    "title": "Balcão de rental",
+                    "body": "Pedidos de equipamentos e catálogo no mesmo admin das aulas, quando a escola também aluga."
+                }
+            }
+        },
+        "close": {
+            "title": "Já faz parte da Snowmatch?",
+            "subtitle": "Entre no painel para o dia, as reservas, o calendário e as finanças.",
+            "cta": "Entrar no admin",
+            "privacy": "Privacidade",
+            "copyright": "© Snowmatch. Todos os direitos reservados."
+        },
+        "mock": {
+            "status": {
+                "confirmed": "Confirmada",
+                "pending": "Pendente",
+                "own": "Próprio"
+            },
+            "hoy": {
+                "title": "Hoje",
+                "subtitle": "Terça · Cerro Catedral",
+                "chipConfirmed": "Atribuída",
+                "chipPending": "Pendente",
+                "chipOwn": "Cliente próprio",
+                "row1Title": "Privada · 2 alunos",
+                "row1Meta": "Instrutor A · Meio período",
+                "row2Title": "Grupo intermediários",
+                "row2Meta": "Instrutor B · Aceitar",
+                "row3Title": "App Class · família",
+                "row3Meta": "Instrutor C · Cliente da escola"
+            },
+            "calendario": {
+                "title": "Calendário",
+                "subtitle": "Instrutor A · Hoje",
+                "block1": "Privada atribuída",
+                "block2": "Pendente de aceite",
+                "block3": "Bloqueio"
+            },
+            "reservas": {
+                "title": "Reservas",
+                "subtitle": "Entradas de hoje",
+                "channelWeb": "Web",
+                "channelApp": "App",
+                "channelWa": "WhatsApp",
+                "channelDesk": "Balcão",
+                "row1Title": "Privada full day",
+                "row1Meta": "2 adultos · Catedral",
+                "row2Title": "Grupo crianças",
+                "row2Meta": "4 vagas · manhã",
+                "row3Title": "Clínica freeride",
+                "row3Meta": "Interesse confirmado",
+                "row4Title": "Rental ski set",
+                "row4Meta": "Retirada 08:30"
+            },
+            "finanzas": {
+                "title": "Finanças",
+                "subtitle": "Resumo do dia",
+                "metric1Label": "Cobrado",
+                "metric1Value": "$ 420.000",
+                "metric2Label": "Pendente",
+                "metric2Value": "$ 85.000",
+                "row1Time": "Liquidação",
+                "row1Title": "Instrutor A",
+                "row1Meta": "3 aulas · pronto para pagar",
+                "row2Time": "Cobrança",
+                "row2Title": "Privada · Mercado Pago",
+                "row2Meta": "Confirmado",
+                "row3Time": "Preço",
+                "row3Title": "Tarifa alta temporada",
+                "row3Meta": "Privada meio período"
+            }
+        },
+        "teachersApp": {
+            "eyebrow": "App de instrutores",
+            "title": "Seus teachers confirmam e tocam o dia pelo celular",
+            "subtitle": "O mesmo app Snowmatch que usam na neve: início com a temporada, pendentes de aprovação, calendário e ofertas divulgadas.",
+            "features": {
+                "home": {
+                    "title": "Início do dia e da temporada",
+                    "body": "Saudação, disponibilidade de hoje, horas dadas e o próximo. O instrutor vê a operação de relance."
+                },
+                "pending": {
+                    "title": "Pendente de aprovação",
+                    "body": "Quando a escola atribui uma aula, ela aparece no carrossel de pendentes até o instrutor abrir e responder."
+                },
+                "calendar": {
+                    "title": "Calendário",
+                    "body": "Agenda por dia e semana: privadas, grupos, clientes próprios e bloqueios, com as mesmas cores do admin."
+                },
+                "offers": {
+                    "title": "Ofertas divulgadas",
+                    "body": "O megafone abre as aulas que a escola publicou para a equipe. Aceitar ou passar é lá, não no início."
+                }
+            },
+            "mock": {
+                "greeting": "Olá, Ana",
+                "subGreeting": "Sua temporada em um olhar",
+                "available": "Disponível",
+                "availableMeta": "Hoje · o dia todo",
+                "hoursTaught": "Horas dadas nesta temporada",
+                "hoursTaughtValue": "86h",
+                "hoursUpcoming": "Horas próximas reservadas (temporada)",
+                "hoursUpcomingValue": "24h",
+                "pendingApproval": "Pendente de aprovação",
+                "calendarLink": "Calendário",
+                "pendingTitle": "Privada meio período",
+                "pendingMeta": "12 mar · 09:00 · Cerro Catedral",
+                "upNext": "Próximo",
+                "upNext1Title": "Grupo intermediários · Confirmada",
+                "upNext1Meta": "13 mar · 09:00 · 3h · Cerro Catedral",
+                "upNext1Client": "Cliente A",
+                "upNext2Title": "App Class · família",
+                "upNext2Meta": "14 mar · 14:00 · 2h · Cerro Catedral",
+                "upNext2Client": "Cliente B",
+                "tabHome": "Início",
+                "tabCalendar": "Calendário",
+                "tabExplore": "Explorar",
+                "tabMessages": "Mensagens",
+                "tabProfile": "Perfil"
+            }
         }
     }
 }

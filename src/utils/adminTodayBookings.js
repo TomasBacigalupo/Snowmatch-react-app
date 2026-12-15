@@ -4,6 +4,7 @@ import { inferLessonTimeFromEvent } from './adminBookingEvents';
 import { isBlockedEvent } from './calendarEventStats';
 import { buildDefaultLevelHourPrices } from './teacherHourPricePresets';
 import { calcBookingPayWithLevelPrices } from './teacherPayoutAmount';
+import { differenceInCalendarDays, startOfDay } from 'date-fns';
 
 const CERRO_CATEDRAL_VALUE = 'CERRO_CATEDRAL';
 const CERRO_CATEDRAL_LABEL =
@@ -727,4 +728,281 @@ export function formatCompactBookingDateRange(eventList) {
   }
 
   return `${startDay}/${startMonth} - ${endDay}/${endMonth}`;
+}
+
+// ---------------------------------------------------------------------------
+// Daily control desk helpers
+// ---------------------------------------------------------------------------
+
+/** Payment is settled only when status is exactly PAID. Partials stay pending. */
+export function isPaymentPending(booking) {
+  const status = String(booking?.paymentStatus || 'PENDING').toUpperCase();
+  return status !== 'PAID';
+}
+
+export function isMissingInvoice(booking) {
+  return !booking?.invoiceCreated;
+}
+
+/** Sum booking.price by currency for bookings that still need payment. */
+export function calcPendingPaymentTotals(bookings) {
+  const byCurrency = new Map();
+
+  (bookings ?? []).forEach((booking) => {
+    if (!isPaymentPending(booking)) return;
+    const currency = getBookingCurrency(booking);
+    byCurrency.set(currency, (byCurrency.get(currency) || 0) + (Number(booking?.price) || 0));
+  });
+
+  return [...byCurrency.entries()]
+    .map(([currency, amount]) => ({ currency, amount }))
+    .filter((row) => row.amount !== 0)
+    .sort((a, b) => {
+      if (a.currency === 'ARS') return -1;
+      if (b.currency === 'ARS') return 1;
+      return a.currency.localeCompare(b.currency);
+    });
+}
+
+export function countMissingInvoices(bookings) {
+  return (bookings ?? []).filter(isMissingInvoice).length;
+}
+
+function eventOnTargetDay(event, targetDate) {
+  if (!event?.start) return false;
+  if (isSameCalendarDay(event.start, targetDate)) return true;
+
+  const dayStart = new Date(targetDate);
+  dayStart.setHours(0, 0, 0, 0);
+  const dayEnd = new Date(targetDate);
+  dayEnd.setHours(23, 59, 59, 999);
+  const start = new Date(event.start);
+  const end = new Date(event.end || event.start);
+  return start <= dayEnd && end >= dayStart;
+}
+
+/**
+ * Slot for a booking on the selected day.
+ * Returns 'MORNING' | 'AFTERNOON' | 'ALL_DAY' | null.
+ */
+export function getBookingLessonSlotForDay(booking, targetDate) {
+  const events = (booking?.eventList ?? []).filter((event) => eventOnTargetDay(event, targetDate));
+  if (!events.length) {
+    // Gear / empty eventList: no schedule slot
+    return null;
+  }
+
+  const slots = new Set(
+    events.map((event) => {
+      const lessonTime = inferLessonTimeFromEvent(event);
+      if (lessonTime === 'MORNING' || lessonTime === 'MORNING_2_HS') return 'MORNING';
+      if (lessonTime === 'AFTERNOON' || lessonTime === 'AFTERNOON_2_HS') return 'AFTERNOON';
+      return 'ALL_DAY';
+    })
+  );
+
+  if (slots.has('ALL_DAY')) return 'ALL_DAY';
+  if (slots.has('MORNING') && slots.has('AFTERNOON')) return 'ALL_DAY';
+  if (slots.has('MORNING')) return 'MORNING';
+  if (slots.has('AFTERNOON')) return 'AFTERNOON';
+  return 'ALL_DAY';
+}
+
+function getTeacherDisplayNameLocal(teacher, unassignedLabel) {
+  if (!teacher) return unassignedLabel;
+  const fullName = `${teacher.name || ''} ${teacher.lastname || ''}`.trim();
+  return fullName || unassignedLabel;
+}
+
+function getBookingEarliestStartLocal(booking) {
+  if (!Array.isArray(booking?.eventList) || !booking.eventList.length) return Number.POSITIVE_INFINITY;
+  return Math.min(...booking.eventList.map((event) => new Date(event.start).getTime()));
+}
+
+/**
+ * Group lesson bookings by teacher for the schedule board.
+ * Each group includes morning/afternoon/allDay bookings and a half-day gap flag.
+ */
+export function groupLessonsByTeacherForDesk(bookings, targetDate, unassignedLabel = '—') {
+  const groupsMap = new Map();
+
+  (bookings ?? []).forEach((booking) => {
+    const teacher = booking?.teacher || null;
+    const teacherKey = teacher?.id != null ? String(teacher.id) : 'unassigned';
+    if (!groupsMap.has(teacherKey)) {
+      groupsMap.set(teacherKey, {
+        teacherKey,
+        teacher,
+        teacherName: getTeacherDisplayNameLocal(teacher, unassignedLabel),
+        bookings: [],
+        morning: [],
+        afternoon: [],
+        allDay: [],
+      });
+    }
+    const group = groupsMap.get(teacherKey);
+    group.bookings.push(booking);
+
+    const slot = getBookingLessonSlotForDay(booking, targetDate);
+    if (slot === 'MORNING') group.morning.push(booking);
+    else if (slot === 'AFTERNOON') group.afternoon.push(booking);
+    else group.allDay.push(booking);
+  });
+
+  return Array.from(groupsMap.values())
+    .map((group) => {
+      const sortByStart = (list) =>
+        [...list].sort((a, b) => getBookingEarliestStartLocal(a) - getBookingEarliestStartLocal(b));
+
+      const morning = sortByStart(group.morning);
+      const afternoon = sortByStart(group.afternoon);
+      const allDay = sortByStart(group.allDay);
+      const bookings = sortByStart(group.bookings);
+
+      const hasMorningWork = morning.length > 0 || allDay.length > 0;
+      const hasAfternoonWork = afternoon.length > 0 || allDay.length > 0;
+
+      return {
+        ...group,
+        bookings,
+        morning,
+        afternoon,
+        allDay,
+        /** Free half-day when the teacher has work in only one half of the day. */
+        halfDayGap: !hasMorningWork
+          ? 'MORNING'
+          : !hasAfternoonWork
+            ? 'AFTERNOON'
+            : null,
+      };
+    })
+    .sort((a, b) => {
+      if (a.teacherKey === 'unassigned') return 1;
+      if (b.teacherKey === 'unassigned') return -1;
+      return a.teacherName.localeCompare(b.teacherName, undefined, { sensitivity: 'base' });
+    });
+}
+
+/** Split desk groups into morning and afternoon columns (ALL_DAY appears in both). */
+export function splitDeskGroupsBySlot(teacherGroups) {
+  const morning = [];
+  const afternoon = [];
+
+  (teacherGroups ?? []).forEach((group) => {
+    const morningBookings = [...group.morning, ...group.allDay];
+    const afternoonBookings = [...group.afternoon, ...group.allDay];
+
+    if (morningBookings.length > 0) {
+      morning.push({
+        ...group,
+        slotBookings: morningBookings,
+        showGapBadge: group.halfDayGap === 'AFTERNOON',
+      });
+    }
+    if (afternoonBookings.length > 0) {
+      afternoon.push({
+        ...group,
+        slotBookings: afternoonBookings,
+        showGapBadge: group.halfDayGap === 'MORNING',
+      });
+    }
+  });
+
+  return { morning, afternoon };
+}
+
+export function countTeachersWithLessons(lessonBookings) {
+  return getBusyTeacherIds(lessonBookings).size;
+}
+
+export function buildTodayAttentionStats({
+  lessonBookings = [],
+  gearBookings = [],
+  bookingIntents = [],
+  availableTeachers = [],
+} = {}) {
+  const allBookings = [...lessonBookings, ...gearBookings];
+  const pendingBookings = allBookings.filter(isPaymentPending);
+
+  return {
+    unassignedCount: bookingIntents.length,
+    teachingCount: countTeachersWithLessons(lessonBookings),
+    availableCount: availableTeachers.length,
+    pendingPaymentCount: pendingBookings.length,
+    pendingPaymentTotals: calcPendingPaymentTotals(allBookings),
+    missingInvoiceCount: countMissingInvoices(allBookings),
+    lessonCount: lessonBookings.length,
+    gearCount: gearBookings.length,
+  };
+}
+
+export function filterBookingsForDesk(bookings, filter) {
+  if (!filter || filter === 'all') return bookings ?? [];
+  if (filter === 'pendingPayment') return (bookings ?? []).filter(isPaymentPending);
+  if (filter === 'missingInvoice') return (bookings ?? []).filter(isMissingInvoice);
+  return bookings ?? [];
+}
+
+/** Parse YYYY-MM-DD into a local start-of-day Date, or null if invalid. */
+export function parseDateQueryParam(value) {
+  if (!value || typeof value !== 'string') return null;
+  const match = value.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (!year || month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const date = new Date(year, month - 1, day);
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+  return startOfDay(date);
+}
+
+export function formatDateQueryParam(date) {
+  if (!date) return '';
+  const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) return '';
+  return formatDateParam(d);
+}
+
+/** Day offset from today for a given calendar date. */
+export function getDayOffsetFromToday(date) {
+  if (!date) return 0;
+  return differenceInCalendarDays(startOfDay(date), startOfDay(new Date()));
+}
+
+/** Hours label for a booking on the selected day (uses that day's events). */
+export function getBookingHoursForDay(booking, targetDate, t) {
+  const events = (booking?.eventList ?? []).filter((event) => eventOnTargetDay(event, targetDate));
+  const list = events.length ? events : booking?.eventList ?? [];
+  if (!list.length) return '—';
+
+  let totalHours = 0;
+  list.forEach((event) => {
+    const start = new Date(event.start);
+    const end = new Date(event.end);
+    const durationInHours = (end - start) / (1000 * 60 * 60);
+    if (durationInHours === 4) totalHours += 3;
+    else if (durationInHours > 5) totalHours += 6;
+    else totalHours += durationInHours;
+  });
+
+  if (typeof t === 'function') {
+    return t('adminBookings.row.hoursCount', { count: Math.round(totalHours) });
+  }
+  return `${Math.round(totalHours)} h`;
+}
+
+/** Short wall-clock label for the booking's event on the selected day. */
+export function formatBookingSlotLabel(booking, targetDate, t) {
+  const slot = getBookingLessonSlotForDay(booking, targetDate);
+  if (!slot) return '—';
+  if (slot === 'MORNING') return t('adminToday.timeWindowMorning');
+  if (slot === 'AFTERNOON') return t('adminToday.timeWindowAfternoon');
+  return t('adminToday.timeWindowAllDay');
 }

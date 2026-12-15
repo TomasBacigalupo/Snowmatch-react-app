@@ -100,7 +100,12 @@ const slice = createSlice({
     // GET TEACHERS
     getTeachersSuccess(state, action) {
       state.isLoading = false;
-      state.teachers = action.payload;
+      const rows = Array.isArray(action.payload) ? action.payload : [];
+      // Node /admin/filter historically returned userid; Java UserDto and Autocomplete use id.
+      state.teachers = rows.map((user) => ({
+        ...user,
+        id: user?.id ?? user?.userid ?? user?.userId,
+      }));
     },
 
     updateClientContacted(state, action) {

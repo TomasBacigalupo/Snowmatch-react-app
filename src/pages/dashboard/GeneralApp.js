@@ -1,28 +1,37 @@
 // @mui
 import { useTheme } from '@mui/material/styles';
-import { Container, Grid, Card, CardContent, Typography, Button, Stack, Box, alpha, Link } from '@mui/material';
+import { Container, Grid, Card, Typography, Button, Stack, Box, Link } from '@mui/material';
 // hooks
 import useAuth from '../../hooks/useAuth';
 import useSettings from '../../hooks/useSettings';
 // components
 import Page from '../../components/Page';
-import { BookingTotalIncomes, BookingBookedRoom } from 'src/sections/@dashboard/general/booking';
 // sections
 import {
-  AppTopAuthors,
   AppWidgetSummary,
-  AppCurrentDownload,
-  UpcomingEvents,
   BookedHoursChart,
-  MemberLessonHoursChart,
+  MemberLessonHoursFilters,
+  MemberLessonHoursKPICards,
+  MemberLessonHoursTeachersChart,
+  MemberLessonHoursMixPanel,
+  MemberLessonHoursTeachersTable,
 } from '../../sections/@dashboard/general/app';
+import {
+  DEFAULT_RESORT,
+  DEFAULT_YEAR,
+  computeLessonHoursTotals,
+  filterTeachersWithBookings,
+  formatDateParam,
+  getSeasonRangeForYear,
+  getYearOptions,
+} from '../../sections/@dashboard/general/app/memberLessonHoursUtils';
 import { useDispatch, useSelector } from 'src/redux/store';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getEvents } from 'src/redux/slices/calendar';
-import { getTotalClasses, getTotalClients, getTotalIncome, getConversations } from 'src/redux/slices/teachers';
+import { getTotalClasses, getConversations } from 'src/redux/slices/teachers';
+import { getTeacherLessonStats } from 'src/redux/slices/admin';
 import useLocales from 'src/hooks/useLocales';
-import { date } from 'yup/lib/locale';
-import { VideoLibrary, Upload, CalendarMonth, Help, EventAvailable, Star, Share, OpenInNew, CheckCircle } from '@mui/icons-material';
+import { VideoLibrary, CalendarMonth, Help, EventAvailable, Share, OpenInNew, CheckCircle } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { getCommentedCount, getTotalHours } from 'src/redux/slices/video';
 import UserLessonsList from 'src/sections/@dashboard/user/list/UserLessonsList';
@@ -38,10 +47,11 @@ export default function GeneralApp() {
   const theme = useTheme();
   const { themeStretch } = useSettings();
   const dispatch = useDispatch();
-  const { totalIncome, totalClasses, totalClients, conversations, openClinicModal } = useSelector(state => state.teachers)
+  const { conversations } = useSelector(state => state.teachers)
   const { events } = useSelector(state => state.calendar)
   const { commentedCount, isCountLoading, totalHours } = useSelector(state => state.video)
   const { bookings } = useSelector(state => state.bookings)
+  const { memberLessonStats, isLoadingMemberLessonStats } = useSelector((state) => state.admin)
   const { translate } = useLocales()
   const [incomeChartData, setIncomeChartData] = useState([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
   const [incomePercent, setIncomePercent] = useState(0);
@@ -51,8 +61,32 @@ export default function GeneralApp() {
   const [accepted, setAccepted] = useState(0);
   const [rejected, setRejected] = useState(0);
   const [snowCheckDrawerOpen, setSnowCheckDrawerOpen] = useState(false);
+  const [adminYear, setAdminYear] = useState(DEFAULT_YEAR);
+  const [adminResort, setAdminResort] = useState(DEFAULT_RESORT);
   const navigate = useNavigate();
+  const adminYearOptions = useMemo(() => getYearOptions(), []);
 
+  const { from: adminFrom, to: adminTo } = useMemo(() => {
+    const range = getSeasonRangeForYear(adminYear);
+    return {
+      from: formatDateParam(range.start),
+      to: formatDateParam(range.end),
+    };
+  }, [adminYear]);
+
+  const adminTeachers = useMemo(
+    () => filterTeachersWithBookings(memberLessonStats),
+    [memberLessonStats]
+  );
+  const adminTotals = useMemo(
+    () => computeLessonHoursTotals(adminTeachers),
+    [adminTeachers]
+  );
+
+  useEffect(() => {
+    if (!isAdmin || !adminFrom || !adminTo) return;
+    dispatch(getTeacherLessonStats(adminFrom, adminTo, adminResort));
+  }, [isAdmin, dispatch, adminFrom, adminTo, adminResort]);
 
   useEffect(() => {
     if (isAdmin) return;
@@ -63,13 +97,12 @@ export default function GeneralApp() {
     dispatch(getTotalHours())
     user && dispatch(getBookings('ACCEPTED'))
   }, [isAdmin, user])
-
   useEffect(() => {
     let incomeChartData = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     let lessonsChartData = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     events.forEach(event => {
       if (event?.eventType === 'CLASS') {
-        date = new Date(event.end);
+        const date = new Date(event.end);
         incomeChartData[date.getMonth()] = incomeChartData[date.getMonth()] + event.price;
         lessonsChartData[date.getMonth()] = lessonsChartData[date.getMonth()] + 1;
       }
@@ -115,11 +148,62 @@ export default function GeneralApp() {
     return (
       <Page title="General: App">
         <Container maxWidth={themeStretch ? false : 'xl'}>
-          <Grid container spacing={3}>
-            <Grid item xs={12}>
-              <MemberLessonHoursChart />
+          <Stack spacing={3}>
+            <Stack
+              direction={{ xs: 'column', md: 'row' }}
+              spacing={2}
+              alignItems={{ md: 'center' }}
+              justifyContent="space-between"
+            >
+              <Box>
+                <Typography variant="h4">
+                  {translate('generalApp.memberLessonHours.title')}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {translate('generalApp.memberLessonHours.subtitle', {
+                    total: adminTotals.total.toFixed(1),
+                    assigned: adminTotals.assigned.toFixed(1),
+                    required: adminTotals.required.toFixed(1),
+                  })}
+                </Typography>
+              </Box>
+              <MemberLessonHoursFilters
+                year={adminYear}
+                resort={adminResort}
+                yearOptions={adminYearOptions}
+                onYearChange={setAdminYear}
+                onResortChange={setAdminResort}
+              />
+            </Stack>
+
+            <MemberLessonHoursKPICards
+              totals={adminTotals}
+              loading={isLoadingMemberLessonStats}
+            />
+
+            <Grid container spacing={3}>
+              <Grid item xs={12} md={8}>
+                <MemberLessonHoursTeachersChart
+                  teachers={adminTeachers}
+                  loading={isLoadingMemberLessonStats}
+                />
+              </Grid>
+              <Grid item xs={12} md={4}>
+                <MemberLessonHoursMixPanel
+                  teachers={adminTeachers}
+                  totals={adminTotals}
+                  loading={isLoadingMemberLessonStats}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MemberLessonHoursTeachersTable
+                  teachers={adminTeachers}
+                  totals={adminTotals}
+                  loading={isLoadingMemberLessonStats}
+                />
+              </Grid>
             </Grid>
-          </Grid>
+          </Stack>
         </Container>
       </Page>
     );

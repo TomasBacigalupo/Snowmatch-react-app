@@ -11,3 +11,8 @@ export { default as AppTopInstalledCountries } from './AppTopInstalledCountries'
 export { default as UpcomingEvents } from './UpcomingEvents';
 export { default as BookedHoursChart } from './BookedHoursChart';
 export { default as MemberLessonHoursChart } from './MemberLessonHoursChart';
+export { default as MemberLessonHoursFilters } from './MemberLessonHoursFilters';
+export { default as MemberLessonHoursKPICards } from './MemberLessonHoursKPICards';
+export { default as MemberLessonHoursTeachersChart } from './MemberLessonHoursTeachersChart';
+export { default as MemberLessonHoursMixPanel } from './MemberLessonHoursMixPanel';
+export { default as MemberLessonHoursTeachersTable } from './MemberLessonHoursTeachersTable';

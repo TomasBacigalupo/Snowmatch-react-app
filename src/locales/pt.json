@@ -1374,6 +1374,33 @@
             "unassigned": "Sem atribuição {{day}}",
             "net": "Líquido"
         },
+        "attention": {
+            "unassigned": "Sem atribuição",
+            "teaching": "Em aula",
+            "available": "Disponíveis",
+            "pendingPayment": "Pagamentos pendentes",
+            "missingInvoice": "Sem fatura",
+            "lessons": "Aulas",
+            "gear": "Equipamentos"
+        },
+        "filters": {
+            "all": "Todos",
+            "pendingPayment": "Pagamentos pendentes",
+            "missingInvoice": "Sem fatura",
+            "unassigned": "Sem atribuição",
+            "emptyPendingPayment": "Não há reservas com pagamento pendente para este filtro.",
+            "emptyMissingInvoice": "Não há reservas sem fatura para este filtro.",
+            "emptyUnassigned": "Não há reservas sem atribuição para este dia."
+        },
+        "desk": {
+            "morning": "Manhã",
+            "afternoon": "Tarde",
+            "morningEmpty": "Sem aulas de manhã.",
+            "afternoonEmpty": "Sem aulas à tarde.",
+            "morningFree": "Manhã livre",
+            "afternoonFree": "Tarde livre",
+            "invoice": "Fatura"
+        },
         "ganancias": {
             "title": "Ganhos {{day}}",
             "currency": "Moeda",
@@ -1659,11 +1686,15 @@
             "allMonths": "Todos os meses",
             "teacherId": "ID Instrutor",
             "studentId": "ID Estudante",
-            "moreFilters": "Mais filtros",
+            "moreFilters": "Filtros",
+            "activeFiltersCount": "{{count}} ativos",
+            "clearExtraFilters": "Limpar",
             "searchBookingPlaceholder": "Buscar por cliente ou ID da reserva…",
             "rentalDateRange": "Período de aluguel",
             "rentalDateRangeStart": "De",
             "rentalDateRangeEnd": "Até",
+            "customerSearch": "Cliente",
+            "resort": "Montanha",
             "months": {
                 "06": "Junho",
                 "07": "Julho",
@@ -1810,7 +1841,9 @@
             "totalAdults": "Total de Adultos",
             "totalChildren": "Total de Crianças",
             "levelLabel": "N{{level}}",
-            "levelPaymentSettingsHint": "Cada reserva usa a tarifa do nível do professor (atribuída ou referida conforme o tipo). Edite as tarifas por nível para recalcular Pagamentos Totais."
+            "levelPaymentSettingsHint": "Cada reserva usa a tarifa do nível do professor (atribuída ou referida conforme o tipo). Edite as tarifas por nível para recalcular Pagamentos Totais.",
+            "viewDetail": "Ver detalhes",
+            "loadedPageHint": "Página carregada"
         },
         "empty": {
             "title": "Aqui você pode ver e gerenciar solicitações de reserva que ocorrem no seu centro de esqui"
@@ -1832,6 +1865,7 @@
         "whatsappGreeting": "Olá {{name}}, ",
         "drawer": {
             "title": "Detalhes da reserva #{{id}}",
+            "subtitle": "Reserva #{{id}}",
             "phoneLabel": "Tel",
             "idLabel": "ID",
             "levelLabel": "Nível",
@@ -1900,7 +1934,12 @@
             "addStudentSuccess": "Aluno adicionado e reserva criada",
             "addStudentError": "Não foi possível adicionar o aluno a esta aula",
             "addStudentNoEvents": "Esta reserva não tem horários para adicionar alunos",
-            "rosterParticipants": "Alunos na aula"
+            "rosterParticipants": "Alunos na aula",
+            "reassignTeacher": "Reatribuir instrutor",
+            "classesSection": "Aulas",
+            "showCalendar": "Ver calendário",
+            "hideCalendar": "Ocultar calendário",
+            "paymentsSection": "Pagamentos"
         },
         "editModal": {
             "title": "Editar reserva #{{id}}",
@@ -2293,9 +2332,17 @@
         "lookingBestTeacher": "¿Você esta procurando ao melhor PRO para seu cliente?",
         "topClients": "Ranking de Clientes",
         "memberLessonHours": {
-            "title": "Total de horas de aula",
+            "title": "Horas de aula",
             "subtitle": "Total temporada {{total}} h · Atribuídas {{assigned}} h · Referidas {{required}} h",
             "chartCategory": "Temporada atual",
+            "chartTitle": "Horas por professor",
+            "chartSubtitle": "Comparação de horas atribuídas e referidas",
+            "chartSubtitleTop": "Top {{count}} professores por horas totais",
+            "mixTitle": "Mix de horas",
+            "mixSubtitle": "Atribuídas vs referidas na temporada",
+            "byLevelTitle": "Horas por nível",
+            "levelLabel": "Nível {{level}}",
+            "levelUnknown": "Sem nível",
             "total": "Total",
             "assigned": "Horas atribuídas",
             "required": "Horas referidas",
@@ -2304,9 +2351,20 @@
             "resort": "Resort",
             "teachersTitle": "Professores com reservas",
             "emptyTeachers": "Nenhum professor tem reservas para este ano e resort.",
+            "kpi": {
+                "total": "Total de horas",
+                "totalTooltip": "Soma de horas atribuídas e referidas na temporada",
+                "assigned": "Atribuídas",
+                "assignedTooltip": "Horas de aulas atribuídas pela escola",
+                "required": "Referidas",
+                "requiredTooltip": "Horas de aulas referidas / próprias do professor",
+                "teachers": "Professores",
+                "teachersTooltip": "Professores com pelo menos uma reserva no período"
+            },
             "columns": {
                 "teacher": "Professor",
                 "level": "Nível",
+                "mix": "Mix",
                 "assigned": "Atribuídas",
                 "required": "Referidas",
                 "total": "Total"

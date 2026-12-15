@@ -5,6 +5,8 @@ export default function Button(theme) {
     MuiButton: {
       styleOverrides: {
         root: {
+          fontWeight: 600,
+          borderRadius: theme.shape.borderRadius,
           '&:hover': {
             boxShadow: 'none',
           },
@@ -12,35 +14,40 @@ export default function Button(theme) {
         sizeLarge: {
           height: 48,
         },
-        // contained
+        // contained — quiet shadows (black primary should not glow)
         containedInherit: {
           color: theme.palette.grey[800],
-          boxShadow: theme.customShadows.z8,
+          boxShadow: 'none',
           '&:hover': {
             backgroundColor: theme.palette.grey[400],
+            boxShadow: 'none',
           },
         },
         containedPrimary: {
-          boxShadow: theme.customShadows.primary,
+          boxShadow: 'none',
+          '&:hover': {
+            boxShadow: 'none',
+            backgroundColor: theme.palette.primary.dark,
+          },
         },
         containedSecondary: {
-          boxShadow: theme.customShadows.secondary,
+          boxShadow: 'none',
         },
         containedInfo: {
-          boxShadow: theme.customShadows.info,
+          boxShadow: 'none',
         },
         containedSuccess: {
-          boxShadow: theme.customShadows.success,
+          boxShadow: 'none',
         },
         containedWarning: {
-          boxShadow: theme.customShadows.warning,
+          boxShadow: 'none',
         },
         containedError: {
-          boxShadow: theme.customShadows.error,
+          boxShadow: 'none',
         },
         // outlined
         outlinedInherit: {
-          border: `1px solid ${theme.palette.grey[500_32]}`,
+          border: `1px solid ${theme.palette.divider}`,
           '&:hover': {
             backgroundColor: theme.palette.action.hover,
           },

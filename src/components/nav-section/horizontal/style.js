@@ -1,5 +1,5 @@
 // @mui
-import { alpha, styled } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 import { Button, Popover } from '@mui/material';
 // config
 import { NAVBAR } from '../../../config';
@@ -9,12 +9,10 @@ import { NAVBAR } from '../../../config';
 export const ListItemStyle = styled(Button, {
   shouldForwardProp: (prop) => prop !== 'activeRoot' && prop !== 'activeSub' && prop !== 'subItem' && prop !== 'open',
 })(({ activeRoot, activeSub, subItem, open, theme }) => {
-  const isLight = theme.palette.mode === 'light';
-
   const activeRootStyle = {
-    color: theme.palette.grey[800],
-    backgroundColor: theme.palette.common.white,
-    boxShadow: `-2px 4px 6px 0 ${alpha(isLight ? theme.palette.grey[500] : theme.palette.common.black, 0.16)}`,
+    color: theme.palette.text.primary,
+    backgroundColor: '#f1f5f9',
+    boxShadow: 'none',
   };
 
   return {

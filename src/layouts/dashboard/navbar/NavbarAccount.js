@@ -20,6 +20,8 @@ import {
 const RootStyle = styled('div')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
+  width: '100%',
+  minWidth: 0,
   padding: theme.spacing(2, 2.5),
   borderRadius: Number(theme.shape.borderRadius) * 1.5,
   backgroundColor: theme.palette.grey[500_12],
@@ -77,11 +79,25 @@ export default function NavbarAccount({ isCollapse }) {
   }
 
   return (
-    <Link underline="none" color="inherit" component={RouterLink} to={PATH_DASHBOARD.user.account}>
+    <Link
+      underline="none"
+      color="inherit"
+      component={RouterLink}
+      to={PATH_DASHBOARD.user.account}
+      sx={{
+        display: 'block',
+        width: 1,
+        minWidth: 0,
+        ...(isCollapse && { width: 'auto' }),
+      }}
+    >
       <RootStyle
         sx={{
           ...(isCollapse && {
             bgcolor: 'transparent',
+            width: 'auto',
+            p: 0,
+            justifyContent: 'center',
           }),
         }}
       >
@@ -90,6 +106,9 @@ export default function NavbarAccount({ isCollapse }) {
         <Box
           sx={{
             ml: 2,
+            minWidth: 0,
+            flexGrow: 1,
+            overflow: 'hidden',
             transition: (theme) =>
               theme.transitions.create('width', {
                 duration: theme.transitions.duration.shorter,
@@ -97,6 +116,8 @@ export default function NavbarAccount({ isCollapse }) {
             ...(isCollapse && {
               ml: 0,
               width: 0,
+              flexGrow: 0,
+              opacity: 0,
             }),
           }}
         >

@@ -8,7 +8,6 @@ import {
   Typography,
   Divider,
   Stack,
-  Grid,
   Chip,
   IconButton,
   Button,
@@ -26,6 +25,7 @@ import {
   FormControlLabel,
   Autocomplete,
   CircularProgress,
+  Collapse,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 // components
@@ -49,11 +49,13 @@ import useResponsive from 'src/hooks/useResponsive';
 // utils
 import { formatAdminBookingResortLabel } from 'src/utils/adminBookingResortOptions';
 import {
+  getBookingCustomerLabel,
   getBookingRosterClients,
   getBookingRosterStudents,
   isGroupLessonBooking,
   getGroupLessonOfferLabel,
 } from 'src/utils/adminBookingParticipants';
+import { isSameCalendarDay } from 'src/utils/adminTodayBookings';
 // redux
 import { useDispatch } from 'react-redux';
 import { useSnackbar } from 'notistack';
@@ -74,31 +76,59 @@ function getCalendarLocale(lang) {
   return esLocale;
 }
 
-function DrawerEmptyStateCard({ icon, message, action }) {
+function DeskCard({ children, sx }) {
   return (
-    <Card variant="outlined">
-      <CardContent>
-        <Stack spacing={2}>
-          <Stack direction="row" alignItems="flex-start" spacing={1.5}>
-            <Iconify icon={icon} sx={{ color: 'text.disabled', fontSize: 22, mt: 0.25, flexShrink: 0 }} />
-            <Typography variant="body2" color="text.secondary">
-              {message}
-            </Typography>
-          </Stack>
-          {action && (
-            <Box sx={{ display: 'flex', alignSelf: { xs: 'stretch', sm: 'flex-start' } }}>{action}</Box>
-          )}
-        </Stack>
-      </CardContent>
-    </Card>
+    <Box
+      sx={{
+        p: 1.5,
+        borderRadius: 1.5,
+        border: '1px solid',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
+        ...sx,
+      }}
+    >
+      {children}
+    </Box>
   );
 }
 
-DrawerEmptyStateCard.propTypes = {
-  icon: PropTypes.string,
-  message: PropTypes.string,
-  action: PropTypes.node,
+DeskCard.propTypes = {
+  children: PropTypes.node,
+  sx: PropTypes.object,
 };
+
+function DeskMetric({ label, value, valueSx }) {
+  return (
+    <Stack spacing={0.25} sx={{ minWidth: 0, flex: 1 }}>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ fontWeight: 600, lineHeight: 1.2 }}
+        noWrap
+      >
+        {label}
+      </Typography>
+      {typeof value === 'string' || typeof value === 'number' ? (
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, lineHeight: 1.25, ...valueSx }} noWrap>
+          {value}
+        </Typography>
+      ) : (
+        value
+      )}
+    </Stack>
+  );
+}
+
+DeskMetric.propTypes = {
+  label: PropTypes.string,
+  value: PropTypes.node,
+  valueSx: PropTypes.object,
+};
+
+function hasText(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
 
 BookingDetailsDrawer.propTypes = {
   open: PropTypes.bool,
@@ -109,6 +139,7 @@ BookingDetailsDrawer.propTypes = {
   rawIntent: PropTypes.object,
   onBookingUpdated: PropTypes.func,
   onAssignStudent: PropTypes.func,
+  selectedDate: PropTypes.instanceOf(Date),
 };
 
 export default function BookingDetailsDrawer({
@@ -120,6 +151,7 @@ export default function BookingDetailsDrawer({
   rawIntent,
   onBookingUpdated,
   onAssignStudent,
+  selectedDate,
 }) {
   const theme = useTheme();
   const dispatch = useDispatch();
@@ -155,12 +187,23 @@ export default function BookingDetailsDrawer({
   const [rosterStudentOptions, setRosterStudentOptions] = useState([]);
   const [selectedRosterStudent, setSelectedRosterStudent] = useState(null);
   const [rosterSubmitting, setRosterSubmitting] = useState(false);
+  const [calendarExpanded, setCalendarExpanded] = useState(false);
 
   const emptyValue = t('adminBookings.drawer.emptyValue');
 
   useEffect(() => {
     setInvoiceCreated(!!booking?.invoiceCreated);
   }, [booking?.id, booking?.invoiceCreated]);
+
+  useEffect(() => {
+    setCalendarExpanded(false);
+    const firstStart = booking?.eventList?.[0]?.start;
+    if (firstStart) {
+      setCalendarDate(new Date(firstStart));
+    }
+    // Intentionally only when drawer opens or booking id changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [booking?.id, open]);
 
   const translateEnum = (group, value, fallback) => {
     if (!value) return fallback;
@@ -453,6 +496,15 @@ export default function BookingDetailsDrawer({
     [booking?.eventList]
   );
 
+  const heroSession = useMemo(() => {
+    if (!classSessions.length) return null;
+    if (selectedDate) {
+      const onDay = classSessions.find((session) => isSameCalendarDay(session.start, selectedDate));
+      if (onDay) return onDay;
+    }
+    return classSessions[0];
+  }, [classSessions, selectedDate]);
+
   const calendarEvents = useMemo(
     () =>
       classSessions.map((event) => ({
@@ -498,6 +550,14 @@ export default function BookingDetailsDrawer({
 
   const studentLabel =
     [booking?.student?.name, booking?.student?.lastname].filter(Boolean).join(' ') || emptyValue;
+
+  const customerLabel = getBookingCustomerLabel(booking, emptyValue);
+  const headerTitle = customerLabel !== emptyValue ? customerLabel : studentLabel;
+  const hasIncludes = Boolean(booking?.includesLaunch || booking?.includesEquipments);
+  const hasClientComment = hasText(booking?.userComment);
+  const hasInternalComment = hasText(booking?.internalComment);
+  const hasAnyComment = hasClientComment || hasInternalComment;
+  const hasPayouts = Boolean(booking?.payouts?.length || booking?.teacherPayout);
 
   const rosterClients = useMemo(() => getBookingRosterClients(booking), [booking]);
   const rosterStudents = useMemo(() => getBookingRosterStudents(booking), [booking]);
@@ -659,16 +719,10 @@ export default function BookingDetailsDrawer({
             width: {
               xs: '100%',
               sm: 600,
-              md: 800,
+              md: 720,
             },
-            '& .MuiDrawer-paper': {
-              width: {
-                xs: '100%',
-                sm: 600,
-                md: 800,
-              },
-              boxSizing: 'border-box',
-            },
+            display: 'flex',
+            flexDirection: 'column',
           },
         }}
         BackdropProps={{
@@ -676,33 +730,35 @@ export default function BookingDetailsDrawer({
           sx: { backgroundColor: 'rgba(0, 0, 0, 0.5)' },
         }}
       >
-        <Box sx={{ p: 3, height: '100%', overflow: 'auto', pb: { xs: 10, sm: 12 } }}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="h5">
-              {isIntent
-                ? t('adminBookings.intent.drawerTitle', { id: booking?.id })
-                : t('adminBookings.drawer.title', { id: booking?.id })}
-            </Typography>
-            <Stack direction="row" spacing={1}>
-              <IconButton onClick={handleEditClick}>
-                <Iconify icon="eva:edit-fill" />
-              </IconButton>
-              <IconButton onClick={onClose}>
-                <Iconify icon="eva:close-fill" />
-              </IconButton>
-            </Stack>
-          </Stack>
-
-          <Divider sx={{ my: 2 }} />
-
-          <Stack spacing={2.5}>
-            <Box>
-              <Stack direction="row" spacing={1}>
+        <Box
+          sx={{
+            px: 2.5,
+            pt: 2,
+            pb: 1.5,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
+            position: 'sticky',
+            top: 0,
+            zIndex: 2,
+          }}
+        >
+          <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1.5}>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Typography variant="h6" noWrap>
+                {headerTitle}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" noWrap>
+                {isIntent
+                  ? t('adminBookings.intent.drawerTitle', { id: booking?.id })
+                  : t('adminBookings.drawer.subtitle', { id: booking?.id })}
+                {resortLabel ? ` · ${resortLabel}` : ''}
+              </Typography>
+              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
                 {isIntent ? (
                   <Label
                     variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'}
                     color="warning"
-                    sx={{ px: 2, py: 1 }}
                   >
                     {t('adminBookings.intent.openStatus')}
                   </Label>
@@ -714,7 +770,6 @@ export default function BookingDetailsDrawer({
                       (booking?.state === 'PENDING' && 'warning') ||
                       'success'
                     }
-                    sx={{ px: 2, py: 1 }}
                   >
                     {stateLabel}
                   </Label>
@@ -728,613 +783,674 @@ export default function BookingDetailsDrawer({
                     (booking?.paymentStatus?.startsWith('PAID_') && 'info') ||
                     'error'
                   }
-                  sx={{ px: 2, py: 1 }}
                 >
                   {paymentStatusLabel}
                 </Label>
+                <Label
+                  variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'}
+                  color={
+                    (booking?.type === 'REFERRED' && 'info') ||
+                    (booking?.type === 'ASSIGNED' && 'secondary') ||
+                    'default'
+                  }
+                >
+                  {bookingTypeLabel}
+                </Label>
+                {groupLesson ? (
+                  <Label variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'} color="info">
+                    {t('adminBookings.intent.groupLessonBadge')}
+                    {groupLessonLabel ? ` · ${groupLessonLabel}` : ''}
+                  </Label>
+                ) : null}
               </Stack>
             </Box>
-            <Grid container spacing={3}>
-              <Grid item xs={12} md={6}>
-                <Box>
-                  <Stack direction="row" alignItems="center" justifyContent="space-between">
-                    <Typography variant="subtitle1" gutterBottom>
-                      {t('adminBookings.table.student')}
+            <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
+              <IconButton onClick={handleEditClick} aria-label={t('adminBookings.drawer.edit')}>
+                <Iconify icon="eva:edit-fill" />
+              </IconButton>
+              <IconButton onClick={onClose}>
+                <Iconify icon="eva:close-fill" />
+              </IconButton>
+            </Stack>
+          </Stack>
+        </Box>
+
+        <Box sx={{ px: 2.5, py: 2, flex: 1, overflow: 'auto', pb: { xs: 10, sm: 4 } }}>
+          <Stack spacing={2}>
+            <DeskCard>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={1.5}
+                divider={
+                  <Divider
+                    orientation="vertical"
+                    flexItem
+                    sx={{ display: { xs: 'none', sm: 'block' } }}
+                  />
+                }
+              >
+                <DeskMetric
+                  label={t('adminBookings.drawer.classEventTime')}
+                  value={
+                    heroSession
+                      ? `${formatEventDate(heroSession.start)} · ${formatEventTimeRange(
+                          heroSession.start,
+                          heroSession.end
+                        )} · ${formatEventDuration(heroSession.start, heroSession.end)}`
+                      : emptyValue
+                  }
+                />
+                <DeskMetric
+                  label={t('adminBookings.table.price')}
+                  value={formatPrice(booking?.price)}
+                  valueSx={{ color: 'primary.main' }}
+                />
+                <DeskMetric
+                  label={t('adminBookings.table.capacity')}
+                  value={t('adminBookings.card.adultsChildren', {
+                    adults: booking?.adults ?? 0,
+                    children: booking?.children ?? 0,
+                  })}
+                />
+                <DeskMetric
+                  label={t('adminBookings.drawer.paymentMethod')}
+                  value={
+                    <Label
+                      variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'}
+                      color={
+                        (booking?.bookingPaymentMethod === 'CASH' && 'default') ||
+                        (booking?.bookingPaymentMethod === 'TRANSFER' && 'info') ||
+                        (booking?.bookingPaymentMethod === 'WIRE_TRANSFER' && 'info') ||
+                        (booking?.bookingPaymentMethod === 'DEBIT_CARD' && 'secondary') ||
+                        (booking?.bookingPaymentMethod === 'CREDIT_CARD' && 'primary') ||
+                        'default'
+                      }
+                    >
+                      {paymentMethodLabel}
+                    </Label>
+                  }
+                />
+              </Stack>
+              {(suggestedTeacherPayoutLabel || hasIncludes) && (
+                <Stack
+                  direction="row"
+                  spacing={1.5}
+                  flexWrap="wrap"
+                  useFlexGap
+                  alignItems="center"
+                  sx={{ mt: 1.5, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}
+                >
+                  {suggestedTeacherPayoutLabel && (
+                    <Typography variant="caption" color="text.secondary">
+                      {t('adminBookings.drawer.suggestedTeacherPayout')}:{' '}
+                      <Box component="span" sx={{ color: 'primary.main', fontWeight: 700 }}>
+                        {suggestedTeacherPayoutLabel}
+                      </Box>
                     </Typography>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      {canRosterStudentOntoClass && (
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          startIcon={<Iconify icon="eva:person-add-fill" />}
-                          onClick={handleOpenRosterDialog}
-                          sx={{ minWidth: 'auto' }}
-                        >
-                          {t('adminBookings.drawer.addStudentToClass')}
-                        </Button>
+                  )}
+                  {hasIncludes && (
+                    <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                      {booking?.includesLaunch && (
+                        <Chip size="small" label={t('adminBookings.row.lunch')} color="primary" />
                       )}
-                      {canAssignStudent && (
-                        <Button
+                      {booking?.includesEquipments && (
+                        <Chip
                           size="small"
-                          variant="outlined"
-                          startIcon={<Iconify icon="eva:person-add-fill" />}
-                          onClick={onAssignStudent}
-                          sx={{ minWidth: 'auto' }}
-                        >
-                          {t('adminBookings.intent.assignStudent')}
-                        </Button>
+                          label={t('adminBookings.row.equipmentShort')}
+                          color="primary"
+                        />
                       )}
-                      {booking?.student?.cellphone &&
-                        renderWhatsAppAction(
-                          booking.student.cellphone,
-                          `${booking.student.name} ${booking.student.lastname}`
-                        )}
                     </Stack>
+                  )}
+                </Stack>
+              )}
+            </DeskCard>
+
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+              <DeskCard sx={{ flex: 1 }}>
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  justifyContent="space-between"
+                  spacing={1}
+                  sx={{ mb: 1 }}
+                >
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                    {t('adminBookings.table.student')}
+                  </Typography>
+                  <Stack direction="row" spacing={0.75} alignItems="center">
+                    {canRosterStudentOntoClass && (
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<Iconify icon="eva:person-add-fill" />}
+                        onClick={handleOpenRosterDialog}
+                      >
+                        {t('adminBookings.drawer.addStudentToClass')}
+                      </Button>
+                    )}
+                    {canAssignStudent && (
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<Iconify icon="eva:person-add-fill" />}
+                        onClick={onAssignStudent}
+                      >
+                        {t('adminBookings.intent.assignStudent')}
+                      </Button>
+                    )}
+                    {booking?.student?.cellphone &&
+                      renderWhatsAppAction(
+                        booking.student.cellphone,
+                        `${booking.student.name} ${booking.student.lastname}`
+                      )}
                   </Stack>
-                  {hasBookingStudent ? (
-                    <>
-                      <Typography variant="body1">
-                        {[booking?.student?.name, booking?.student?.lastname]
-                          .filter(Boolean)
-                          .join(' ') || emptyValue}
-                      </Typography>
+                </Stack>
+                {hasBookingStudent ? (
+                  <Stack spacing={0.25}>
+                    <Typography variant="subtitle2">{studentLabel}</Typography>
+                    {booking?.student?.cellphone && (
                       <Typography variant="body2" color="text.secondary">
-                        {t('adminBookings.drawer.idLabel')}: {booking?.student?.id ?? emptyValue}
+                        {booking.student.cellphone}
                       </Typography>
-                      {booking?.student?.cellphone && (
-                        <Typography variant="body2" color="text.secondary">
-                          {t('adminBookings.drawer.phoneLabel')}: {booking.student.cellphone}
-                        </Typography>
-                      )}
-                    </>
-                  ) : null}
-                  {rosterStudents.length > 0 && (
-                    <Box sx={{ mt: hasBookingStudent ? 2 : 0 }}>
-                      {hasBookingStudent && (
-                        <Typography variant="subtitle2" gutterBottom>
-                          {t('adminBookings.drawer.rosterParticipants')}
-                        </Typography>
-                      )}
-                      <Stack spacing={1.25}>
-                        {rosterStudents.map((student) => {
-                          if (
-                            hasBookingStudent &&
-                            booking?.student?.id != null &&
-                            student?.id === booking.student.id
-                          ) {
-                            return null;
-                          }
-                          const name =
-                            [student?.name, student?.lastname].filter(Boolean).join(' ') ||
-                            emptyValue;
-                          return (
-                            <Box key={`roster-student-${student.id}`}>
-                              <Stack
-                                direction="row"
-                                alignItems="center"
-                                justifyContent="space-between"
-                                spacing={1}
-                              >
-                                <Typography variant="body1">{name}</Typography>
-                                {student?.cellphone && renderWhatsAppAction(student.cellphone, name)}
-                              </Stack>
-                              <Typography variant="body2" color="text.secondary">
-                                {t('adminBookings.drawer.idLabel')}: {student?.id ?? emptyValue}
-                              </Typography>
-                              {student?.cellphone && (
-                                <Typography variant="body2" color="text.secondary">
-                                  {t('adminBookings.drawer.phoneLabel')}: {student.cellphone}
-                                </Typography>
-                              )}
-                            </Box>
-                          );
-                        })}
-                      </Stack>
-                    </Box>
-                  )}
-                  {!hasBookingStudent && rosterStudents.length === 0 && (
-                    <Typography variant="body1">{emptyValue}</Typography>
-                  )}
-
-                  {rosterClients.length > 0 && (
-                    <Box sx={{ mt: 2 }}>
-                      <Typography variant="subtitle2" gutterBottom>
-                        {t('adminBookings.drawer.clients')}
-                      </Typography>
-                      <Stack spacing={1.25}>
-                        {rosterClients.map((client) => {
-                          const name =
-                            [client?.name, client?.lastname].filter(Boolean).join(' ') ||
-                            emptyValue;
-                          return (
-                            <Box key={`roster-client-${client.id}`}>
-                              <Stack
-                                direction="row"
-                                alignItems="center"
-                                justifyContent="space-between"
-                                spacing={1}
-                              >
-                                <Typography variant="body1">{name}</Typography>
-                                {client?.cellphone && renderWhatsAppAction(client.cellphone, name)}
-                              </Stack>
-                              <Typography variant="body2" color="text.secondary">
-                                {t('adminBookings.drawer.idLabel')}: {client?.id ?? emptyValue}
-                              </Typography>
-                              {client?.cellphone && (
-                                <Typography variant="body2" color="text.secondary">
-                                  {t('adminBookings.drawer.phoneLabel')}: {client.cellphone}
-                                </Typography>
-                              )}
-                              {client?.level && (
-                                <Typography variant="body2" color="text.secondary">
-                                  {t('adminBookings.drawer.levelLabel')}: {client.level}
-                                </Typography>
-                              )}
-                            </Box>
-                          );
-                        })}
-                      </Stack>
-                    </Box>
-                  )}
-                </Box>
-              </Grid>
-              <Grid item xs={12} md={6}>
-                <Box>
-                  <Stack direction="row" alignItems="center" justifyContent="space-between">
-                    <Typography variant="subtitle1" gutterBottom>
-                      {t('adminBookings.table.teacher')}
-                    </Typography>
-                    <Stack direction="row" spacing={1}>
-                      {canReassignTeacher && (
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          startIcon={<Iconify icon="eva:people-fill" />}
-                          onClick={() => setReassignDrawerOpen(true)}
-                          sx={{ minWidth: 'auto' }}
-                        >
-                          Reasignar instructor
-                        </Button>
-                      )}
-                      {booking?.teacher?.cellphone &&
-                        renderWhatsAppAction(
-                          booking.teacher.cellphone,
-                          `${booking.teacher.name} ${booking.teacher.lastname}`
-                        )}
-                    </Stack>
+                    )}
                   </Stack>
-                  <Typography variant="body1">{teacherLabel}</Typography>
-                  {hasBookingTeacher && (
-                    <Typography variant="body2" color="text.secondary">
-                      {t('adminBookings.drawer.idLabel')}: {booking?.teacher?.id ?? emptyValue}
-                    </Typography>
-                  )}
-                  {booking?.teacher?.cellphone && (
-                    <Typography variant="body2" color="text.secondary">
-                      {t('adminBookings.drawer.phoneLabel')}: {booking.teacher.cellphone}
-                    </Typography>
-                  )}
-                </Box>
-              </Grid>
-            </Grid>
-
-            <Box>
-              <Typography variant="subtitle1" gutterBottom>
-                {t('adminBookings.drawer.sectionTitle')}
-              </Typography>
-              <Grid container spacing={3}>
-                <Grid item xs={12} sm={6} md={3}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('adminBookings.table.resort')}
-                  </Typography>
-                  <Typography variant="body1">{resortLabel}</Typography>
-                </Grid>
-                <Grid item xs={12} sm={6} md={3}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('adminBookings.drawer.classType')}
-                  </Typography>
-                  <Label
-                    variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'}
-                    color={
-                      (booking?.type === 'REFERRED' && 'info') ||
-                      (booking?.type === 'ASSIGNED' && 'secondary') ||
-                      'default'
-                    }
-                    sx={{ px: 2, py: 1 }}
-                  >
-                    {bookingTypeLabel}
-                  </Label>
-                  {groupLesson ? (
-                    <Typography variant="caption" color="primary.main" display="block" sx={{ mt: 0.5 }}>
-                      {t('adminBookings.intent.groupLessonBadge')}
-                      {groupLessonLabel ? ` · ${groupLessonLabel}` : ''}
-                    </Typography>
-                  ) : null}
-                </Grid>
-                <Grid item xs={12} sm={6} md={3}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('adminBookings.table.price')}
-                  </Typography>
-                  <Typography variant="body1" color="primary.main">
-                    {formatPrice(booking?.price)}
-                  </Typography>
-                </Grid>
-                {suggestedTeacherPayoutLabel ? (
-                  <Grid item xs={12} sm={6} md={3}>
-                    <Typography variant="body2" color="text.secondary">
-                      {t('adminBookings.drawer.suggestedTeacherPayout')}
-                    </Typography>
-                    <Typography variant="body1" color="primary.main">
-                      {suggestedTeacherPayoutLabel}
-                    </Typography>
-                  </Grid>
                 ) : null}
-                <Grid item xs={12} sm={6} md={3}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('adminBookings.drawer.paymentMethod')}
-                  </Typography>
-                  <Label
-                    variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'}
-                    color={
-                      (booking?.bookingPaymentMethod === 'CASH' && 'default') ||
-                      (booking?.bookingPaymentMethod === 'TRANSFER' && 'info') ||
-                      (booking?.bookingPaymentMethod === 'WIRE_TRANSFER' && 'info') ||
-                      (booking?.bookingPaymentMethod === 'DEBIT_CARD' && 'secondary') ||
-                      (booking?.bookingPaymentMethod === 'CREDIT_CARD' && 'primary') ||
-                      'default'
-                    }
-                    sx={{ px: 2, py: 1 }}
-                  >
-                    {paymentMethodLabel}
-                  </Label>
-                </Grid>
-                <Grid item xs={12} sm={6} md={3}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('adminBookings.table.capacity')}
-                  </Typography>
-                  <Typography variant="body1">
-                    {t('adminBookings.card.adultsChildren', {
-                      adults: booking?.adults ?? 0,
-                      children: booking?.children ?? 0,
+                {rosterStudents.length > 0 && (
+                  <Stack spacing={1} sx={{ mt: hasBookingStudent ? 1.25 : 0 }}>
+                    {hasBookingStudent && (
+                      <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                        {t('adminBookings.drawer.rosterParticipants')}
+                      </Typography>
+                    )}
+                    {rosterStudents.map((student) => {
+                      if (
+                        hasBookingStudent &&
+                        booking?.student?.id != null &&
+                        student?.id === booking.student.id
+                      ) {
+                        return null;
+                      }
+                      const name =
+                        [student?.name, student?.lastname].filter(Boolean).join(' ') || emptyValue;
+                      return (
+                        <Stack
+                          key={`roster-student-${student.id}`}
+                          direction="row"
+                          alignItems="center"
+                          justifyContent="space-between"
+                          spacing={1}
+                        >
+                          <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="body2" noWrap>
+                              {name}
+                            </Typography>
+                            {student?.cellphone && (
+                              <Typography variant="caption" color="text.secondary">
+                                {student.cellphone}
+                              </Typography>
+                            )}
+                          </Box>
+                          {student?.cellphone && renderWhatsAppAction(student.cellphone, name)}
+                        </Stack>
+                      );
                     })}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6} md={3}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('adminBookings.table.includes')}
-                  </Typography>
-                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                    {booking?.includesLaunch && (
-                      <Chip size="medium" label={t('adminBookings.row.lunch')} color="primary" />
-                    )}
-                    {booking?.includesEquipments && (
-                      <Chip
-                        size="medium"
-                        label={t('adminBookings.row.equipmentShort')}
-                        color="primary"
-                      />
-                    )}
-                    {!booking?.includesLaunch && !booking?.includesEquipments && (
-                      <Typography variant="body1">{emptyValue}</Typography>
-                    )}
                   </Stack>
-                </Grid>
-              </Grid>
-            </Box>
+                )}
+                {!hasBookingStudent && rosterStudents.length === 0 && (
+                  <Typography variant="subtitle2">{emptyValue}</Typography>
+                )}
+                {rosterClients.length > 0 && (
+                  <Stack spacing={1} sx={{ mt: 1.25 }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                      {t('adminBookings.drawer.clients')}
+                    </Typography>
+                    {rosterClients.map((client) => {
+                      const name =
+                        [client?.name, client?.lastname].filter(Boolean).join(' ') || emptyValue;
+                      return (
+                        <Stack
+                          key={`roster-client-${client.id}`}
+                          direction="row"
+                          alignItems="center"
+                          justifyContent="space-between"
+                          spacing={1}
+                        >
+                          <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="body2" noWrap>
+                              {name}
+                            </Typography>
+                            {client?.cellphone && (
+                              <Typography variant="caption" color="text.secondary">
+                                {client.cellphone}
+                              </Typography>
+                            )}
+                            {client?.level && (
+                              <Typography variant="caption" color="text.secondary" display="block">
+                                {t('adminBookings.drawer.levelLabel')}: {client.level}
+                              </Typography>
+                            )}
+                          </Box>
+                          {client?.cellphone && renderWhatsAppAction(client.cellphone, name)}
+                        </Stack>
+                      );
+                    })}
+                  </Stack>
+                )}
+              </DeskCard>
+
+              <DeskCard sx={{ flex: 1 }}>
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  justifyContent="space-between"
+                  spacing={1}
+                  sx={{ mb: 1 }}
+                >
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                    {t('adminBookings.table.teacher')}
+                  </Typography>
+                  <Stack direction="row" spacing={0.75} alignItems="center">
+                    {canReassignTeacher && (
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<Iconify icon="eva:people-fill" />}
+                        onClick={() => setReassignDrawerOpen(true)}
+                      >
+                        {t('adminBookings.drawer.reassignTeacher')}
+                      </Button>
+                    )}
+                    {booking?.teacher?.cellphone &&
+                      renderWhatsAppAction(
+                        booking.teacher.cellphone,
+                        `${booking.teacher.name} ${booking.teacher.lastname}`
+                      )}
+                  </Stack>
+                </Stack>
+                <Typography variant="subtitle2">{teacherLabel}</Typography>
+                {booking?.teacher?.cellphone && (
+                  <Typography variant="body2" color="text.secondary">
+                    {booking.teacher.cellphone}
+                  </Typography>
+                )}
+              </DeskCard>
+            </Stack>
+
+            {hasAnyComment && (
+              <DeskCard>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ fontWeight: 600, display: 'block', mb: 1 }}
+                >
+                  {t('adminBookings.drawer.comments')}
+                </Typography>
+                <Stack spacing={1.25}>
+                  {hasInternalComment && (
+                    <Box>
+                      <Typography variant="caption" color="text.secondary" display="block">
+                        {t('adminBookings.drawer.internalComment')}
+                      </Typography>
+                      <Typography variant="body2">{booking.internalComment}</Typography>
+                    </Box>
+                  )}
+                  {hasClientComment && (
+                    <Box>
+                      <Typography variant="caption" color="text.secondary" display="block">
+                        {t('adminBookings.drawer.clientComment')}
+                      </Typography>
+                      <Typography variant="body2">{booking.userComment}</Typography>
+                    </Box>
+                  )}
+                </Stack>
+              </DeskCard>
+            )}
 
             {!isIntent && <BookingRentalFulfillmentSection booking={booking} open={open} />}
 
-            <Box>
-              <Typography variant="subtitle1" gutterBottom>
-                {t('adminBookings.drawer.comments')}
-              </Typography>
-              <Grid container spacing={3}>
-                <Grid item xs={12} md={6}>
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
-                    {t('adminBookings.drawer.clientComment')}
-                  </Typography>
-                  <Typography variant="body1" paragraph>
-                    {booking?.userComment || '-'}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} md={6}>
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
-                    {t('adminBookings.drawer.internalComment')}
-                  </Typography>
-                  <Typography variant="body1">{booking?.internalComment || '-'}</Typography>
-                </Grid>
-              </Grid>
-            </Box>
-
-            {!isIntent && (
-              <>
-            <Divider />
-
-            <Box>
-              <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-                <Typography variant="subtitle1">
-                  {t('adminBookings.drawer.invoiceSection')}
+            <DeskCard>
+              <Stack
+                direction="row"
+                alignItems="center"
+                justifyContent="space-between"
+                spacing={1}
+                sx={{ mb: 1 }}
+              >
+                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                  {t('adminBookings.drawer.classesSection')}
                 </Typography>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={invoiceCreated}
-                      disabled={updatingInvoiceCreated}
-                      onChange={(e) => handleInvoiceCreatedChange(e.target.checked)}
-                    />
-                  }
-                  label={t('adminBookings.drawer.invoiceCreated')}
-                />
+                {classSessions.length > 0 && (
+                  <Button
+                    size="small"
+                    variant="text"
+                    endIcon={
+                      <Iconify
+                        icon={calendarExpanded ? 'eva:chevron-up-fill' : 'eva:chevron-down-fill'}
+                      />
+                    }
+                    onClick={() => setCalendarExpanded((prev) => !prev)}
+                  >
+                    {calendarExpanded
+                      ? t('adminBookings.drawer.hideCalendar')
+                      : t('adminBookings.drawer.showCalendar')}
+                  </Button>
+                )}
               </Stack>
 
-              {uploadSuccess && (
-                <Alert severity="success" sx={{ mb: 2 }}>
-                  {t('adminBookings.drawer.invoiceUploadedSuccess')}
-                </Alert>
+              {classSessions.length > 0 ? (
+                <Stack spacing={1}>
+                  {classSessions.map((session) => (
+                    <Box
+                      key={`${session.start}-${session.sessionIndex}`}
+                      onClick={() => handleClassEventOpen(session, session.sessionIndex)}
+                      sx={{
+                        px: 1.25,
+                        py: 1,
+                        borderRadius: 1,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        cursor: 'pointer',
+                        '&:hover': {
+                          bgcolor: theme.palette.mode === 'light' ? 'grey.50' : 'action.hover',
+                          borderColor: 'primary.light',
+                        },
+                      }}
+                    >
+                      <Stack
+                        direction="row"
+                        alignItems="center"
+                        justifyContent="space-between"
+                        spacing={1}
+                      >
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="subtitle2" noWrap>
+                            {formatEventDate(session.start)} ·{' '}
+                            {formatEventTimeRange(session.start, session.end)}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {formatEventDuration(session.start, session.end)}
+                          </Typography>
+                        </Box>
+                        <Iconify icon="eva:chevron-right-fill" sx={{ color: 'text.disabled' }} />
+                      </Stack>
+                    </Box>
+                  ))}
+                </Stack>
+              ) : (
+                <Typography variant="body2" color="text.secondary">
+                  {emptyValue}
+                </Typography>
               )}
 
-              {booking?.teacherInvoiceUrl ? (
-                <Card>
-                  <CardContent>
-                    <Stack
-                      direction="row"
-                      alignItems="center"
-                      spacing={2}
-                      flexWrap="wrap"
-                      useFlexGap
-                    >
-                      <Iconify
-                        icon="eva:file-text-fill"
-                        sx={{ color: 'primary.main', fontSize: 24 }}
-                      />
-                      <Box sx={{ flexGrow: 1, minWidth: 160 }}>
-                        <Typography variant="body1" gutterBottom>
-                          {t('adminBookings.drawer.invoiceLoaded')}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {t('adminBookings.drawer.invoiceLoadedDesc')}
-                        </Typography>
-                      </Box>
+              <Collapse in={calendarExpanded}>
+                <Box sx={{ mt: 1.5 }}>
+                  <CalendarStyle
+                    sx={{
+                      '& .fc .fc-event': { cursor: 'pointer' },
+                    }}
+                  >
+                    <CalendarToolbar
+                      date={calendarDate}
+                      view={calendarView}
+                      onNextDate={handleCalendarDateNext}
+                      onPrevDate={handleCalendarDatePrev}
+                      onToday={handleCalendarToday}
+                      onChangeView={handleCalendarChangeView}
+                    />
+                    <FullCalendar
+                      ref={calendarRef}
+                      plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+                      initialView="dayGridMonth"
+                      initialDate={calendarDate}
+                      headerToolbar={false}
+                      locale={calendarLocale}
+                      events={calendarEvents}
+                      rerenderDelay={10}
+                      dayMaxEventRows={3}
+                      eventDisplay="block"
+                      displayEventTime={false}
+                      height="auto"
+                      slotMinTime="08:00:00"
+                      slotMaxTime="20:00:00"
+                      allDaySlot={false}
+                      weekends
+                      editable={false}
+                      selectable={false}
+                      selectMirror
+                      eventClick={handleCalendarEventClick}
+                    />
+                  </CalendarStyle>
+                </Box>
+              </Collapse>
+            </DeskCard>
+
+            {!isIntent && (
+              <DeskCard>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ fontWeight: 600, display: 'block', mb: 1 }}
+                >
+                  {t('adminBookings.drawer.paymentsSection')}
+                </Typography>
+
+                {(uploadSuccess || payoutSuccess) && (
+                  <Stack spacing={1} sx={{ mb: 1.5 }}>
+                    {uploadSuccess && (
+                      <Alert severity="success">
+                        {t('adminBookings.drawer.invoiceUploadedSuccess')}
+                      </Alert>
+                    )}
+                    {payoutSuccess && (
+                      <Alert severity="success">
+                        {t('adminBookings.drawer.payoutRegisteredSuccess')}
+                      </Alert>
+                    )}
+                  </Stack>
+                )}
+
+                <Stack
+                  direction={{ xs: 'column', sm: 'row' }}
+                  spacing={1}
+                  alignItems={{ xs: 'stretch', sm: 'center' }}
+                  justifyContent="space-between"
+                  sx={{ mb: 1.5 }}
+                >
+                  <Stack spacing={0.25} sx={{ minWidth: 0, flex: 1 }}>
+                    <Typography variant="subtitle2">
+                      {t('adminBookings.drawer.invoiceSection')}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {booking?.teacherInvoiceUrl
+                        ? t('adminBookings.drawer.invoiceLoadedDesc')
+                        : t('adminBookings.drawer.invoiceMissing')}
+                    </Typography>
+                  </Stack>
+                  <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={invoiceCreated}
+                          disabled={updatingInvoiceCreated}
+                          onChange={(e) => handleInvoiceCreatedChange(e.target.checked)}
+                        />
+                      }
+                      label={t('adminBookings.drawer.invoiceCreated')}
+                      sx={{ mr: 0 }}
+                    />
+                    {booking?.teacherInvoiceUrl && (
                       <Button
-                        variant="contained"
+                        size="small"
+                        variant="outlined"
                         startIcon={<Iconify icon="eva:eye-fill" />}
                         onClick={() => openTeacherInvoice(booking.id, booking.teacherInvoiceUrl)}
                       >
                         {t('adminBookings.drawer.viewInvoice')}
                       </Button>
-                    </Stack>
-                  </CardContent>
-                </Card>
-              ) : (
-                <DrawerEmptyStateCard
-                  icon="eva:file-text-outline"
-                  message={t('adminBookings.drawer.invoiceMissing')}
-                />
-              )}
-            </Box>
+                    )}
+                  </Stack>
+                </Stack>
 
-            <Divider />
+                <Divider sx={{ my: 1.5 }} />
 
-            <Box>
-              <Typography variant="subtitle1" gutterBottom>
-                {t('adminBookings.drawer.payoutSection')}
-              </Typography>
+                <Stack spacing={1.25}>
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    spacing={1}
+                  >
+                    <Typography variant="subtitle2">
+                      {t('adminBookings.drawer.payoutSection')}
+                    </Typography>
+                    {!hasPayouts && (
+                      <Button
+                        size="small"
+                        variant="contained"
+                        startIcon={<Iconify icon="eva:plus-fill" />}
+                        onClick={handlePayoutModalOpen}
+                      >
+                        {t('adminBookings.drawer.registerPayout')}
+                      </Button>
+                    )}
+                  </Stack>
 
-              {payoutSuccess && (
-                <Alert severity="success" sx={{ mb: 2 }}>
-                  {t('adminBookings.drawer.payoutRegisteredSuccess')}
-                </Alert>
-              )}
-
-              {booking?.payouts && booking.payouts.length > 0 ? (
-                <Stack spacing={2}>
-                  {booking.payouts.map((payout, index) => (
-                    <Card key={payout.id || index}>
-                      <CardContent>
-                        <Stack
-                          direction="row"
-                          alignItems="center"
-                          spacing={2}
-                          flexWrap="wrap"
-                          useFlexGap
+                  {booking?.payouts?.length > 0 ? (
+                    <Stack spacing={1}>
+                      {booking.payouts.map((payout, index) => (
+                        <Box
+                          key={payout.id || index}
+                          sx={{
+                            p: 1.25,
+                            borderRadius: 1,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                          }}
                         >
-                          <Iconify
-                            icon="eva:credit-card-fill"
-                            sx={{ color: 'success.main', fontSize: 24 }}
-                          />
-                          <Box sx={{ flexGrow: 1, minWidth: 160 }}>
-                            <Typography variant="body1" gutterBottom>
-                              {t('adminBookings.drawer.payoutNumber', {
-                                id: payout.id || index + 1,
-                              })}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                              {t('adminBookings.drawer.transferredAmount', {
-                                amount: formatPrice(payout.amount),
-                              })}
-                            </Typography>
-                            {payout.transferDate && (
-                              <Typography variant="body2" color="text.secondary">
-                                {t('adminBookings.drawer.date', {
-                                  date: formatDate(payout.transferDate),
+                          <Stack
+                            direction={{ xs: 'column', sm: 'row' }}
+                            spacing={1}
+                            alignItems={{ xs: 'stretch', sm: 'center' }}
+                            justifyContent="space-between"
+                          >
+                            <Box sx={{ minWidth: 0 }}>
+                              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                                {t('adminBookings.drawer.payoutNumber', {
+                                  id: payout.id || index + 1,
                                 })}
                               </Typography>
-                            )}
-                            {payout.note && (
-                              <Typography variant="body2" color="text.secondary">
-                                {t('adminBookings.drawer.payoutNote', {
-                                  note: payout.note,
+                              <Typography variant="caption" color="text.secondary" display="block">
+                                {t('adminBookings.drawer.transferredAmount', {
+                                  amount: formatPrice(payout.amount),
                                 })}
                               </Typography>
-                            )}
-                            {payout.status && (
-                              <Label
-                                variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'}
-                                color={
-                                  (payout.status === 'PENDING' && 'warning') ||
-                                  (payout.status === 'COMPLETED' && 'success') ||
-                                  'error'
-                                }
-                                sx={{ mt: 1 }}
-                              >
-                                {payout.status}
-                              </Label>
-                            )}
-                          </Box>
-                          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                            {payout.invoiceUrl && (
+                              {payout.transferDate && (
+                                <Typography variant="caption" color="text.secondary" display="block">
+                                  {t('adminBookings.drawer.date', {
+                                    date: formatDate(payout.transferDate),
+                                  })}
+                                </Typography>
+                              )}
+                              {payout.note && (
+                                <Typography variant="caption" color="text.secondary" display="block">
+                                  {t('adminBookings.drawer.payoutNote', { note: payout.note })}
+                                </Typography>
+                              )}
+                              {payout.status && (
+                                <Label
+                                  variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'}
+                                  color={
+                                    (payout.status === 'PENDING' && 'warning') ||
+                                    (payout.status === 'COMPLETED' && 'success') ||
+                                    'error'
+                                  }
+                                  sx={{ mt: 0.75 }}
+                                >
+                                  {payout.status}
+                                </Label>
+                              )}
+                            </Box>
+                            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                              {payout.invoiceUrl && (
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  startIcon={<Iconify icon="eva:eye-fill" />}
+                                  onClick={() => window.open(payout.invoiceUrl, '_blank')}
+                                >
+                                  {t('adminBookings.drawer.viewReceipt')}
+                                </Button>
+                              )}
                               <Button
-                                variant="contained"
-                                startIcon={<Iconify icon="eva:eye-fill" />}
-                                onClick={() => window.open(payout.invoiceUrl, '_blank')}
+                                size="small"
+                                variant="outlined"
+                                startIcon={<Iconify icon="eva:edit-fill" />}
+                                onClick={() => handlePayoutEditClick(payout)}
                               >
-                                {t('adminBookings.drawer.viewReceipt')}
+                                {t('adminBookings.drawer.edit')}
                               </Button>
-                            )}
-                            <Button
-                              variant="outlined"
-                              startIcon={<Iconify icon="eva:edit-fill" />}
-                              onClick={() => handlePayoutEditClick(payout)}
-                            >
-                              {t('adminBookings.drawer.edit')}
-                            </Button>
+                            </Stack>
                           </Stack>
-                        </Stack>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </Stack>
-              ) : booking?.teacherPayout ? (
-                <Card>
-                  <CardContent>
-                    <Stack
-                      direction="row"
-                      alignItems="center"
-                      spacing={2}
-                      flexWrap="wrap"
-                      useFlexGap
-                    >
-                      <Iconify
-                        icon="eva:credit-card-fill"
-                        sx={{ color: 'success.main', fontSize: 24 }}
-                      />
-                      <Box sx={{ flexGrow: 1, minWidth: 160 }}>
-                        <Typography variant="body1" gutterBottom>
-                          {t('adminBookings.drawer.payoutSection')}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {t('adminBookings.drawer.transferredAmount', {
-                            amount: formatPrice(booking.teacherPayout.amount),
-                          })}
-                        </Typography>
-                        {booking.teacherPayout.transferDate && (
-                          <Typography variant="body2" color="text.secondary">
-                            {t('adminBookings.drawer.date', {
-                              date: formatDate(booking.teacherPayout.transferDate),
-                            })}
-                          </Typography>
-                        )}
-                        {booking.teacherPayout.note && (
-                          <Typography variant="body2" color="text.secondary">
-                            {t('adminBookings.drawer.payoutNote', {
-                              note: booking.teacherPayout.note,
-                            })}
-                          </Typography>
-                        )}
-                      </Box>
-                      {booking.teacherPayout.receiptUrl && (
-                        <Button
-                          variant="contained"
-                          startIcon={<Iconify icon="eva:eye-fill" />}
-                          onClick={() => window.open(booking.teacherPayout.receiptUrl, '_blank')}
-                        >
-                          {t('adminBookings.drawer.viewReceipt')}
-                        </Button>
-                      )}
+                        </Box>
+                      ))}
                     </Stack>
-                  </CardContent>
-                </Card>
-              ) : (
-                <DrawerEmptyStateCard
-                  icon="eva:credit-card-outline"
-                  message={t('adminBookings.drawer.payoutMissing')}
-                  action={
-                    <Button
-                      variant="contained"
-                      startIcon={<Iconify icon="eva:plus-fill" />}
-                      onClick={handlePayoutModalOpen}
-                      fullWidth={!isDesktop}
+                  ) : booking?.teacherPayout ? (
+                    <Box
+                      sx={{
+                        p: 1.25,
+                        borderRadius: 1,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                      }}
                     >
-                      {t('adminBookings.drawer.registerPayout')}
-                    </Button>
-                  }
-                />
-              )}
-            </Box>
-              </>
-            )}
-
-            <Divider />
-
-            <Box>
-              <Typography variant="subtitle1" gutterBottom>
-                {t('adminBookings.drawer.calendarSection')}
-              </Typography>
-
-              {classSessions.length > 0 && (
-                <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1} sx={{ mb: 2 }}>
-                  {classSessions.map((session) => (
-                    <Chip
-                      key={`${session.start}-${session.sessionIndex}`}
-                      label={`${formatEventDate(session.start)} · ${formatEventTimeRange(session.start, session.end)}`}
-                      clickable
-                      color="primary"
-                      variant="outlined"
-                      onClick={() => handleClassEventOpen(session, session.sessionIndex)}
-                    />
-                  ))}
+                      <Stack
+                        direction={{ xs: 'column', sm: 'row' }}
+                        spacing={1}
+                        alignItems={{ xs: 'stretch', sm: 'center' }}
+                        justifyContent="space-between"
+                      >
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="caption" color="text.secondary" display="block">
+                            {t('adminBookings.drawer.transferredAmount', {
+                              amount: formatPrice(booking.teacherPayout.amount),
+                            })}
+                          </Typography>
+                          {booking.teacherPayout.transferDate && (
+                            <Typography variant="caption" color="text.secondary" display="block">
+                              {t('adminBookings.drawer.date', {
+                                date: formatDate(booking.teacherPayout.transferDate),
+                              })}
+                            </Typography>
+                          )}
+                          {booking.teacherPayout.note && (
+                            <Typography variant="caption" color="text.secondary" display="block">
+                              {t('adminBookings.drawer.payoutNote', {
+                                note: booking.teacherPayout.note,
+                              })}
+                            </Typography>
+                          )}
+                        </Box>
+                        {booking.teacherPayout.receiptUrl && (
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            startIcon={<Iconify icon="eva:eye-fill" />}
+                            onClick={() => window.open(booking.teacherPayout.receiptUrl, '_blank')}
+                          >
+                            {t('adminBookings.drawer.viewReceipt')}
+                          </Button>
+                        )}
+                      </Stack>
+                    </Box>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">
+                      {t('adminBookings.drawer.payoutMissing')}
+                    </Typography>
+                  )}
                 </Stack>
-              )}
-
-              <Card>
-                <CalendarStyle
-                  sx={{
-                    '& .fc .fc-event': { cursor: 'pointer' },
-                  }}
-                >
-                  <CalendarToolbar
-                    date={calendarDate}
-                    view={calendarView}
-                    onNextDate={handleCalendarDateNext}
-                    onPrevDate={handleCalendarDatePrev}
-                    onToday={handleCalendarToday}
-                    onChangeView={handleCalendarChangeView}
-                  />
-                  <FullCalendar
-                    ref={calendarRef}
-                    plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-                    initialView="dayGridMonth"
-                    initialDate={calendarDate}
-                    headerToolbar={false}
-                    locale={calendarLocale}
-                    events={calendarEvents}
-                    rerenderDelay={10}
-                    dayMaxEventRows={3}
-                    eventDisplay="block"
-                    displayEventTime={false}
-                    height="auto"
-                    slotMinTime="08:00:00"
-                    slotMaxTime="20:00:00"
-                    allDaySlot={false}
-                    weekends
-                    editable={false}
-                    selectable={false}
-                    selectMirror
-                    eventClick={handleCalendarEventClick}
-                  />
-                </CalendarStyle>
-              </Card>
-            </Box>
+              </DeskCard>
+            )}
           </Stack>
         </Box>
       </Drawer>

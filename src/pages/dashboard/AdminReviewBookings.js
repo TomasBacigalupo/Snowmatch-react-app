@@ -26,9 +26,8 @@ import {
   DialogContent,
   DialogActions,
   Typography,
-  Tabs,
-  Tab,
-  Collapse,
+  ToggleButton,
+  ToggleButtonGroup,
   Skeleton,
   Stack,
 } from '@mui/material';
@@ -46,7 +45,6 @@ import { _userList } from '../../_mock';
 import Page from '../../components/Page';
 import Iconify from '../../components/Iconify';
 import Scrollbar from '../../components/Scrollbar';
-import HeaderBreadcrumbs from '../../components/HeaderBreadcrumbs';
 import { TableEmptyRows, TableHeadCustom, TableNoData, TableSelectedActions } from '../../components/table';
 // sections
 import { AdminTableToolbar, AdminTableRow } from '../../sections/@dashboard/admin/list';
@@ -339,7 +337,6 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
   /** Calendar year for month/day filters (must match lesson event dates in DB). */
   const [filterYear, setFilterYear] = useState(() => new Date().getFullYear());
   const [filterDate, setFilterDate] = useState(null);
-  const [statsOpen, setStatsOpen] = useState(false);
   const [listTab, setListTab] = useState(0);
   const filterStatus = 'all';
   const activeListTab = bookingListKind === 'lesson' ? listTab : 0;
@@ -933,131 +930,163 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
       </TableRow>
     ));
 
+  const isPartialPage =
+    !filterResort &&
+    !isRentalDateRangeActive &&
+    activeListTab === 0 &&
+    (displayBookings?.length || 0) >= rowsPerPage;
+
+  const headerAction =
+    bookingListKind === 'gear' ? (
+      <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+        <Button
+          variant="outlined"
+          color="inherit"
+          size="small"
+          startIcon={<Iconify icon="eva:download-fill" />}
+          onClick={handleExportGearCsv}
+          disabled={isExporting || isLoadingBookings || isLoadingRentalLines}
+        >
+          {t('adminBookings.exportCsv')}
+        </Button>
+        {!isResortAdmin && (
+          <Button
+            variant="contained"
+            size="small"
+            startIcon={<Iconify icon="eva:plus-fill" />}
+            onClick={() => setIsOpen(true)}
+          >
+            {t('adminBookings.newGearBooking')}
+          </Button>
+        )}
+      </Stack>
+    ) : !isResortAdmin && bookingListKind === 'lesson' ? (
+      <Button
+        variant="contained"
+        size="small"
+        startIcon={<Iconify icon="eva:plus-fill" />}
+        onClick={() => setIsOpen(true)}
+      >
+        {t('adminBookings.newBooking')}
+      </Button>
+    ) : null;
+
   return (
     <Page title={pageTitle}>
       <Container maxWidth={themeStretch ? false : 'lg'}>
-        <HeaderBreadcrumbs
-          heading={heading}
-          action={
-            bookingListKind === 'gear' ? (
-              <Stack direction="row" spacing={1}>
-                <Button
-                  variant="outlined"
-                  startIcon={<Iconify icon="eva:download-fill" />}
-                  onClick={handleExportGearCsv}
-                  disabled={isExporting || isLoadingBookings || isLoadingRentalLines}
-                >
-                  {t('adminBookings.exportCsv')}
-                </Button>
-                {!isResortAdmin && (
-                  <Button
-                    variant="contained"
-                    startIcon={<Iconify icon="eva:plus-fill" />}
-                    onClick={() => setIsOpen(true)}
-                    sx={{
-                      px: 3,
-                      py: 1.5,
-                      borderRadius: 1,
-                      boxShadow: (theme) => theme.customShadows?.primary,
-                      '&:hover': {
-                        boxShadow: (theme) => theme.customShadows?.primaryHover,
-                      },
-                    }}
-                  >
-                    {t('adminBookings.newGearBooking')}
-                  </Button>
-                )}
-              </Stack>
-            ) : !isResortAdmin && bookingListKind === 'lesson' ? (
-              <Button
-                variant="contained"
-                startIcon={<Iconify icon="eva:plus-fill" />}
-                onClick={() => setIsOpen(true)}
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          alignItems={{ xs: 'stretch', sm: 'center' }}
+          justifyContent="space-between"
+          spacing={1.5}
+          sx={{ mb: 1.5 }}
+        >
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            alignItems={{ xs: 'flex-start', sm: 'center' }}
+            spacing={1.5}
+            sx={{ minWidth: 0, flex: 1 }}
+          >
+            <Typography component="h1" variant="h5" sx={{ fontWeight: 700, lineHeight: 1.3 }}>
+              {heading}
+            </Typography>
+
+            {bookingListKind === 'lesson' && (
+              <ToggleButtonGroup
+                exclusive
+                size="small"
+                value={listTab}
+                onChange={(e, v) => {
+                  if (v !== null) setListTab(v);
+                }}
                 sx={{
-                  px: 3,
-                  py: 1.5,
+                  flexShrink: 0,
+                  bgcolor: 'background.neutral',
                   borderRadius: 1,
-                  boxShadow: (theme) => theme.customShadows?.primary,
-                  '&:hover': {
-                    boxShadow: (theme) => theme.customShadows?.primaryHover,
+                  p: 0.25,
+                  '& .MuiToggleButton-root': {
+                    px: 1.25,
+                    py: 0.5,
+                    border: 0,
+                    borderRadius: '6px !important',
+                    typography: 'body2',
+                    fontWeight: 600,
+                    color: 'text.secondary',
+                    textTransform: 'none',
+                    '&.Mui-selected': {
+                      bgcolor: 'background.paper',
+                      color: 'text.primary',
+                      boxShadow: (theme) => theme.customShadows?.z1 || '0 1px 2px rgba(0,0,0,0.08)',
+                      '&:hover': { bgcolor: 'background.paper' },
+                    },
                   },
                 }}
               >
-                {t('adminBookings.newBooking')}
-              </Button>
-            ) : undefined
-          }
-        />
-        {bookingListKind === 'lesson' && (
-          <Tabs value={listTab} onChange={(e, v) => setListTab(v)} sx={{ px: 2, mb: 1 }}>
-            <Tab label={t('adminBookings.tabs.bookings')} />
-            <Tab label={t('adminBookings.tabs.openBookings')} />
-          </Tabs>
-        )}
-        <AdminTableToolbar
-          filterName={filterName}
-          filterRole={filterRole}
-          filterLevel={filterLevel}
-          filterYear={filterYear}
-          filterMonth={filterMonth}
-          filterTeacherId={filterTeacherId}
-          filterStudentId={filterStudentId}
-          filterResort={filterResort}
-          filterDate={filterDate}
-          onFilterName={handleFilterName}
-          onFilterRole={handleFilterRole}
-          onFilterLevel={handleFilterLevel}
-          onFilterYear={handleFilterYear}
-          onFilterMonth={handleFilterMonth}
-          onFilterTeacherId={handleFilterTeacherId}
-          onFilterStudentId={handleFilterStudentId}
-          onFilterResort={handleFilterResort}
-          onFilterDate={handleFilterDate}
-          showRentalDateRange={bookingListKind === 'gear'}
-          filterRentalDateRange={filterRentalDateRange}
-          onFilterRentalDateRange={handleFilterRentalDateRange}
-          teacherOptions={teacherAutocompleteOptions}
-          selectedTeacher={selectedTeacher}
-          onTeacherSearch={handleTeacherSearchInput}
-          onTeacherSelect={handleTeacherSelect}
-          teachersLoading={isSearchingTeachers}
-          teachersSearchError={teachersSearchError}
-          teacherSearchInput={teacherSearchInput}
-          bookings
-          hideInstructorFilters={bookingListKind === 'gear'}
-          hideMoreFilters={isResortAdmin}
-          lockResort={lockedResort}
-        />
+                <ToggleButton value={0}>{t('adminBookings.tabs.bookings')}</ToggleButton>
+                <ToggleButton value={1}>{t('adminBookings.tabs.openBookings')}</ToggleButton>
+              </ToggleButtonGroup>
+            )}
+          </Stack>
+
+          {headerAction}
+        </Stack>
+
         {!isResortAdmin && (
-          <>
-            <Button
-              color="inherit"
-              size="small"
-              onClick={() => setStatsOpen((o) => !o)}
-              endIcon={
-                <Iconify
-                  icon={statsOpen ? 'eva:chevron-up-fill' : 'eva:chevron-down-fill'}
-                  sx={{ width: 20, height: 20 }}
-                />
-              }
-              sx={{ alignSelf: 'flex-start', px: 0, mb: statsOpen ? 1 : 0, typography: 'body2' }}
-            >
-              {t('adminBookings.showStats')}
-            </Button>
-            <Collapse in={statsOpen}>
-              <BookingSummary
-                bookings={activeListTab === 0 ? displayBookings : []}
-                isGearBookings={bookingListKind === 'gear'}
-              />
-            </Collapse>
-          </>
+          <BookingSummary
+            bookings={activeListTab === 0 ? displayBookings : []}
+            isGearBookings={bookingListKind === 'gear'}
+            isPartialPage={isPartialPage}
+          />
         )}
-        <Card>
+
+        <Card
+          sx={{
+            border: (theme) => `1px solid ${theme.palette.divider}`,
+            boxShadow: 'none',
+            overflow: 'hidden',
+          }}
+        >
+          <Box sx={{ px: { xs: 2, sm: 2.5 }, pt: 2, pb: 1.5 }}>
+            <AdminTableToolbar
+              filterName={filterName}
+              filterRole={filterRole}
+              filterLevel={filterLevel}
+              filterYear={filterYear}
+              filterMonth={filterMonth}
+              filterTeacherId={filterTeacherId}
+              filterStudentId={filterStudentId}
+              filterResort={filterResort}
+              filterDate={filterDate}
+              onFilterName={handleFilterName}
+              onFilterRole={handleFilterRole}
+              onFilterLevel={handleFilterLevel}
+              onFilterYear={handleFilterYear}
+              onFilterMonth={handleFilterMonth}
+              onFilterTeacherId={handleFilterTeacherId}
+              onFilterStudentId={handleFilterStudentId}
+              onFilterResort={handleFilterResort}
+              onFilterDate={handleFilterDate}
+              showRentalDateRange={bookingListKind === 'gear'}
+              filterRentalDateRange={filterRentalDateRange}
+              onFilterRentalDateRange={handleFilterRentalDateRange}
+              teacherOptions={teacherAutocompleteOptions}
+              selectedTeacher={selectedTeacher}
+              onTeacherSearch={handleTeacherSearchInput}
+              onTeacherSelect={handleTeacherSelect}
+              teachersLoading={isSearchingTeachers}
+              teachersSearchError={teachersSearchError}
+              teacherSearchInput={teacherSearchInput}
+              bookings
+              hideInstructorFilters={bookingListKind === 'gear'}
+              hideMoreFilters={isResortAdmin}
+              lockResort={lockedResort}
+            />
+          </Box>
+
           {bookingListKind === 'lesson' && (
             <BookingModal
               isOpen={isOpen}
               onClose={() => {
-                console.log('BookingModal onClose called');
                 setIsOpen(false);
                 refreshBookings();
                 refreshBookingIntents();

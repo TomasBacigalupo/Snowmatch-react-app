@@ -882,7 +882,7 @@
         "rental products": "Equipos",
         "rental providers": "Proveedores de rental",
         "agencies": "Agencias",
-        "resort admins": "Administradores de centros",
+        "resort admins": "Admin",
         "school member lessons": "Horas de profesores",
         "school members": "School members",
         "user chats": "Mensajes",
@@ -1129,6 +1129,33 @@
             "participants": "Participantes totales",
             "unassigned": "Sin asignar {{day}}",
             "net": "Neto"
+        },
+        "attention": {
+            "unassigned": "Sin asignar",
+            "teaching": "En clase",
+            "available": "Disponibles",
+            "pendingPayment": "Pagos pendientes",
+            "missingInvoice": "Sin factura",
+            "lessons": "Clases",
+            "gear": "Equipos"
+        },
+        "filters": {
+            "all": "Todos",
+            "pendingPayment": "Pagos pendientes",
+            "missingInvoice": "Sin factura",
+            "unassigned": "Sin asignar",
+            "emptyPendingPayment": "No hay reservas con pago pendiente para este filtro.",
+            "emptyMissingInvoice": "No hay reservas sin factura para este filtro.",
+            "emptyUnassigned": "No hay reservas sin asignar para este día."
+        },
+        "desk": {
+            "morning": "Mañana",
+            "afternoon": "Tarde",
+            "morningEmpty": "Sin clases de mañana.",
+            "afternoonEmpty": "Sin clases de tarde.",
+            "morningFree": "Mañana sin clase",
+            "afternoonFree": "Tarde sin clase",
+            "invoice": "Factura"
         },
         "ganancias": {
             "title": "Ganancias {{day}}",
@@ -1415,7 +1442,9 @@
             "allMonths": "Todos los meses",
             "teacherId": "ID Instructor",
             "studentId": "ID Estudiante",
-            "moreFilters": "Más filtros",
+            "moreFilters": "Filtros",
+            "activeFiltersCount": "{{count}} activos",
+            "clearExtraFilters": "Limpiar",
             "searchBookingPlaceholder": "Buscar por cliente o ID de reserva…",
             "searchTeacherLabel": "Buscar instructor por nombre",
             "searchTeacherPlaceholder": "Escribí nombre o apellido (o ID)",
@@ -1425,6 +1454,8 @@
             "rentalDateRange": "Período de alquiler",
             "rentalDateRangeStart": "Desde",
             "rentalDateRangeEnd": "Hasta",
+            "customerSearch": "Cliente",
+            "resort": "Montaña",
             "months": {
                 "06": "Junio",
                 "07": "Julio",
@@ -1591,7 +1622,9 @@
             "totalAdults": "Total Adultos",
             "totalChildren": "Total Niños",
             "levelLabel": "N{{level}}",
-            "levelPaymentSettingsHint": "Cada reserva usa la tarifa del nivel del profesor (asignada o referida según el tipo). Editá las tarifas por nivel para recalcular Pagos Totales."
+            "levelPaymentSettingsHint": "Cada reserva usa la tarifa del nivel del profesor (asignada o referida según el tipo). Editá las tarifas por nivel para recalcular Pagos Totales.",
+            "viewDetail": "Ver detalle",
+            "loadedPageHint": "Página cargada"
         },
         "empty": {
             "title": "Acá vas a poder ver y gestionar las solicitudes de reserva que ocurran en tu centro de esquí"
@@ -1613,6 +1646,7 @@
         "whatsappGreeting": "Hola {{name}}, ",
         "drawer": {
             "title": "Detalles de la Reserva #{{id}}",
+            "subtitle": "Reserva #{{id}}",
             "phoneLabel": "Tel",
             "idLabel": "ID",
             "levelLabel": "Nivel",
@@ -1681,7 +1715,12 @@
             "addStudentSuccess": "Alumno agregado y reserva creada",
             "addStudentError": "No se pudo agregar el alumno a esta clase",
             "addStudentNoEvents": "Esta reserva no tiene horarios para agregar alumnos",
-            "rosterParticipants": "Alumnos en la clase"
+            "rosterParticipants": "Alumnos en la clase",
+            "reassignTeacher": "Reasignar instructor",
+            "classesSection": "Clases",
+            "showCalendar": "Ver calendario",
+            "hideCalendar": "Ocultar calendario",
+            "paymentsSection": "Pagos"
         },
         "editModal": {
             "title": "Editar Reserva #{{id}}",
@@ -2126,9 +2165,17 @@
         "totalBookedHours": "Horas reservadas",
         "totalRatedVideos": "Videos calificados",
         "memberLessonHours": {
-            "title": "Total de horas de clase",
+            "title": "Horas de clase",
             "subtitle": "Total temporada {{total}} h · Asignadas {{assigned}} h · Referidas {{required}} h",
             "chartCategory": "Temporada actual",
+            "chartTitle": "Horas por profesor",
+            "chartSubtitle": "Comparación de horas asignadas y referidas",
+            "chartSubtitleTop": "Top {{count}} profesores por horas totales",
+            "mixTitle": "Mix de horas",
+            "mixSubtitle": "Asignadas vs referidas en la temporada",
+            "byLevelTitle": "Horas por nivel",
+            "levelLabel": "Nivel {{level}}",
+            "levelUnknown": "Sin nivel",
             "total": "Total",
             "assigned": "Horas asignadas",
             "required": "Horas referidas",
@@ -2137,9 +2184,20 @@
             "resort": "Centro",
             "teachersTitle": "Profesores con reservas",
             "emptyTeachers": "No hay profesores con reservas para este año y centro.",
+            "kpi": {
+                "total": "Total horas",
+                "totalTooltip": "Suma de horas asignadas y referidas en la temporada",
+                "assigned": "Asignadas",
+                "assignedTooltip": "Horas de clases asignadas por la escuela",
+                "required": "Referidas",
+                "requiredTooltip": "Horas de clases referidas / propias del profesor",
+                "teachers": "Profesores",
+                "teachersTooltip": "Profesores con al menos una reserva en el período"
+            },
             "columns": {
                 "teacher": "Profesor",
                 "level": "Nivel",
+                "mix": "Mix",
                 "assigned": "Asignadas",
                 "required": "Referidas",
                 "total": "Total"

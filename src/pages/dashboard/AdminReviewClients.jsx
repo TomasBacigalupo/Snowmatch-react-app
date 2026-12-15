@@ -5,6 +5,7 @@ import { useSnackbar } from 'notistack';
 // @mui
 import {
   Box,
+  Button,
   Card,
   Table,
   Switch,
@@ -31,7 +32,6 @@ import Page from '../../components/Page';
 import Iconify from '../../components/Iconify';
 import Scrollbar from '../../components/Scrollbar';
 import HeaderBreadcrumbs from '../../components/HeaderBreadcrumbs';
-import HoverButton from '../../components/HoverButton';
 import { TableEmptyRows, TableHeadCustom, TableNoData, TableSelectedActions } from '../../components/table';
 // sections
 import { AdminTableToolbar } from '../../sections/@dashboard/admin/list';
@@ -223,13 +223,13 @@ export default function AdminReviewClients() {
             { name: 'Clients' },
           ]}
           action={
-            <HoverButton
+            <Button
               variant="contained"
               startIcon={<Iconify icon="eva:plus-fill" />}
               onClick={() => setCreateClientOpen(true)}
             >
               {translate('adminBookings.createStudent.openButton')}
-            </HoverButton>
+            </Button>
           }
         />
 

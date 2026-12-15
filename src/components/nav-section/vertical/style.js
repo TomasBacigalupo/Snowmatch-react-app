@@ -1,5 +1,5 @@
 // @mui
-import { alpha, styled } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 import { ListItemText, ListItemButton, ListItemIcon } from '@mui/material';
 // config
 import { ICON, NAVBAR } from '../../../config';
@@ -18,11 +18,11 @@ export const ListItemStyle = styled(ListItemButton, {
   marginBottom: theme.spacing(0.5),
   color: theme.palette.text.secondary,
   borderRadius: theme.shape.borderRadius,
-  // activeRoot
+  // activeRoot — slate on soft grey so black primary does not wash the nav
   ...(activeRoot && {
     ...theme.typography.subtitle2,
-    color: theme.palette.primary.main,
-    backgroundColor: alpha(theme.palette.primary.main, theme.palette.action.selectedOpacity),
+    color: theme.palette.text.primary,
+    backgroundColor: '#f1f5f9',
   }),
   // activeSub
   ...(activeSub && {

@@ -5,6 +5,9 @@ export default function Table(theme) {
     MuiTableRow: {
       styleOverrides: {
         root: {
+          '&:hover': {
+            backgroundColor: theme.palette.action.hover,
+          },
           '&.Mui-selected': {
             backgroundColor: theme.palette.action.selected,
             '&:hover': {
@@ -17,27 +20,23 @@ export default function Table(theme) {
     MuiTableCell: {
       styleOverrides: {
         root: {
-          borderBottom: 'none',
+          borderBottom: `1px solid ${theme.palette.divider}`,
         },
         head: {
           color: theme.palette.text.secondary,
-          backgroundColor: theme.palette.background.neutral,
+          backgroundColor: '#f8fafc',
+          fontWeight: 600,
+          borderBottom: `1px solid ${theme.palette.divider}`,
           '&:first-of-type': {
             paddingLeft: theme.spacing(3),
-            borderTopLeftRadius: theme.shape.borderRadius,
-            borderBottomLeftRadius: theme.shape.borderRadius,
-            boxShadow: `inset 8px 0 0 ${theme.palette.background.paper}`,
           },
           '&:last-of-type': {
             paddingRight: theme.spacing(3),
-            borderTopRightRadius: theme.shape.borderRadius,
-            borderBottomRightRadius: theme.shape.borderRadius,
-            boxShadow: `inset -8px 0 0 ${theme.palette.background.paper}`,
           },
         },
         stickyHeader: {
-          backgroundColor: theme.palette.background.paper,
-          backgroundImage: `linear-gradient(to bottom, ${theme.palette.background.neutral} 0%, ${theme.palette.background.neutral} 100%)`,
+          backgroundColor: '#f8fafc',
+          backgroundImage: 'none',
         },
         body: {
           '&:first-of-type': {

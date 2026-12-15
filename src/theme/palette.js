@@ -8,11 +8,11 @@ function createGradient(color1, color2) {
 
 // SETUP COLORS
 const PRIMARY = {
-  lighter: '#C8FACD',
-  light: '#5BE584',
-  main: '#00AB55',
-  dark: '#007B55',
-  darker: '#005249',
+  lighter: '#f1f5f9',
+  light: '#94a3b8',
+  main: '#000000',
+  dark: '#0f172a',
+  darker: '#0f172a',
 };
 const SECONDARY = {
   lighter: '#D6E4FF',
@@ -98,7 +98,7 @@ const COMMON = {
   grey: GREY,
   gradients: GRADIENTS,
   chart: CHART_COLORS,
-  divider: GREY[500_24],
+  divider: '#e2e8f0',
   action: {
     hover: GREY[500_8],
     selected: GREY[500_16],
@@ -114,7 +114,7 @@ const palette = {
   light: {
     ...COMMON,
     mode: 'light',
-    text: { primary: GREY[800], secondary: GREY[600], disabled: GREY[500] },
+    text: { primary: '#0f172a', secondary: GREY[600], disabled: GREY[500] },
     background: { paper: '#fff', default: '#fff', neutral: GREY[200] },
     action: { active: GREY[600], ...COMMON.action },
   },

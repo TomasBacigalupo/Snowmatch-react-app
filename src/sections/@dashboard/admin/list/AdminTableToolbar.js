@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Stack,
@@ -7,12 +7,13 @@ import {
   TextField,
   MenuItem,
   Chip,
-  Collapse,
   Button,
   Autocomplete,
   CircularProgress,
   Typography,
   Box,
+  Popover,
+  Badge,
 } from '@mui/material';
 import { ADMIN_BOOKING_RESORT_FILTER_OPTIONS } from 'src/utils/adminBookingResortOptions';
 import { TEACHER_QUICK_CHIPS } from 'src/utils/teacherQuickChips';
@@ -28,6 +29,19 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 const MONTH_OPTION_VALUES = ['06', '07', '08', '09', '10'];
 
 const BOOKING_FILTER_YEAR_RANGE = 8;
+
+const fieldSx = {
+  minWidth: { xs: '100%', sm: 140 },
+  maxWidth: { sm: 200 },
+  flex: { sm: '1 1 140px' },
+};
+
+const menuItemSx = {
+  mx: 1,
+  my: 0.5,
+  borderRadius: 0.75,
+  typography: 'body2',
+};
 
 /** Display label for teacher Autocomplete options (name + optional ID). */
 function getTeacherOptionLabel(option) {
@@ -132,8 +146,11 @@ export default function AdminTableToolbar({
   onFilterRentalDateRange = null,
 }) {
   const { t } = useTranslation();
-  const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
-  const bookingYearOptions = Array.from({ length: BOOKING_FILTER_YEAR_RANGE }, (_, i) => new Date().getFullYear() - i);
+  const [filtersAnchor, setFiltersAnchor] = useState(null);
+  const bookingYearOptions = Array.from(
+    { length: BOOKING_FILTER_YEAR_RANGE },
+    (_, i) => new Date().getFullYear() - i
+  );
 
   // Prefer Autocomplete name search on bookings; fall back to plain Teacher ID elsewhere.
   const showTeacherNameSearch =
@@ -145,21 +162,89 @@ export default function AdminTableToolbar({
       ? t('adminBookings.filters.noTeachersFound')
       : t('adminBookings.filters.typeToSearchTeachers');
 
+  const extraFilterCount = useMemo(() => {
+    if (!bookings) return 0;
+    let count = 0;
+    if (filterName?.trim()) count += 1;
+    if (filterStudentId) count += 1;
+    return count;
+  }, [bookings, filterName, filterStudentId]);
+
+  const activeChips = useMemo(() => {
+    if (!bookings) return [];
+    const chips = [];
+    if (filterName?.trim()) {
+      chips.push({
+        key: 'name',
+        label: filterName.trim(),
+        onDelete: () => onFilterName?.(''),
+      });
+    }
+    if (filterStudentId) {
+      chips.push({
+        key: 'student',
+        label: `${t('adminBookings.filters.studentId')}: ${filterStudentId}`,
+        onDelete: () => onFilterStudentId?.({ target: { value: '' } }),
+      });
+    }
+    if (filterTeacherId && !hideInstructorFilters) {
+      const chip = TEACHER_QUICK_CHIPS.find((c) => String(c.value) === String(filterTeacherId));
+      const teacherLabel = chip?.name || getTeacherOptionLabel(selectedTeacher) || filterTeacherId;
+      chips.push({
+        key: 'teacher',
+        label: teacherLabel,
+        onDelete: () => onFilterTeacherId?.(''),
+      });
+    }
+    return chips;
+  }, [
+    bookings,
+    filterName,
+    filterStudentId,
+    filterTeacherId,
+    hideInstructorFilters,
+    selectedTeacher,
+    onFilterName,
+    onFilterStudentId,
+    onFilterTeacherId,
+    t,
+  ]);
+
+  const clearExtraFilters = () => {
+    onFilterName?.('');
+    onFilterStudentId?.({ target: { value: '' } });
+  };
+
+  const filtersOpen = Boolean(filtersAnchor);
+
+  const selectedTeacherChipSx = {
+    color: 'primary.contrastText',
+    '& .MuiChip-label': { color: 'primary.contrastText' },
+    '& .MuiChip-deleteIcon': {
+      color: 'common.white',
+      opacity: 0.9,
+      '&:hover': { color: 'common.white', opacity: 1 },
+    },
+    '&:hover': {
+      backgroundColor: 'primary.dark',
+      color: 'primary.contrastText',
+      '& .MuiChip-label': { color: 'primary.contrastText' },
+      '& .MuiChip-deleteIcon': { color: 'common.white', opacity: 1 },
+    },
+  };
+
   return (
-    <Stack spacing={2}>
+    <Stack spacing={1.25}>
       <Stack
-        spacing={2}
-        direction={{ xs: 'column', sm: 'row' }}
+        spacing={1.25}
+        direction="row"
+        useFlexGap
+        flexWrap="wrap"
         sx={{
-          pt: bookings ? 0 : 2.5,
-          pb: bookings ? 0 : 2.5,
+          pt: bookings ? 0 : 2,
+          pb: bookings ? 0 : 2,
           px: bookings ? 0 : 3,
-          alignItems: 'stretch',
-          '& > *': {
-            flex: 1,
-            display: 'flex',
-            alignItems: 'center'
-          }
+          alignItems: 'center',
         }}
       >
         {onFilterDate && (
@@ -170,14 +255,14 @@ export default function AdminTableToolbar({
               onChange={onFilterDate}
               slotProps={{
                 field: { clearable: true },
-                textField: { fullWidth: true },
+                textField: { fullWidth: true, size: 'small', sx: fieldSx },
               }}
             />
           </LocalizationProvider>
         )}
 
         {showRentalDateRange && onFilterRentalDateRange && (
-          <Box sx={{ flex: { sm: '1 1 320px' }, minWidth: { sm: 280 }, maxWidth: { md: 420 } }}>
+          <Box sx={{ flex: { sm: '1 1 280px' }, minWidth: { sm: 240 }, maxWidth: { md: 360 } }}>
             <LocalizationProvider dateAdapter={AdapterDateFns}>
               <DateRangePicker
                 localeText={{
@@ -193,73 +278,48 @@ export default function AdminTableToolbar({
             </LocalizationProvider>
           </Box>
         )}
+
         {!bookings && showRole && (
           <>
             <TextField
               fullWidth
               select
+              size="small"
               label="Role"
               value={filterRole}
               onChange={onFilterRole}
               SelectProps={{
-                MenuProps: {
-                  sx: { '& .MuiPaper-root': { maxHeight: 260 } },
-                },
+                MenuProps: { sx: { '& .MuiPaper-root': { maxHeight: 260 } } },
               }}
-              sx={{
-                maxWidth: { sm: 240 },
-                textTransform: 'capitalize',
-              }}
+              sx={{ ...fieldSx, textTransform: 'capitalize' }}
             >
               {optionsRole.map((option) => (
-                <MenuItem
-                  key={option}
-                  value={option}
-                  sx={{
-                    mx: 1,
-                    my: 0.5,
-                    borderRadius: 0.75,
-                    typography: 'body2',
-                    textTransform: 'capitalize',
-                  }}
-                >
+                <MenuItem key={option} value={option} sx={{ ...menuItemSx, textTransform: 'capitalize' }}>
                   {option}
                 </MenuItem>
               ))}
             </TextField>
 
-            <TextField
-              fullWidth
-              select
-              label="Level"
-              value={filterLevel}
-              onChange={onFilterLevel}
-              SelectProps={{
-                MenuProps: {
-                  sx: { '& .MuiPaper-root': { maxHeight: 260 } },
-                },
-              }}
-              sx={{
-                maxWidth: { sm: 240 },
-                textTransform: 'capitalize',
-              }}
-            >
-              {["0", "1", "2", "3", "4", "5"].map((option) => (
-                <MenuItem
-                  key={option}
-                  value={option}
-                  sx={{
-                    mx: 1,
-                    my: 0.5,
-                    borderRadius: 0.75,
-                    typography: 'body2',
-                    textTransform: 'capitalize',
-                  }}
-                >
-                  {option}
-                </MenuItem>
-              ))}
-            </TextField>
+            {showLevel && (
+              <TextField
+                fullWidth
+                select
+                size="small"
+                label="Level"
+                value={filterLevel}
+                onChange={onFilterLevel}
+                SelectProps={{
+                  MenuProps: { sx: { '& .MuiPaper-root': { maxHeight: 260 } } },
+                }}
+                sx={{ ...fieldSx, textTransform: 'capitalize' }}
+              >
+                {['0', '1', '2', '3', '4', '5'].map((option) => (
+                  <MenuItem key={option} value={option} sx={menuItemSx}>
+                    {option}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
           </>
         )}
 
@@ -267,29 +327,17 @@ export default function AdminTableToolbar({
           <TextField
             fullWidth
             select
+            size="small"
             label={t('adminReview.filters.sortBy')}
             value={filterSortBy || 'priority'}
             onChange={onFilterSortBy}
             SelectProps={{
-              MenuProps: {
-                sx: { '& .MuiPaper-root': { maxHeight: 260 } },
-              },
+              MenuProps: { sx: { '& .MuiPaper-root': { maxHeight: 260 } } },
             }}
-            sx={{
-              maxWidth: { sm: 240 },
-            }}
+            sx={fieldSx}
           >
             {(optionsSortBy || ['priority', 'id']).map((option) => (
-              <MenuItem
-                key={option}
-                value={option}
-                sx={{
-                  mx: 1,
-                  my: 0.5,
-                  borderRadius: 0.75,
-                  typography: 'body2',
-                }}
-              >
+              <MenuItem key={option} value={option} sx={menuItemSx}>
                 {t(`adminReview.filters.sortByOptions.${option}`)}
               </MenuItem>
             ))}
@@ -300,22 +348,18 @@ export default function AdminTableToolbar({
           <TextField
             fullWidth
             select
+            size="small"
             label={t('adminReview.filters.resort')}
             value={lockResort || filterResort || ''}
             onChange={onFilterResort}
             disabled={Boolean(lockResort)}
             SelectProps={{
-              MenuProps: {
-                sx: { '& .MuiPaper-root': { maxHeight: 260 } },
-              },
+              MenuProps: { sx: { '& .MuiPaper-root': { maxHeight: 260 } } },
             }}
-            sx={{
-              maxWidth: { sm: 240 },
-              textTransform: 'capitalize',
-            }}
+            sx={{ ...fieldSx, textTransform: 'capitalize' }}
           >
             {!lockResort && (
-              <MenuItem value="" sx={{ mx: 1, my: 0.5, borderRadius: 0.75, typography: 'body2', color: 'text.secondary' }}>
+              <MenuItem value="" sx={{ ...menuItemSx, color: 'text.secondary' }}>
                 {t('adminReview.filters.allResorts')}
               </MenuItem>
             )}
@@ -326,13 +370,7 @@ export default function AdminTableToolbar({
               <MenuItem
                 key={option.value}
                 value={option.value}
-                sx={{
-                  mx: 1,
-                  my: 0.5,
-                  borderRadius: 0.75,
-                  typography: 'body2',
-                  textTransform: 'capitalize',
-                }}
+                sx={{ ...menuItemSx, textTransform: 'capitalize' }}
               >
                 {option.label}
               </MenuItem>
@@ -343,29 +381,33 @@ export default function AdminTableToolbar({
         {!bookings && showName && (
           <TextField
             fullWidth
+            size="small"
             value={filterName}
             onChange={(event) => onFilterName(event.target.value)}
             placeholder={t('adminReview.searchByNamePlaceholder')}
+            sx={{ flex: { sm: '1 1 200px' }, minWidth: { sm: 180 }, maxWidth: { md: 320 } }}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <Iconify icon={'eva:search-fill'} sx={{ color: 'text.disabled', width: 20, height: 20 }} />
+                  <Iconify icon="eva:search-fill" sx={{ color: 'text.disabled', width: 18, height: 18 }} />
                 </InputAdornment>
               ),
             }}
           />
         )}
 
-        {!bookings && showSearchAdmin && (
+        {!bookings && showSearchAdmin && !showName && (
           <TextField
             fullWidth
+            size="small"
             value={filterName}
             onChange={(event) => onFilterName(event.target.value)}
             placeholder={t('adminReview.searchByNamePlaceholder')}
+            sx={{ flex: { sm: '1 1 200px' }, minWidth: { sm: 180 }, maxWidth: { md: 320 } }}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <Iconify icon={'eva:search-fill'} sx={{ color: 'text.disabled', width: 20, height: 20 }} />
+                  <Iconify icon="eva:search-fill" sx={{ color: 'text.disabled', width: 18, height: 18 }} />
                 </InputAdornment>
               ),
             }}
@@ -376,57 +418,41 @@ export default function AdminTableToolbar({
           <TextField
             fullWidth
             select
+            size="small"
             label={bookings ? t('adminBookings.filters.year') : 'Year'}
             value={filterYear}
             onChange={onFilterYear}
             SelectProps={{
-              MenuProps: {
-                sx: { '& .MuiPaper-root': { maxHeight: 260 } },
-              },
+              MenuProps: { sx: { '& .MuiPaper-root': { maxHeight: 260 } } },
             }}
-            sx={{
-              maxWidth: { sm: 240 },
-            }}
+            sx={{ ...fieldSx, maxWidth: { sm: 120 }, flex: { sm: '0 1 120px' } }}
           >
             {bookingYearOptions.map((y) => (
-              <MenuItem key={y} value={y} sx={{ mx: 1, my: 0.5, borderRadius: 0.75, typography: 'body2' }}>
+              <MenuItem key={y} value={y} sx={menuItemSx}>
                 {y}
               </MenuItem>
             ))}
           </TextField>
         )}
+
         {showMonth && (
           <TextField
             fullWidth
             select
+            size="small"
             label={bookings ? t('adminBookings.filters.month') : 'Month'}
             value={filterMonth ?? ''}
             onChange={onFilterMonth}
             SelectProps={{
-              MenuProps: {
-                sx: { '& .MuiPaper-root': { maxHeight: 260 } },
-              },
+              MenuProps: { sx: { '& .MuiPaper-root': { maxHeight: 260 } } },
             }}
-            sx={{
-              maxWidth: { sm: 240 },
-              textTransform: 'capitalize',
-            }}
+            sx={{ ...fieldSx, textTransform: 'capitalize' }}
           >
-            <MenuItem value="" sx={{ mx: 1, my: 0.5, borderRadius: 0.75, typography: 'body2', color: 'text.secondary' }}>
+            <MenuItem value="" sx={{ ...menuItemSx, color: 'text.secondary' }}>
               {bookings ? t('adminBookings.filters.allMonths') : 'All months'}
             </MenuItem>
             {MONTH_OPTION_VALUES.map((value) => (
-              <MenuItem
-                key={value}
-                value={value}
-                sx={{
-                  mx: 1,
-                  my: 0.5,
-                  borderRadius: 0.75,
-                  typography: 'body2',
-                  textTransform: 'capitalize',
-                }}
-              >
+              <MenuItem key={value} value={value} sx={{ ...menuItemSx, textTransform: 'capitalize' }}>
                 {bookings ? t(`adminBookings.filters.months.${value}`) : value}
               </MenuItem>
             ))}
@@ -437,6 +463,7 @@ export default function AdminTableToolbar({
           <Autocomplete
             fullWidth
             freeSolo
+            size="small"
             clearOnBlur={false}
             options={teacherOptions || []}
             value={selectedTeacher}
@@ -444,8 +471,6 @@ export default function AdminTableToolbar({
             loading={teachersLoading}
             onChange={onTeacherSelect}
             onInputChange={(_event, newInputValue, reason) => {
-              // Ignore resets so selecting an option does not re-trigger a name search.
-              // Parent syncs inputValue on select/clear (including chip clear).
               if (reason === 'reset') return;
               onTeacherSearch?.(newInputValue);
             }}
@@ -463,7 +488,8 @@ export default function AdminTableToolbar({
               <li {...props} key={option?.id ?? getTeacherOptionLabel(option)}>
                 <Stack spacing={0.25}>
                   <Typography variant="body2">
-                    {`${option?.name || ''} ${option?.lastname || ''}`.trim() || getTeacherOptionLabel(option)}
+                    {`${option?.name || ''} ${option?.lastname || ''}`.trim() ||
+                      getTeacherOptionLabel(option)}
                   </Typography>
                   {option?.id != null && (
                     <Typography variant="caption" color="text.secondary">
@@ -476,6 +502,7 @@ export default function AdminTableToolbar({
             renderInput={(params) => (
               <TextField
                 {...params}
+                size="small"
                 label={t('adminBookings.filters.searchTeacherLabel')}
                 placeholder={t('adminBookings.filters.searchTeacherPlaceholder')}
                 error={Boolean(teachersSearchError)}
@@ -484,129 +511,172 @@ export default function AdminTableToolbar({
                   ...params.InputProps,
                   endAdornment: (
                     <>
-                      {teachersLoading ? <CircularProgress color="inherit" size={18} /> : null}
+                      {teachersLoading ? <CircularProgress color="inherit" size={16} /> : null}
                       {params.InputProps.endAdornment}
                     </>
                   ),
                 }}
               />
             )}
-            sx={{ maxWidth: { sm: 280 }, minWidth: { sm: 220 } }}
+            sx={{ flex: { sm: '1 1 200px' }, minWidth: { sm: 180 }, maxWidth: { sm: 260 } }}
           />
         )}
 
         {showTeacherId && !hideInstructorFilters && !showTeacherNameSearch && (
           <TextField
             fullWidth
+            size="small"
             label={bookings ? t('adminBookings.filters.teacherId') : 'Teacher ID'}
             value={filterTeacherId}
             onChange={onFilterTeacherId}
             type="text"
-            sx={{ maxWidth: { sm: 240 } }}
+            sx={fieldSx}
           />
         )}
 
-        {showStudentId && <TextField
-          fullWidth
-          label={bookings ? t('adminBookings.filters.studentId') : 'Student ID'}
-          value={filterStudentId}
-          onChange={onFilterStudentId}
-          type="text"
-          sx={{ maxWidth: { sm: 240 } }}
-        />}
+        {/* Non-bookings: student id stays on the main row when shown */}
+        {!bookings && showStudentId && (
+          <TextField
+            fullWidth
+            size="small"
+            label="Student ID"
+            value={filterStudentId}
+            onChange={onFilterStudentId}
+            type="text"
+            sx={fieldSx}
+          />
+        )}
+
+        {bookings && onFilterName && !hideMoreFilters && (
+          <Badge
+            color="primary"
+            badgeContent={extraFilterCount || null}
+            sx={{ alignSelf: { xs: 'stretch', sm: 'center' } }}
+          >
+            <Button
+              variant="outlined"
+              color="inherit"
+              size="small"
+              onClick={(e) => setFiltersAnchor(e.currentTarget)}
+              startIcon={<Iconify icon="eva:options-2-outline" width={18} height={18} />}
+              sx={{
+                height: 40,
+                borderColor: 'divider',
+                color: 'text.secondary',
+                fontWeight: 600,
+                px: 1.5,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {t('adminBookings.filters.moreFilters')}
+            </Button>
+          </Badge>
+        )}
       </Stack>
 
-      {bookings && onFilterName && !hideMoreFilters && (
-        <>
-          <Button
-            color="inherit"
-            size="small"
-            onClick={() => setMoreFiltersOpen((o) => !o)}
-            endIcon={
-              <Iconify
-                icon={moreFiltersOpen ? 'eva:chevron-up-fill' : 'eva:chevron-down-fill'}
-                sx={{ width: 20, height: 20 }}
-              />
-            }
-            sx={{ alignSelf: 'flex-start', px: 0, typography: 'body2' }}
-          >
-            {t('adminBookings.filters.moreFilters')}
-          </Button>
-          <Collapse in={moreFiltersOpen}>
-            <Stack spacing={2} sx={{ pt: 0.5 }}>
-              <TextField
-                fullWidth
-                value={filterName}
-                onChange={(event) => onFilterName(event.target.value)}
-                placeholder={t('adminBookings.filters.searchBookingPlaceholder')}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Iconify icon={'eva:search-fill'} sx={{ color: 'text.disabled', width: 20, height: 20 }} />
-                    </InputAdornment>
-                  ),
-                }}
-              />
-              {!hideInstructorFilters && (
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  sx={{
-                    flexWrap: 'wrap',
-                    gap: 1,
-                    pb: 1,
-                    alignItems: 'center',
-                  }}
-                >
-                  {TEACHER_QUICK_CHIPS.map((teacher) => {
-                    const isSelected = String(filterTeacherId) === String(teacher.value);
-                    return (
-                      <Chip
-                        key={teacher.value}
-                        label={teacher.name}
-                        // Re-clicking the active chip clears the teacher filter.
-                        onClick={() => onFilterTeacherId(isSelected ? '' : teacher.value)}
-                        onDelete={isSelected ? () => onFilterTeacherId('') : undefined}
-                        color={isSelected ? 'primary' : 'default'}
-                        // Keep label + delete X readable on primary hover (theme hover was dark-on-dark).
-                        sx={
-                          isSelected
-                            ? {
-                                color: 'primary.contrastText',
-                                '& .MuiChip-label': {
-                                  color: 'primary.contrastText',
-                                },
-                                '& .MuiChip-deleteIcon': {
-                                  color: 'common.white',
-                                  opacity: 0.9,
-                                  '&:hover': {
-                                    color: 'common.white',
-                                    opacity: 1,
-                                  },
-                                },
-                                '&:hover': {
-                                  backgroundColor: 'primary.dark',
-                                  color: 'primary.contrastText',
-                                  '& .MuiChip-label': {
-                                    color: 'primary.contrastText',
-                                  },
-                                  '& .MuiChip-deleteIcon': {
-                                    color: 'common.white',
-                                    opacity: 1,
-                                  },
-                                },
-                              }
-                            : undefined
-                        }
-                      />
-                    );
-                  })}
-                </Stack>
-              )}
-            </Stack>
-          </Collapse>
-        </>
+      {activeChips.length > 0 && (
+        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
+          {activeChips.map((chip) => (
+            <Chip
+              key={chip.key}
+              size="small"
+              label={chip.label}
+              onDelete={chip.onDelete}
+              sx={{ borderRadius: 1 }}
+            />
+          ))}
+          {extraFilterCount > 0 && (
+            <Button
+              size="small"
+              color="inherit"
+              onClick={clearExtraFilters}
+              sx={{ typography: 'caption', fontWeight: 600, color: 'text.secondary' }}
+            >
+              {t('adminBookings.filters.clearExtraFilters')}
+            </Button>
+          )}
+        </Stack>
       )}
+
+      <Popover
+        open={filtersOpen}
+        anchorEl={filtersAnchor}
+        onClose={() => setFiltersAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+        PaperProps={{
+          sx: {
+            p: 2,
+            mt: 1,
+            width: { xs: 'calc(100vw - 32px)', sm: 360 },
+            maxWidth: 400,
+            border: (theme) => `1px solid ${theme.palette.divider}`,
+            boxShadow: (theme) => theme.customShadows?.dropdown || theme.shadows[8],
+          },
+        }}
+      >
+        <Stack spacing={2}>
+          <Stack direction="row" alignItems="center" justifyContent="space-between">
+            <Typography variant="subtitle2">{t('adminBookings.filters.moreFilters')}</Typography>
+            {extraFilterCount > 0 && (
+              <Typography variant="caption" color="text.secondary">
+                {t('adminBookings.filters.activeFiltersCount', { count: extraFilterCount })}
+              </Typography>
+            )}
+          </Stack>
+
+          <TextField
+            fullWidth
+            size="small"
+            value={filterName}
+            onChange={(event) => onFilterName(event.target.value)}
+            placeholder={t('adminBookings.filters.searchBookingPlaceholder')}
+            label={t('adminBookings.filters.customerSearch')}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Iconify icon="eva:search-fill" sx={{ color: 'text.disabled', width: 18, height: 18 }} />
+                </InputAdornment>
+              ),
+            }}
+          />
+
+          {showStudentId && (
+            <TextField
+              fullWidth
+              size="small"
+              label={t('adminBookings.filters.studentId')}
+              value={filterStudentId}
+              onChange={onFilterStudentId}
+              type="text"
+            />
+          )}
+
+          {!hideInstructorFilters && (
+            <Box>
+              <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, mb: 1, display: 'block' }}>
+                {t('adminBookings.filters.teacherId')}
+              </Typography>
+              <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                {TEACHER_QUICK_CHIPS.map((teacher) => {
+                  const isSelected = String(filterTeacherId) === String(teacher.value);
+                  return (
+                    <Chip
+                      key={teacher.value}
+                      size="small"
+                      label={teacher.name}
+                      onClick={() => onFilterTeacherId(isSelected ? '' : teacher.value)}
+                      onDelete={isSelected ? () => onFilterTeacherId('') : undefined}
+                      color={isSelected ? 'primary' : 'default'}
+                      sx={isSelected ? selectedTeacherChipSx : undefined}
+                    />
+                  );
+                })}
+              </Stack>
+            </Box>
+          )}
+        </Stack>
+      </Popover>
     </Stack>
   );
 }

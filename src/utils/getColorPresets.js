@@ -62,12 +62,13 @@ export const colorPresets = [
 
   {
     name: 'designer',
-    lighter: '#99ffff',
-    light: '#99ffff',
-    main: '#3399ff',
-    dark: '#003366',
-    darker: '#003366',
-    contrastText: '#212B36',
+    // Snowmatch black / slate (admin product look)
+    lighter: '#f1f5f9',
+    light: '#94a3b8',
+    main: '#000000',
+    dark: '#0f172a',
+    darker: '#0f172a',
+    contrastText: '#ffffff',
   },
 ];
 

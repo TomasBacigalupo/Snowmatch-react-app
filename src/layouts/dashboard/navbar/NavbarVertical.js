@@ -223,16 +223,27 @@ export default function NavbarVertical({ isOpenSidebar, onCloseSidebar, isGuest,
       <Stack
         direction="row"
         alignItems="center"
-        justifyContent="space-between"
+        spacing={1}
         sx={{
           pt: { xs: 'env(safe-area-inset-top)', lg: 2 },
           pb: 2,
           px: 2.5,
           flexShrink: 0,
-          ...(isCollapse && { justifyContent: 'center' }),
+          ...(isCollapse && {
+            px: 0,
+            justifyContent: 'center',
+          }),
         }}
       >
-        <NavbarAccount isCollapse={isCollapse} />
+        <Box
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            ...(isCollapse && { flex: 'unset', display: 'flex', justifyContent: 'center' }),
+          }}
+        >
+          <NavbarAccount isCollapse={isCollapse} />
+        </Box>
         {isDesktop && !isCollapse && (
           <CollapseButton onToggleCollapse={onToggleCollapse} collapseClick={collapseClick} />
         )}

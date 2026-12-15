@@ -58,7 +58,12 @@ export default function AdminTableCard({ row, selected, onEditRow, onSelectRow, 
             sx={{ 
                 width: '100%', 
                 my: 0.5,
-                cursor: 'pointer'
+                cursor: 'pointer',
+                ...(selected && {
+                    outline: (t) => `2px solid ${t.palette.primary.main}`,
+                    outlineOffset: -2,
+                    bgcolor: 'action.selected',
+                }),
             }}
             onClick={onClick}
         >

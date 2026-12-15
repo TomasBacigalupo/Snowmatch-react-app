@@ -24,6 +24,7 @@ import { PATH_DASHBOARD } from '../../routes/paths';
 // hooks
 import useSettings from '../../hooks/useSettings';
 import useTable from '../../hooks/useTable';
+import useResponsive from '../../hooks/useResponsive';
 // components
 import Page from '../../components/Page';
 import Scrollbar from '../../components/Scrollbar';
@@ -41,12 +42,15 @@ import AdminTableCard from 'src/sections/@dashboard/admin/list/AdminTableCard';
 
 const SORT_BY_OPTIONS = ['priority', 'id'];
 const ROLE_OPTIONS = ['TEACHER', 'STUDENT'];
+const COMPACT_HIDDEN_COLUMNS = new Set(['resort', 'level', 'priority']);
 
 // ----------------------------------------------------------------------
 
 export default function AdminReview() {
   const { t } = useTranslation();
-  const tableHead = useMemo(
+  const isDesktop = useResponsive('up', 'md');
+
+  const fullTableHead = useMemo(
     () => [
       { id: 'id', label: t('adminReview.table.id'), align: 'left' },
       { id: 'name', label: t('adminReview.table.name'), align: 'left' },
@@ -89,6 +93,16 @@ export default function AdminReview() {
   const [selectedTeacher, setSelectedTeacher] = useState(null);
 
   const debounceRef = useRef(null);
+
+  const panelOpen = drawerOpen && Boolean(selectedTeacher);
+  const useInlinePanel = isDesktop && panelOpen;
+  const tableHead = useMemo(
+    () =>
+      useInlinePanel
+        ? fullTableHead.filter((col) => !COMPACT_HIDDEN_COLUMNS.has(col.id))
+        : fullTableHead,
+    [fullTableHead, useInlinePanel]
+  );
 
   const handleFilterName = (value) => {
     setFilterNameInput(value);
@@ -153,10 +167,15 @@ export default function AdminReview() {
             <Skeleton width="80%" height={dense ? 20 : 24} />
           </TableCell>
         ))}
+        <TableCell />
       </TableRow>
     ));
 
   const handleRowClick = (row) => {
+    if (drawerOpen && selectedTeacher?.id === row.id) {
+      setDrawerOpen(false);
+      return;
+    }
     setSelectedTeacher(row);
     setDrawerOpen(true);
   };
@@ -196,10 +215,11 @@ export default function AdminReview() {
       const resortToMatch = filterResort || lockedResort;
       if (resortToMatch) {
         data = data.filter((teacher) => {
-          const enumMatch = Array.isArray(teacher.resortsEnum)
-            && teacher.resortsEnum.some((r) => String(r) === resortToMatch || r?.name === resortToMatch);
-          const legacyMatch = Array.isArray(teacher.resorts)
-            && teacher.resorts.some((r) => String(r) === resortToMatch);
+          const enumMatch =
+            Array.isArray(teacher.resortsEnum) &&
+            teacher.resortsEnum.some((r) => String(r) === resortToMatch || r?.name === resortToMatch);
+          const legacyMatch =
+            Array.isArray(teacher.resorts) && teacher.resorts.some((r) => String(r) === resortToMatch);
           return enumMatch || legacyMatch;
         });
       }
@@ -212,9 +232,23 @@ export default function AdminReview() {
     setPage(0);
   }, [filterRole, filterName, filterLevel, filterResort, filterSortBy, isResortAdmin]);
 
+  const drawerActions = selectedTeacher
+    ? {
+        onWapp: () =>
+          handleContactWapp(
+            selectedTeacher.countryCode,
+            selectedTeacher.cellphone,
+            selectedTeacher.name
+          ),
+        onEvents: () => navigate(PATH_DASHBOARD.admin.events(selectedTeacher.id)),
+        onDecline: () => handleDeclineOpenModal(selectedTeacher.email),
+        onConfirm: () => handleConfirmRow(selectedTeacher.id),
+      }
+    : {};
+
   return (
     <Page title={t('adminReview.pageTitle')}>
-      <Container maxWidth={themeStretch ? false : 'lg'}>
+      <Container maxWidth={themeStretch || useInlinePanel ? false : 'lg'}>
         <HeaderBreadcrumbs
           heading={t('adminReview.heading')}
           links={[
@@ -224,108 +258,144 @@ export default function AdminReview() {
           ]}
         />
 
-        <Card>
-          <AdminTableToolbar
-            filterName={filterNameInput}
-            filterRole={filterRole}
-            filterLevel={filterLevel}
-            filterResort={filterResort}
-            filterSortBy={filterSortBy}
-            onFilterName={handleFilterName}
-            onFilterRole={handleFilterRole}
-            onFilterLevel={handleFilterLevel}
-            onFilterResort={handleFilterResort}
-            onFilterSortBy={handleFilterSortBy}
-            optionsRole={ROLE_OPTIONS}
-            optionsSortBy={SORT_BY_OPTIONS}
-            showSearchAdmin={false}
-            showRole={false}
-            showMonth={false}
-            showTeacherId={false}
-            showStudentId={false}
-            showResort
-            showSortBy
-            lockResort={lockedResort}
-          />
+        <Box
+          sx={{
+            display: 'flex',
+            gap: useInlinePanel ? 2 : 0,
+            alignItems: 'flex-start',
+          }}
+        >
+          <Card sx={{ flex: 1, minWidth: 0 }}>
+            <AdminTableToolbar
+              filterName={filterNameInput}
+              filterRole={filterRole}
+              filterLevel={filterLevel}
+              filterResort={filterResort}
+              filterSortBy={filterSortBy}
+              onFilterName={handleFilterName}
+              onFilterRole={handleFilterRole}
+              onFilterLevel={handleFilterLevel}
+              onFilterResort={handleFilterResort}
+              onFilterSortBy={handleFilterSortBy}
+              optionsRole={ROLE_OPTIONS}
+              optionsSortBy={SORT_BY_OPTIONS}
+              showSearchAdmin={false}
+              showRole={false}
+              showMonth={false}
+              showTeacherId={false}
+              showStudentId={false}
+              showResort
+              showSortBy
+              lockResort={lockedResort}
+            />
 
-          <Scrollbar>
-            <Hidden smDown>
-              <TableContainer sx={{ minWidth: 800, position: 'relative' }}>
-                <Table size={dense ? 'small' : 'medium'}>
-                  <TableHeadCustom
-                    order={order}
-                    orderBy={orderBy}
-                    headLabel={tableHead}
-                    onSort={onSort}
-                  />
-
-                  <TableBody>
-                    {isLoading
-                      ? renderTableSkeleton()
-                      : tableData?.map((row) => (
-                          <AdminTableRow
-                            key={row.id}
-                            row={row}
-                            onEditRow={() => handleEditRow(row.id)}
-                            onConfirmRow={() => handleConfirmRow(row.id)}
-                            onDeclineRow={() => handleDeclineOpenModal(row.email)}
-                            onWapp={() => handleContactWapp(row.countryCode, row.cellphone, row.name)}
-                            onEvents={() => navigate(PATH_DASHBOARD.admin.events(row.id))}
-                            onClick={() => handleRowClick(row)}
-                          />
-                        ))}
-                    {!isLoading && <TableEmptyRows height={denseHeight} emptyRows={0} />}
-                    <TableNoData isNotFound={!isLoading && isNotFound} />
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Hidden>
-
-            <Hidden smUp>
-              {isLoading
-                ? Array.from({ length: rowsPerPage }).map((_, index) => (
-                    <Card key={`card-skeleton-${index}`} sx={{ width: '100%', my: 0.5, p: 2 }}>
-                      <Skeleton variant="text" width="60%" height={28} />
-                      <Skeleton variant="text" width="40%" />
-                      <Skeleton variant="text" width="50%" />
-                    </Card>
-                  ))
-                : tableData?.map((row) => (
-                    <AdminTableCard
-                      key={row.id}
-                      row={row}
-                      showRole={false}
-                      showResort
-                      onEditRow={() => handleEditRow(row.id)}
-                      onConfirmRow={() => handleConfirmRow(row.id)}
-                      onDeclineRow={() => handleDeclineOpenModal(row.email)}
-                      onWapp={() => handleContactWapp(row.countryCode, row.cellphone, row.name)}
-                      onEvents={() => navigate(PATH_DASHBOARD.admin.events(row.id))}
-                      onClick={() => handleRowClick(row)}
+            <Scrollbar>
+              <Hidden smDown>
+                <TableContainer
+                  sx={{
+                    minWidth: useInlinePanel ? 0 : 800,
+                    position: 'relative',
+                  }}
+                >
+                  <Table size={dense ? 'small' : 'medium'}>
+                    <TableHeadCustom
+                      order={order}
+                      orderBy={orderBy}
+                      headLabel={tableHead}
+                      onSort={onSort}
                     />
-                  ))}
-            </Hidden>
-          </Scrollbar>
 
-          <Box sx={{ position: 'relative' }}>
-            <TablePagination
-              rowsPerPageOptions={[5, 10, 25, 50]}
-              component="div"
-              count={paginationCount}
-              rowsPerPage={rowsPerPage}
-              page={page}
-              onPageChange={onChangePage2}
-              onRowsPerPageChange={handleChangeRowsPerPage}
-            />
-            <FormControlLabel
-              control={<Switch checked={dense} onChange={onChangeDense} />}
-              label={t('adminReview.dense')}
-              sx={{ px: 3, py: 1.5, top: 0, position: { md: 'absolute' } }}
-            />
-          </Box>
-        </Card>
+                    <TableBody>
+                      {isLoading
+                        ? renderTableSkeleton()
+                        : tableData?.map((row) => (
+                            <AdminTableRow
+                              key={row.id}
+                              row={row}
+                              selected={panelOpen && selectedTeacher?.id === row.id}
+                              compact={useInlinePanel}
+                              onEditRow={() => handleEditRow(row.id)}
+                              onConfirmRow={() => handleConfirmRow(row.id)}
+                              onDeclineRow={() => handleDeclineOpenModal(row.email)}
+                              onWapp={() =>
+                                handleContactWapp(row.countryCode, row.cellphone, row.name)
+                              }
+                              onEvents={() => navigate(PATH_DASHBOARD.admin.events(row.id))}
+                              onClick={() => handleRowClick(row)}
+                            />
+                          ))}
+                      {!isLoading && <TableEmptyRows height={denseHeight} emptyRows={0} />}
+                      <TableNoData isNotFound={!isLoading && isNotFound} />
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </Hidden>
 
-        <TeacherDetailsDrawer open={drawerOpen} onClose={handleCloseDrawer} teacher={selectedTeacher} />
+              <Hidden smUp>
+                {isLoading
+                  ? Array.from({ length: rowsPerPage }).map((_, index) => (
+                      <Card key={`card-skeleton-${index}`} sx={{ width: '100%', my: 0.5, p: 2 }}>
+                        <Skeleton variant="text" width="60%" height={28} />
+                        <Skeleton variant="text" width="40%" />
+                        <Skeleton variant="text" width="50%" />
+                      </Card>
+                    ))
+                  : tableData?.map((row) => (
+                      <AdminTableCard
+                        key={row.id}
+                        row={row}
+                        selected={panelOpen && selectedTeacher?.id === row.id}
+                        showRole={false}
+                        showResort
+                        onEditRow={() => handleEditRow(row.id)}
+                        onConfirmRow={() => handleConfirmRow(row.id)}
+                        onDeclineRow={() => handleDeclineOpenModal(row.email)}
+                        onWapp={() => handleContactWapp(row.countryCode, row.cellphone, row.name)}
+                        onEvents={() => navigate(PATH_DASHBOARD.admin.events(row.id))}
+                        onClick={() => handleRowClick(row)}
+                      />
+                    ))}
+              </Hidden>
+            </Scrollbar>
+
+            <Box sx={{ position: 'relative' }}>
+              <TablePagination
+                rowsPerPageOptions={[5, 10, 25, 50]}
+                component="div"
+                count={paginationCount}
+                rowsPerPage={rowsPerPage}
+                page={page}
+                onPageChange={onChangePage2}
+                onRowsPerPageChange={handleChangeRowsPerPage}
+              />
+              <FormControlLabel
+                control={<Switch checked={dense} onChange={onChangeDense} />}
+                label={t('adminReview.dense')}
+                sx={{ px: 3, py: 1.5, top: 0, position: { md: 'absolute' } }}
+              />
+            </Box>
+          </Card>
+
+          {isDesktop && (
+            <TeacherDetailsDrawer
+              open={panelOpen}
+              onClose={handleCloseDrawer}
+              teacher={selectedTeacher}
+              variant="inline"
+              {...drawerActions}
+            />
+          )}
+        </Box>
+
+        {!isDesktop && (
+          <TeacherDetailsDrawer
+            open={panelOpen}
+            onClose={handleCloseDrawer}
+            teacher={selectedTeacher}
+            variant="overlay"
+            {...drawerActions}
+          />
+        )}
 
         <DialogAnimate open={isOpenModal} onClose={handleDeclineCloseModal}>
           <DialogTitle>{t('adminReview.declineDialog.title')}</DialogTitle>

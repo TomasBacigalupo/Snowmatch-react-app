@@ -1034,6 +1034,10 @@
         },
         "drawer": {
             "state": "Estado",
+            "status": "Estado",
+            "authorizedYes": "Autorizado",
+            "authorizedNo": "Pendiente",
+            "priority": "Prioridad: {{priority}}",
             "roleAndLevel": "Rol y Nivel",
             "role": "Rol: {{role}}",
             "level": "Nivel: {{level}}",
@@ -1518,7 +1522,60 @@
         },
         "createModal": {
             "groupLessonProduct": "Producto de clase grupal (opcional)",
-            "groupLessonProductHelper": "Crea una reserva pendiente de asignar instructor (sin instructor hasta convertirla)."
+            "groupLessonProductHelper": "Crea una reserva pendiente de asignar instructor (sin instructor hasta convertirla).",
+            "selectClientFromList": "Seleccioná un cliente de la lista (escribir el nombre no alcanza)."
+        },
+        "createStepper": {
+            "steps": {
+                "client": "Cliente",
+                "dates": "Fechas",
+                "payment": "Pago y extras",
+                "teacher": "Instructor",
+                "review": "Revisión"
+            },
+            "clientTitle": "Estudiante",
+            "clientHint": "Opcional para una reserva pendiente (intent). Con instructor y sin estudiante se guarda pendiente con el instructor en el calendario. Con ambos se crea una reserva confirmada.",
+            "children": "Niños",
+            "adults": "Adultos",
+            "comment": "Comentario",
+            "selectedDates": "Fechas seleccionadas",
+            "teacherTitle": "Instructor",
+            "searchTeacher": "Buscar instructor",
+            "search": "Buscar",
+            "selected": "Seleccionado",
+            "clickToSelect": "Clic para seleccionar, Shift+clic para ver perfil",
+            "reviewTitle": "Revisión",
+            "noClient": "Sin cliente",
+            "pendingTeacher": "Pendiente (sin instructor)",
+            "broadcastPending": "Pendiente · broadcast a {{count}} instructores",
+            "willConfirm": "Se creará una reserva confirmada.",
+            "willPending": "Se guardará como reserva pendiente.",
+            "cancel": "Cancelar",
+            "back": "Atrás",
+            "next": "Siguiente",
+            "submitConfirm": "Crear reserva",
+            "submitPending": "Guardar pendiente",
+            "pendingSaved": "Reserva pendiente guardada.",
+            "bookingCreated": "Reserva creada correctamente",
+            "submitError": "Algo salió mal. Intentá de nuevo.",
+            "validation": {
+                "datesRequired": "Agregá al menos una fecha con precio."
+            },
+            "review": {
+                "client": "Cliente",
+                "persons": "Personas",
+                "resort": "Resort",
+                "dates": "Fechas",
+                "total": "Total",
+                "payment": "Pago",
+                "type": "Tipo",
+                "agency": "Agencia",
+                "groupProduct": "Producto grupal",
+                "teacher": "Instructor",
+                "extras": "Extras",
+                "comment": "Comentario",
+                "internalComment": "Comentario interno"
+            }
         },
         "agencyBooking": {
             "createBookingTitle": "Crear reserva",

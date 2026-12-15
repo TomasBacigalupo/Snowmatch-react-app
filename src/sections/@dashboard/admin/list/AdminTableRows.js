@@ -23,6 +23,8 @@ function formatTeacherResorts(row, t) {
 
 AdminTableRow.propTypes = {
   row: PropTypes.object,
+  selected: PropTypes.bool,
+  compact: PropTypes.bool,
   onEditRow: PropTypes.func,
   onDeleteRow: PropTypes.func,
   onWapp: PropTypes.func,
@@ -30,7 +32,17 @@ AdminTableRow.propTypes = {
   onClick: PropTypes.func,
 };
 
-export default function AdminTableRow({ row, onEditRow, onConfirmRow, onDeclineRow, onWapp, onEvents, onClick }) {
+export default function AdminTableRow({
+  row,
+  selected = false,
+  compact = false,
+  onEditRow,
+  onConfirmRow,
+  onDeclineRow,
+  onWapp,
+  onEvents,
+  onClick,
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
 
@@ -49,28 +61,26 @@ export default function AdminTableRow({ row, onEditRow, onConfirmRow, onDeclineR
   };
 
   return (
-    <TableRow hover onClick={onClick} sx={{ cursor: 'pointer' }}>
-      <TableCell align="left">
-        {id}
-      </TableCell>
+    <TableRow hover selected={selected} onClick={onClick} sx={{ cursor: 'pointer' }}>
+      <TableCell align="left">{id}</TableCell>
       <TableCell sx={{ display: 'flex', alignItems: 'center' }}>
         <Avatar alt={`${name} ${lastname}`.trim()} src={imageLink} sx={{ mr: 2 }} />
         <Typography variant="subtitle2" noWrap>
-          {name + " " + lastname}
+          {name + ' ' + lastname}
         </Typography>
       </TableCell>
 
-      <TableCell align="left">
-        {formatTeacherResorts(row, t)}
-      </TableCell>
+      {!compact && (
+        <TableCell align="left">{formatTeacherResorts(row, t)}</TableCell>
+      )}
 
-      <TableCell align="left" sx={{ textTransform: 'capitalize' }}>
-        {level}
-      </TableCell>
+      {!compact && (
+        <TableCell align="left" sx={{ textTransform: 'capitalize' }}>
+          {level}
+        </TableCell>
+      )}
 
-      <TableCell align="left">
-        {priority ?? 0}
-      </TableCell>
+      {!compact && <TableCell align="left">{priority ?? 0}</TableCell>}
 
       <TableCell align="center">
         <Iconify
@@ -92,7 +102,7 @@ export default function AdminTableRow({ row, onEditRow, onConfirmRow, onDeclineR
           {state}
         </Label>
       </TableCell>
-      
+
       <TableCell align="right">
         <TableMoreMenu
           open={openMenu}
@@ -100,25 +110,6 @@ export default function AdminTableRow({ row, onEditRow, onConfirmRow, onDeclineR
           onClose={handleCloseMenu}
           actions={
             <>
-              {/* <MenuItem
-                onClick={() => {
-                  onDeleteRow();
-                  handleCloseMenu();
-                }}
-                sx={{ color: 'error.main' }}
-              >
-                <Iconify icon={'eva:trash-2-outline'} />
-                Delete
-              </MenuItem> */}
-              {/* <MenuItem
-                onClick={() => {
-                  onEditRow();
-                  handleCloseMenu();
-                }}
-              >
-                <Iconify icon={'eva:edit-fill'} />
-                Edit
-              </MenuItem> */}
               <MenuItem
                 onClick={() => {
                   onClick();

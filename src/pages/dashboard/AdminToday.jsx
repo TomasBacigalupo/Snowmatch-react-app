@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { differenceInCalendarDays, startOfDay } from 'date-fns';
 import {
@@ -25,7 +25,6 @@ import { useDispatch, useSelector } from '../../redux/store';
 import { getAdminBusinessMembers } from '../../redux/slices/business';
 import BookingDetailsDrawer from '../../sections/@dashboard/admin/list/BookingDetailsDrawer';
 import GearBookingDetailsDrawer from '../../sections/@dashboard/admin/list/GearBookingDetailsDrawer';
-import BookingModal from '../../sections/@dashboard/admin/BookingModal';
 import GearBookingModal from '../../sections/@dashboard/admin/GearBookingModal';
 import {
   TodayAttentionStrip,
@@ -61,6 +60,8 @@ export default function AdminToday() {
   const dispatch = useDispatch();
   const schoolMembersRaw = useSelector((state) => state.business.members);
   const schoolMembers = useMemo(() => schoolMembersRaw || [], [schoolMembersRaw]);
+  const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const detailsId = searchParams.get('details');
   const showGanancias = searchParams.get('ganancias') === 'true';
@@ -81,7 +82,6 @@ export default function AdminToday() {
   });
   const [deskFilter, setDeskFilter] = useState('all');
   const [usdToArsRate, setUsdToArsRate] = useState(String(DEFAULT_USD_TO_ARS_RATE));
-  const [isLessonCreateOpen, setIsLessonCreateOpen] = useState(false);
   const [isGearCreateOpen, setIsGearCreateOpen] = useState(false);
 
   const selectedDate = useMemo(() => {
@@ -89,6 +89,15 @@ export default function AdminToday() {
     date.setDate(date.getDate() + dayOffset);
     return date;
   }, [dayOffset]);
+
+  const handleCreateLessonBooking = useCallback(() => {
+    navigate(PATH_DASHBOARD.admin.bookingNew, {
+      state: {
+        returnTo: `${location.pathname}${location.search}`,
+        date: formatDateQueryParam(selectedDate),
+      },
+    });
+  }, [navigate, location.pathname, location.search, selectedDate]);
 
   // Keep ?date= in sync with selected day (omit for today).
   useEffect(() => {
@@ -484,7 +493,7 @@ export default function AdminToday() {
                 onOpenDetails={handleOpenDetails}
                 onBookingUpdated={handleBookingUpdated}
                 createButtonLabel={t('adminBookings.newBooking')}
-                onCreateBooking={() => setIsLessonCreateOpen(true)}
+                onCreateBooking={handleCreateLessonBooking}
                 t={t}
               />
             </Box>
@@ -544,14 +553,6 @@ export default function AdminToday() {
             t={t}
           />
         )}
-
-        <BookingModal
-          isOpen={isLessonCreateOpen}
-          onClose={() => {
-            setIsLessonCreateOpen(false);
-            loadData();
-          }}
-        />
 
         <GearBookingModal
           isOpen={isGearCreateOpen}

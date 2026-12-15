@@ -1,7 +1,21 @@
 import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Drawer, Box, Typography, Divider, Stack, Avatar, IconButton, Chip, TextField, Button, Autocomplete } from '@mui/material';
+import {
+  Drawer,
+  Box,
+  Typography,
+  Divider,
+  Stack,
+  Avatar,
+  IconButton,
+  Chip,
+  TextField,
+  Button,
+  Autocomplete,
+  Paper,
+  Tooltip,
+} from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import Iconify from 'src/components/Iconify';
 import { LoadingButton } from '@mui/lab';
@@ -9,16 +23,33 @@ import { useDispatch } from 'src/redux/store';
 import { editTeacher, getTeachers } from 'src/redux/slices/admin';
 import axios from 'src/utils/axios';
 
+const PANEL_WIDTH = 440;
+
 TeacherDetailsDrawer.propTypes = {
   open: PropTypes.bool,
   onClose: PropTypes.func,
   teacher: PropTypes.object,
+  variant: PropTypes.oneOf(['overlay', 'inline']),
+  onWapp: PropTypes.func,
+  onEvents: PropTypes.func,
+  onDecline: PropTypes.func,
+  onConfirm: PropTypes.func,
 };
 
-export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
+export default function TeacherDetailsDrawer({
+  open,
+  onClose,
+  teacher,
+  variant = 'overlay',
+  onWapp,
+  onEvents,
+  onDecline,
+  onConfirm,
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const dispatch = useDispatch();
+  const isInline = variant === 'inline';
 
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -45,7 +76,7 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
     sports: [],
     languages: [],
     resorts: [],
-    resortsEnum: []
+    resortsEnum: [],
   });
 
   const [resortOptions, setResortOptions] = useState([]);
@@ -67,12 +98,13 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
         sports: teacher.sports || [],
         languages: teacher.languages || teacher.speaks || [],
         resorts: (teacher.resortsEnum || teacher.resorts || [])?.map((r) => r?.value || r?.name || r) || [],
-        resortsEnum: (teacher.resortsEnum || teacher.resorts || [])?.map((r) => r?.value || r?.name || r) || []
+        resortsEnum: (teacher.resortsEnum || teacher.resorts || [])?.map((r) => r?.value || r?.name || r) || [],
       });
       setImageFile(null);
       setImagePreview('');
       setError('');
       setSaving(false);
+      setIsEditing(false);
     }
   }, [teacher]);
 
@@ -82,12 +114,13 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
         setResortsLoading(true);
         const resp = await axios.get('/api/enums/resorts');
         const options = Array.isArray(resp.data)
-          ? resp.data.map((r) => (typeof r === 'string' ? r : (r.value || r.name))).filter(Boolean)
+          ? resp.data.map((r) => (typeof r === 'string' ? r : r.value || r.name)).filter(Boolean)
           : [];
         setResortOptions(options);
       } catch (e) {
-        // fallback to current teacher resorts
-        setResortOptions((teacher?.resortsEnum || teacher?.resorts || [])?.map((r) => r?.value || r?.name || r) || []);
+        setResortOptions(
+          (teacher?.resortsEnum || teacher?.resorts || [])?.map((r) => r?.value || r?.name || r) || []
+        );
       } finally {
         setResortsLoading(false);
       }
@@ -118,37 +151,26 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
   };
 
   const handleSave = async (e) => {
-    // Prevenir cualquier comportamiento predeterminado del navegador
     if (e) {
       e.preventDefault();
       e.stopPropagation();
     }
-    
+
     setSaving(true);
     setError('');
     try {
       let imageUrl = teacher?.imageLink;
 
-      // Si hay una nueva imagen, subirla primero al bucket
       if (imageFile) {
         try {
-          // Step 1: Obtener presigned URL
           const userId = teacher?.userId ?? teacher?.id;
-          console.log('Getting presigned URL for userId:', userId);
-          
           const presignedResponse = await axios.get(`/api/admin/profile-image/presigned-url/${userId}`);
-          console.log('Presigned response:', presignedResponse);
           const presignedUrl = presignedResponse.data.presignedUrl;
-          
-          console.log('Presigned URL type:', typeof presignedUrl);
-          console.log('Presigned URL:', presignedUrl);
 
-          // Verificar que presignedUrl sea un string válido
           if (typeof presignedUrl !== 'string' || !presignedUrl.startsWith('http')) {
             throw new Error('Invalid presigned URL received from server');
           }
 
-          // Step 2: Subir imagen a S3 usando presigned URL
           const uploadResponse = await fetch(presignedUrl, {
             method: 'PUT',
             headers: {
@@ -156,20 +178,13 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
             },
             body: imageFile,
           });
-          console.log('Upload response:', uploadResponse);
-
-          console.log('Upload response url:', uploadResponse.url);
-          console.log('Upload response ok:', uploadResponse.ok);
 
           if (!uploadResponse.ok) {
             const errorText = await uploadResponse.text();
-            console.error('S3 upload error:', errorText);
             throw new Error(`Failed to upload image to S3: ${uploadResponse.status} - ${errorText}`);
           }
 
-          // Step 3: Obtener la URL final (sin query params)
           imageUrl = uploadResponse.url.split('?')[0];
-          console.log('Final image URL:', imageUrl);
         } catch (uploadError) {
           console.error('Error uploading image:', uploadError);
           setError(t('adminReview.drawer.uploadImageError', { message: uploadError.message }));
@@ -178,7 +193,6 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
         }
       }
 
-      // Step 4: Actualizar los datos del instructor
       const payload = {
         userId: teacher?.userId ?? teacher?.id,
         name: form.name?.trim?.() ?? form.name,
@@ -191,10 +205,14 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
         priority: Number(form.priority) || 0,
         sports: form.sports || [],
         languages: form.languages || [],
-        resorts: (form.resorts || []).map((r) => (typeof r === 'string' ? r : (r?.value || r?.name))).filter(Boolean),
-        resortsEnum: (form.resortsEnum || []).map((r) => (typeof r === 'string' ? r : (r?.value || r?.name))).filter(Boolean),
+        resorts: (form.resorts || [])
+          .map((r) => (typeof r === 'string' ? r : r?.value || r?.name))
+          .filter(Boolean),
+        resortsEnum: (form.resortsEnum || [])
+          .map((r) => (typeof r === 'string' ? r : r?.value || r?.name))
+          .filter(Boolean),
         imageS3: imageUrl,
-        imageKey: imageUrl.split('/').pop(),
+        imageKey: imageUrl?.split('/').pop(),
       };
 
       await dispatch(editTeacher(payload));
@@ -209,42 +227,29 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
     }
   };
 
-  if (!teacher) return null;
+  const isAuth = teacher?.authorized || teacher?.isAuthorized || teacher?.isauthorized;
 
-  return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      anchor="right"
-      PaperProps={{
-        sx: {
-          paddingTop: 'env(safe-area-inset-top)',
-          width: { xs: '100%', sm: 420, md: 520 },
-          '& .MuiDrawer-paper': {
-            width: { xs: '100%', sm: 420, md: 520 },
-            boxSizing: 'border-box',
-          },
-        },
-      }}
-      BackdropProps={{
-        onClick: onClose,
-        sx: { backgroundColor: 'rgba(0, 0, 0, 0.5)' },
-      }}
-      onClick={(e) => e.stopPropagation()}
-    >
-      <Box 
+  const renderContent = () => {
+    if (!teacher) return null;
+
+    return (
+      <Box
         sx={{ p: 3, height: '100%', overflow: 'auto' }}
         onClick={(e) => e.stopPropagation()}
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <Stack direction="row" spacing={2} alignItems="center">
+          <Stack direction="row" spacing={2} alignItems="center" sx={{ minWidth: 0 }}>
             <Avatar src={teacher?.imageLink} alt={teacher?.name} sx={{ width: 48, height: 48 }} />
-            <Box>
-              <Typography variant="h6">{`${teacher?.name || ''} ${teacher?.lastname || ''}`}</Typography>
-              <Typography variant="body2" color="text.secondary">ID: {teacher?.id}</Typography>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="h6" noWrap>
+                {`${teacher?.name || ''} ${teacher?.lastname || ''}`}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                ID: {teacher?.id}
+              </Typography>
             </Box>
           </Stack>
-          <Stack direction="row" spacing={1}>
+          <Stack direction="row" spacing={0.5}>
             <IconButton onClick={() => setIsEditing((v) => !v)}>
               <Iconify icon={isEditing ? 'eva:edit-2-outline' : 'eva:edit-fill'} />
             </IconButton>
@@ -259,103 +264,209 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
         {!isEditing && (
           <Stack spacing={2}>
             <Box>
-              <Typography variant="subtitle2" gutterBottom>{t('adminReview.drawer.state')}</Typography>
-              <Chip
-                label={teacher?.state}
-                color={(teacher?.state === 'UNAVAILABLE' && 'error') || 'success'}
-                variant={theme.palette.mode === 'light' ? 'outlined' : 'filled'}
-                sx={{ textTransform: 'capitalize' }}
-              />
-            </Box>
-
-            <Box>
-              <Typography variant="subtitle2" gutterBottom>{t('adminReview.drawer.roleAndLevel')}</Typography>
-              <Stack direction="row" spacing={2}>
-                <Chip label={t('adminReview.drawer.role', { role: teacher?.role ?? '-' })} variant="outlined" />
-                <Chip label={t('adminReview.drawer.level', { level: teacher?.level ?? '-' })} variant="outlined" />
-              </Stack>
-            </Box>
-
-            <Box>
-              <Typography variant="subtitle2" gutterBottom>{t('adminReview.drawer.resorts')}</Typography>
+              <Typography variant="subtitle2" gutterBottom>
+                {t('adminReview.drawer.status')}
+              </Typography>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                {(teacher?.resortsEnum || teacher?.resorts || [])?.map((r, idx) => (
-                  <Chip key={`resort-${idx}`} label={formatLabel(r?.name || r)} size="small" sx={{ mb: 1 }} />
-                ))}
-                {!((teacher?.resortsEnum || teacher?.resorts || []).length) && (
-                  <Typography variant="body2" color="text.secondary">-</Typography>
-                )}
+                <Chip
+                  label={teacher?.state}
+                  color={(teacher?.state === 'UNAVAILABLE' && 'error') || 'success'}
+                  variant={theme.palette.mode === 'light' ? 'outlined' : 'filled'}
+                  size="small"
+                  sx={{ textTransform: 'capitalize' }}
+                />
+                <Chip
+                  label={
+                    isAuth
+                      ? t('adminReview.drawer.authorizedYes')
+                      : t('adminReview.drawer.authorizedNo')
+                  }
+                  color={isAuth ? 'success' : 'warning'}
+                  variant="outlined"
+                  size="small"
+                />
+                <Chip
+                  label={t('adminReview.drawer.priority', { priority: teacher?.priority ?? 0 })}
+                  variant="outlined"
+                  size="small"
+                />
+                <Chip
+                  label={t('adminReview.drawer.level', { level: teacher?.level ?? '-' })}
+                  variant="outlined"
+                  size="small"
+                />
               </Stack>
             </Box>
 
             <Box>
-              <Typography variant="subtitle2" gutterBottom>{t('adminReview.drawer.sports')}</Typography>
+              <Typography variant="subtitle2" gutterBottom>
+                {t('adminReview.drawer.roleAndLevel')}
+              </Typography>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                {(teacher?.sports || [])?.map((s, idx) => (
-                  <Chip key={`sport-${idx}`} label={formatLabel(s)} size="small" sx={{ mb: 1 }} />
-                ))}
-                {!((teacher?.sports || []).length) && (
-                  <Typography variant="body2" color="text.secondary">-</Typography>
-                )}
+                <Chip
+                  label={t('adminReview.drawer.role', { role: teacher?.role ?? '-' })}
+                  variant="outlined"
+                  size="small"
+                />
               </Stack>
             </Box>
 
             <Box>
-              <Typography variant="subtitle2" gutterBottom>{t('adminReview.drawer.languages')}</Typography>
-              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                {(teacher?.languages || teacher?.speaks || [])?.map((l, idx) => (
-                  <Chip key={`lang-${idx}`} label={formatLabel(l)} size="small" sx={{ mb: 1 }} />
-                ))}
-                {!((teacher?.languages || teacher?.speaks || []).length) && (
-                  <Typography variant="body2" color="text.secondary">-</Typography>
-                )}
-              </Stack>
-            </Box>
-
-            <Box>
-              <Typography variant="subtitle2" gutterBottom>{t('adminReview.drawer.contact')}</Typography>
-              <Stack spacing={0.5}>
+              <Typography variant="subtitle2" gutterBottom>
+                {t('adminReview.drawer.contact')}
+              </Typography>
+              <Stack spacing={0.5} sx={{ mb: 1.5 }}>
                 {teacher?.email && (
-                  <Typography variant="body2">{t('adminReview.drawer.email', { email: teacher.email })}</Typography>
+                  <Typography variant="body2">
+                    {t('adminReview.drawer.email', { email: teacher.email })}
+                  </Typography>
                 )}
                 {teacher?.cellphone && (
-                  <Typography variant="body2">{t('adminReview.drawer.phone', { phone: teacher.cellphone })}</Typography>
+                  <Typography variant="body2">
+                    {t('adminReview.drawer.phone', { phone: teacher.cellphone })}
+                  </Typography>
                 )}
                 {teacher?.countryCode && (
-                  <Typography variant="body2">{t('adminReview.drawer.countryCode', { code: teacher.countryCode })}</Typography>
+                  <Typography variant="body2">
+                    {t('adminReview.drawer.countryCode', { code: teacher.countryCode })}
+                  </Typography>
+                )}
+              </Stack>
+              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                <Tooltip title={t('adminReview.menu.wapp')}>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<Iconify icon="mdi:whatsapp" />}
+                    onClick={() => {
+                      if (onWapp) onWapp();
+                      else {
+                        window.open(
+                          `https://wa.me/${teacher?.countryCode || ''}${teacher?.cellphone || ''}`,
+                          '_blank'
+                        );
+                      }
+                    }}
+                  >
+                    {t('adminReview.menu.wapp')}
+                  </Button>
+                </Tooltip>
+                {onEvents && (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<Iconify icon="eva:calendar-fill" />}
+                    onClick={onEvents}
+                  >
+                    {t('adminReview.menu.events')}
+                  </Button>
+                )}
+                {onConfirm && (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<Iconify icon="eva:edit-fill" />}
+                    onClick={onConfirm}
+                  >
+                    {t('adminReview.menu.edit')}
+                  </Button>
+                )}
+                {onDecline && (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    color="error"
+                    startIcon={<Iconify icon="eva:trash-2-outline" />}
+                    onClick={onDecline}
+                  >
+                    {t('adminReview.menu.decline')}
+                  </Button>
                 )}
               </Stack>
             </Box>
 
             <Box>
-              <Typography variant="subtitle2" gutterBottom>{t('adminReview.drawer.seeMore')}</Typography>
-              <Stack direction="row" spacing={1}>
-                <IconButton onClick={() => window.open(`https://wa.me/${teacher?.countryCode || ''}${teacher?.cellphone || ''}`,'_blank')}>
-                  <Iconify icon="logos:whatsapp-icon" />
-                </IconButton>
+              <Typography variant="subtitle2" gutterBottom>
+                {t('adminReview.drawer.resorts')}
+              </Typography>
+              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                {(teacher?.resortsEnum || teacher?.resorts || [])?.map((r, idx) => (
+                  <Chip
+                    key={`resort-${idx}`}
+                    label={formatLabel(r?.name || r)}
+                    size="small"
+                    sx={{ mb: 1 }}
+                  />
+                ))}
+                {!((teacher?.resortsEnum || teacher?.resorts || []).length) && (
+                  <Typography variant="body2" color="text.secondary">
+                    -
+                  </Typography>
+                )}
+              </Stack>
+            </Box>
+
+            <Box>
+              <Typography variant="subtitle2" gutterBottom>
+                {t('adminReview.drawer.sports')}
+              </Typography>
+              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                {(teacher?.sports || [])?.map((s, idx) => (
+                  <Chip
+                    key={`sport-${idx}`}
+                    label={formatLabel(s)}
+                    size="small"
+                    sx={{ mb: 1 }}
+                  />
+                ))}
+                {!((teacher?.sports || []).length) && (
+                  <Typography variant="body2" color="text.secondary">
+                    -
+                  </Typography>
+                )}
+              </Stack>
+            </Box>
+
+            <Box>
+              <Typography variant="subtitle2" gutterBottom>
+                {t('adminReview.drawer.languages')}
+              </Typography>
+              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                {(teacher?.languages || teacher?.speaks || [])?.map((l, idx) => (
+                  <Chip
+                    key={`lang-${idx}`}
+                    label={formatLabel(l)}
+                    size="small"
+                    sx={{ mb: 1 }}
+                  />
+                ))}
+                {!((teacher?.languages || teacher?.speaks || []).length) && (
+                  <Typography variant="body2" color="text.secondary">
+                    -
+                  </Typography>
+                )}
               </Stack>
             </Box>
           </Stack>
         )}
 
         {isEditing && (
-          <Box 
-            component="form" 
-            onSubmit={handleSave}
-            noValidate
-          >
+          <Box component="form" onSubmit={handleSave} noValidate>
             <Stack spacing={2}>
               <Typography variant="subtitle2">{t('adminReview.drawer.editTeacherData')}</Typography>
               {error && (
-                <Typography variant="body2" color="error">{error}</Typography>
+                <Typography variant="body2" color="error">
+                  {error}
+                </Typography>
               )}
-              
-              {/* Sección de imagen */}
+
               <Box>
-                <Typography variant="body2" sx={{ mb: 1 }}>{t('adminReview.drawer.profilePhoto')}</Typography>
+                <Typography variant="body2" sx={{ mb: 1 }}>
+                  {t('adminReview.drawer.profilePhoto')}
+                </Typography>
                 <Stack direction="row" spacing={2} alignItems="center">
-                  <Avatar 
-                    src={imagePreview || teacher?.imageLink} 
+                  <Avatar
+                    src={imagePreview || teacher?.imageLink}
                     alt={teacher?.name}
                     sx={{ width: 80, height: 80 }}
                   />
@@ -368,12 +479,7 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
                       startIcon={<Iconify icon="eva:upload-fill" />}
                     >
                       {t('adminReview.drawer.changeImage')}
-                      <input
-                        type="file"
-                        hidden
-                        accept="image/*"
-                        onChange={handleImageChange}
-                      />
+                      <input type="file" hidden accept="image/*" onChange={handleImageChange} />
                     </Button>
                     {imagePreview && (
                       <Button
@@ -445,11 +551,17 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
                 options={sportsOptions}
                 value={form.sports}
                 onChange={(_, newValue) => setForm((prev) => ({ ...prev, sports: newValue }))}
-                renderTags={(value, getTagProps) => value.map((option, index) => (
-                  <Chip variant="filled" size="small" label={option} {...getTagProps({ index })} />
-                ))}
+                renderTags={(value, getTagProps) =>
+                  value.map((option, index) => (
+                    <Chip variant="filled" size="small" label={option} {...getTagProps({ index })} />
+                  ))
+                }
                 renderInput={(params) => (
-                  <TextField {...params} label={t('adminReview.drawer.sports')} placeholder={t('adminReview.drawer.sportsPlaceholder')} />
+                  <TextField
+                    {...params}
+                    label={t('adminReview.drawer.sports')}
+                    placeholder={t('adminReview.drawer.sportsPlaceholder')}
+                  />
                 )}
               />
               <Autocomplete
@@ -457,11 +569,17 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
                 options={languageOptions}
                 value={form.languages}
                 onChange={(_, newValue) => setForm((prev) => ({ ...prev, languages: newValue }))}
-                renderTags={(value, getTagProps) => value.map((option, index) => (
-                  <Chip variant="filled" size="small" label={option} {...getTagProps({ index })} />
-                ))}
+                renderTags={(value, getTagProps) =>
+                  value.map((option, index) => (
+                    <Chip variant="filled" size="small" label={option} {...getTagProps({ index })} />
+                  ))
+                }
                 renderInput={(params) => (
-                  <TextField {...params} label={t('adminReview.drawer.languages')} placeholder={t('adminReview.drawer.languagesPlaceholder')} />
+                  <TextField
+                    {...params}
+                    label={t('adminReview.drawer.languages')}
+                    placeholder={t('adminReview.drawer.languagesPlaceholder')}
+                  />
                 )}
               />
               <Autocomplete
@@ -471,11 +589,22 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
                 loading={resortsLoading}
                 value={form.resorts}
                 onChange={(_, newValue) => setForm((prev) => ({ ...prev, resorts: newValue }))}
-                renderTags={(value, getTagProps) => value.map((option, index) => (
-                  <Chip variant="filled" size="small" label={formatLabel(option)} {...getTagProps({ index })} />
-                ))}
+                renderTags={(value, getTagProps) =>
+                  value.map((option, index) => (
+                    <Chip
+                      variant="filled"
+                      size="small"
+                      label={formatLabel(option)}
+                      {...getTagProps({ index })}
+                    />
+                  ))
+                }
                 renderInput={(params) => (
-                  <TextField {...params} label={t('adminReview.drawer.resorts')} placeholder={t('adminReview.drawer.resortsPlaceholder')} />
+                  <TextField
+                    {...params}
+                    label={t('adminReview.drawer.resorts')}
+                    placeholder={t('adminReview.drawer.resortsPlaceholder')}
+                  />
                 )}
               />
               <Autocomplete
@@ -485,15 +614,28 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
                 loading={resortsLoading}
                 value={form.resortsEnum}
                 onChange={(_, newValue) => setForm((prev) => ({ ...prev, resortsEnum: newValue }))}
-                renderTags={(value, getTagProps) => value.map((option, index) => (
-                  <Chip variant="filled" size="small" label={formatLabel(option)} {...getTagProps({ index })} />
-                ))}
+                renderTags={(value, getTagProps) =>
+                  value.map((option, index) => (
+                    <Chip
+                      variant="filled"
+                      size="small"
+                      label={formatLabel(option)}
+                      {...getTagProps({ index })}
+                    />
+                  ))
+                }
                 renderInput={(params) => (
-                  <TextField {...params} label={t('adminReview.drawer.resortsEnum')} placeholder={t('adminReview.drawer.resortsEnumPlaceholder')} />
+                  <TextField
+                    {...params}
+                    label={t('adminReview.drawer.resortsEnum')}
+                    placeholder={t('adminReview.drawer.resortsEnumPlaceholder')}
+                  />
                 )}
               />
               <Stack direction="row" spacing={2} justifyContent="flex-end">
-                <Button type="button" variant="outlined" onClick={() => setIsEditing(false)}>{t('adminReview.drawer.cancel')}</Button>
+                <Button type="button" variant="outlined" onClick={() => setIsEditing(false)}>
+                  {t('adminReview.drawer.cancel')}
+                </Button>
                 <LoadingButton type="submit" loading={saving} variant="contained">
                   {t('adminReview.drawer.save')}
                 </LoadingButton>
@@ -502,8 +644,58 @@ export default function TeacherDetailsDrawer({ open, onClose, teacher }) {
           </Box>
         )}
       </Box>
+    );
+  };
+
+  if (isInline) {
+    return (
+      <Paper
+        elevation={0}
+        sx={{
+          width: open ? PANEL_WIDTH : 0,
+          minWidth: open ? PANEL_WIDTH : 0,
+          maxWidth: open ? PANEL_WIDTH : 0,
+          overflow: 'hidden',
+          transition: theme.transitions.create(['width', 'min-width', 'max-width', 'opacity'], {
+            duration: theme.transitions.duration.standard,
+          }),
+          opacity: open ? 1 : 0,
+          alignSelf: 'flex-start',
+          position: 'sticky',
+          top: 88,
+          maxHeight: 'calc(100vh - 104px)',
+          border: open ? `1px solid ${theme.palette.divider}` : 'none',
+          borderRadius: 2,
+          bgcolor: 'background.paper',
+          flexShrink: 0,
+        }}
+      >
+        {open && teacher ? renderContent() : null}
+      </Paper>
+    );
+  }
+
+  if (!teacher) return null;
+
+  return (
+    <Drawer
+      open={open}
+      onClose={onClose}
+      anchor="right"
+      PaperProps={{
+        sx: {
+          paddingTop: 'env(safe-area-inset-top)',
+          width: { xs: '100%', sm: 420, md: 520 },
+          boxSizing: 'border-box',
+        },
+      }}
+      BackdropProps={{
+        onClick: onClose,
+        sx: { backgroundColor: 'rgba(0, 0, 0, 0.5)' },
+      }}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {renderContent()}
     </Drawer>
   );
 }
-
-

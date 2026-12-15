@@ -844,6 +844,10 @@
         },
         "drawer": {
             "state": "State",
+            "status": "Status",
+            "authorizedYes": "Authorized",
+            "authorizedNo": "Pending",
+            "priority": "Priority: {{priority}}",
             "roleAndLevel": "Role and Level",
             "role": "Role: {{role}}",
             "level": "Level: {{level}}",
@@ -1328,7 +1332,60 @@
         },
         "createModal": {
             "groupLessonProduct": "Group lesson product (optional)",
-            "groupLessonProductHelper": "Creates a pending booking awaiting instructor assignment (no instructor until converted)."
+            "groupLessonProductHelper": "Creates a pending booking awaiting instructor assignment (no instructor until converted).",
+            "selectClientFromList": "Select a client from the list (typing a name is not enough)."
+        },
+        "createStepper": {
+            "steps": {
+                "client": "Client",
+                "dates": "Dates",
+                "payment": "Payment & extras",
+                "teacher": "Instructor",
+                "review": "Review"
+            },
+            "clientTitle": "Student",
+            "clientHint": "Optional for a pending booking (intent). With instructor and no student it stays pending with the instructor on the calendar. With both, a confirmed booking is created.",
+            "children": "Children",
+            "adults": "Adults",
+            "comment": "Comment",
+            "selectedDates": "Selected dates",
+            "teacherTitle": "Instructor",
+            "searchTeacher": "Search instructor",
+            "search": "Search",
+            "selected": "Selected",
+            "clickToSelect": "Click to select, Shift+Click to view profile",
+            "reviewTitle": "Review",
+            "noClient": "No client",
+            "pendingTeacher": "Pending (no instructor)",
+            "broadcastPending": "Pending · broadcast to {{count}} instructors",
+            "willConfirm": "A confirmed booking will be created.",
+            "willPending": "This will be saved as a pending booking.",
+            "cancel": "Cancel",
+            "back": "Back",
+            "next": "Next",
+            "submitConfirm": "Create booking",
+            "submitPending": "Save pending",
+            "pendingSaved": "Pending booking saved.",
+            "bookingCreated": "Booking created successfully",
+            "submitError": "Something went wrong. Please try again.",
+            "validation": {
+                "datesRequired": "Add at least one date with a price."
+            },
+            "review": {
+                "client": "Client",
+                "persons": "People",
+                "resort": "Resort",
+                "dates": "Dates",
+                "total": "Total",
+                "payment": "Payment",
+                "type": "Type",
+                "agency": "Agency",
+                "groupProduct": "Group product",
+                "teacher": "Instructor",
+                "extras": "Extras",
+                "comment": "Comment",
+                "internalComment": "Internal comment"
+            }
         },
         "agencyBooking": {
             "createBookingTitle": "Create Booking",

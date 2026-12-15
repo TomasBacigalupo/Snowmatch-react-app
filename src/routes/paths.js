@@ -180,6 +180,7 @@ export const PATH_DASHBOARD = {
     review: path(ROOTS_DASHBOARD, '/admin/review'),
     reviewClients: path(ROOTS_DASHBOARD, '/admin/clients'),
     bookings: path(ROOTS_DASHBOARD, '/admin/bookings'),
+    bookingNew: path(ROOTS_DASHBOARD, '/admin/bookings/new'),
     bookingsEquipos: path(ROOTS_DASHBOARD, '/admin/bookings/equipos'),
     financial: path(ROOTS_DASHBOARD, '/admin/financial'),
     financialDetail: (category) => path(ROOTS_DASHBOARD, `/admin/financial/${category}`),

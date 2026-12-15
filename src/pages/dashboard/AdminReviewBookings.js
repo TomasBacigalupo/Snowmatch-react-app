@@ -1,6 +1,6 @@
 import { paramCase } from 'change-case';
 import { useState, useEffect, useMemo } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ADMIN_BOOKING_RESORT_FILTER_OPTIONS } from 'src/utils/adminBookingResortOptions';
 import { bookingMatchesCustomerSearch } from 'src/utils/adminBookingParticipants';
@@ -72,7 +72,6 @@ import AdminTableCard from 'src/sections/@dashboard/admin/list/AdminTableCard';
 import AdminBookingTableRow from 'src/sections/@dashboard/admin/list/AdminBookingTableRow';
 import AdminBookingTableCard from 'src/sections/@dashboard/admin/list/AdminBookingTableCard';
 import AdminBookingIntentTableRow from 'src/sections/@dashboard/admin/list/AdminBookingIntentTableRow';
-import BookingModal from 'src/sections/@dashboard/admin/BookingModal';
 import GearBookingModal from 'src/sections/@dashboard/admin/GearBookingModal';
 import BookingSummary from 'src/sections/@dashboard/admin/list/BookingSummary';
 import useAuth from 'src/hooks/useAuth';
@@ -310,6 +309,7 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
   const { themeStretch } = useSettings();
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [tableData, setTableData] = useState([]);
   const [openDrawer, setOpenDrawer] = useState(false);
@@ -317,8 +317,14 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
   const [filterRole, setFilterRole] = useState(ROLE_OPTIONS[0]);
   const [filterLevel, setFilterLevel] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
-  
-  console.log('AdminReviewBookings - isOpen state:', isOpen);
+
+  const handleCreateLessonBooking = () => {
+    navigate(PATH_DASHBOARD.admin.bookingNew, {
+      state: {
+        returnTo: `${location.pathname}${location.search}`,
+      },
+    });
+  };
   const [filterMonth, setFilterMonth] = useState(() =>
     bookingListKind === 'gear' ? String(new Date().getMonth() + 1).padStart(2, '0') : ''
   );
@@ -965,7 +971,7 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
         variant="contained"
         size="small"
         startIcon={<Iconify icon="eva:plus-fill" />}
-        onClick={() => setIsOpen(true)}
+        onClick={handleCreateLessonBooking}
       >
         {t('adminBookings.newBooking')}
       </Button>
@@ -1083,22 +1089,6 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
             />
           </Box>
 
-          {bookingListKind === 'lesson' && (
-            <BookingModal
-              isOpen={isOpen}
-              onClose={() => {
-                setIsOpen(false);
-                refreshBookings();
-                refreshBookingIntents();
-              }}
-              filterTeacherId={filterTeacherId}
-              filterStudentId={filterStudentId}
-              filterMonth={filterMonth}
-              page={page}
-              rowsPerPage={rowsPerPage}
-              filterResort={filterResort}
-            />
-          )}
           {bookingListKind === 'gear' && (
             <GearBookingModal
               isOpen={isOpen}

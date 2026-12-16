@@ -22,6 +22,7 @@ import video from './slices/video';
 import rentalReducer from './slices/rental';
 import groupLessonResortConfigReducer from './slices/groupLessonResortConfig';
 import clinicsReducer from './slices/clinics';
+import resortCertificatesReducer from './slices/resortCertificates';
 import agencyReducer from './slices/agency';
 
 
@@ -61,6 +62,7 @@ const rootReducer = combineReducers({
   rental: rentalReducer,
   groupLessonResortConfig: groupLessonResortConfigReducer,
   clinics: clinicsReducer,
+  resortCertificates: resortCertificatesReducer,
   agency: agencyReducer,
 });
 

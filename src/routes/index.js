@@ -512,6 +512,7 @@ export default function Router() {
                 { path: 'agencies', element: <AdminAgencies /> },
                 { path: 'agencies/:id', element: <AdminAgencyDetail /> },
                 { path: 'group-lesson-resorts', element: <AdminGroupLessonResorts /> },
+                { path: 'resort-certificates', element: <AdminResortCertificates /> },
                 { path: 'clinics', element: <AdminClinics /> },
                 { path: 'clinics/:id', element: <AdminClinicDetail /> },
                 { path: 'clinic-interests', element: <AdminClinicInterests /> },
@@ -701,6 +702,7 @@ const AdminResortDashboard = Loadable(lazy(() => import('../pages/dashboard/Admi
 const AdminToday = Loadable(lazy(() => import('../pages/dashboard/AdminToday')));
 const AdminRental = Loadable(lazy(() => import('../pages/dashboard/AdminRental')));
 const AdminGroupLessonResorts = Loadable(lazy(() => import('../pages/dashboard/AdminGroupLessonResorts')));
+const AdminResortCertificates = Loadable(lazy(() => import('../pages/dashboard/AdminResortCertificates')));
 const AdminClinics = Loadable(lazy(() => import('../pages/dashboard/AdminClinics')));
 const AdminClinicDetail = Loadable(lazy(() => import('../pages/dashboard/AdminClinicDetail')));
 const AdminClinicInterests = Loadable(lazy(() => import('../pages/dashboard/AdminClinicInterests')));

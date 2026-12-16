@@ -190,6 +190,7 @@ export const PATH_DASHBOARD = {
     agencies: path(ROOTS_DASHBOARD, '/admin/agencies'),
     agency: (id) => path(ROOTS_DASHBOARD, `/admin/agencies/${id}`),
     groupLessonResorts: path(ROOTS_DASHBOARD, '/admin/group-lesson-resorts'),
+    resortCertificates: path(ROOTS_DASHBOARD, '/admin/resort-certificates'),
     clinics: path(ROOTS_DASHBOARD, '/admin/clinics'),
     clinicDetail: (id) => path(ROOTS_DASHBOARD, `/admin/clinics/${id}`),
     clinicInterests: path(ROOTS_DASHBOARD, '/admin/clinic-interests'),

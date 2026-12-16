@@ -92,6 +92,7 @@ const ADMIN_NAV_ITEMS = [
     children: [
       { title: 'review teachers', path: PATH_DASHBOARD.admin.review },
       { title: 'review clients', path: PATH_DASHBOARD.admin.reviewClients },
+      { title: 'resort certificates', path: PATH_DASHBOARD.admin.resortCertificates },
       { title: 'user chats', path: PATH_DASHBOARD.admin.userChats },
     ],
   },

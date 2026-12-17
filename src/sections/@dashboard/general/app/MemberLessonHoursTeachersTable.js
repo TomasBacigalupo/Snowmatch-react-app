@@ -76,13 +76,17 @@ MemberLessonHoursTeachersTable.propTypes = {
     required: PropTypes.number,
     total: PropTypes.number,
   }).isRequired,
+  period: PropTypes.string,
   loading: PropTypes.bool,
+  onTeacherClick: PropTypes.func,
 };
 
 export default function MemberLessonHoursTeachersTable({
   teachers = [],
   totals,
+  period = '',
   loading = false,
+  onTeacherClick,
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -111,7 +115,7 @@ export default function MemberLessonHoursTeachersTable({
           </Stack>
         ) : ranked.length === 0 ? (
           <Typography variant="body2" color="text.secondary" sx={{ px: 1, py: 3 }}>
-            {t('generalApp.memberLessonHours.emptyTeachers')}
+            {t('generalApp.memberLessonHours.emptyTeachers', { period })}
           </Typography>
         ) : (
           <TableContainer>
@@ -132,7 +136,12 @@ export default function MemberLessonHoursTeachersTable({
                 {ranked.map((row) => {
                   const { assigned, required, total } = getRowHours(row);
                   return (
-                    <TableRow key={row.id} hover>
+                    <TableRow
+                      key={row.id}
+                      hover
+                      onClick={onTeacherClick ? () => onTeacherClick(row) : undefined}
+                      sx={onTeacherClick ? { cursor: 'pointer' } : undefined}
+                    >
                       <TableCell>{getTeacherDisplayName(row)}</TableCell>
                       <TableCell align="center">{row.level ?? '—'}</TableCell>
                       <TableCell>

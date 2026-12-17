@@ -231,20 +231,12 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
 
   const tableHead = useMemo(
     () => [
-      { id: 'id', label: t('adminBookings.table.id'), align: 'left' },
       { id: 'student', label: t('adminBookings.table.student'), align: 'left' },
       { id: 'teacher', label: t('adminBookings.table.teacher'), align: 'left' },
-      { id: 'events', label: t('adminBookings.table.classes'), align: 'left' },
-      { id: 'hours', label: t('adminBookings.table.hours'), align: 'left' },
-      { id: 'dates', label: t('adminBookings.table.dates'), align: 'left' },
-      { id: 'resort', label: t('adminBookings.table.resort'), align: 'left' },
-      { id: 'agency', label: 'Agencia', align: 'left' },
-      { id: 'capacity', label: t('adminBookings.table.capacity'), align: 'left' },
-      { id: 'price', label: t('adminBookings.table.price'), align: 'left' },
-      { id: 'internalComment', label: t('adminBookings.table.internalComment'), align: 'left' },
-      { id: 'includes', label: t('adminBookings.table.includes'), align: 'left' },
-      { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left' },
-      { id: 'invoiceCreated', label: t('adminBookings.table.invoiceCreated'), align: 'center' },
+      { id: 'dates', label: t('adminBookings.table.dates'), align: 'left', width: 160 },
+      { id: 'price', label: t('adminBookings.table.price'), align: 'left', width: 110 },
+      { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left', width: 110 },
+      { id: 'invoiceCreated', label: t('adminBookings.table.invoiceCreated'), align: 'center', width: 72 },
     ],
     [t]
   );
@@ -265,20 +257,12 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
 
   const tableHeadIntent = useMemo(
     () => [
-      { id: 'id', label: t('adminBookings.table.id'), align: 'left' },
       { id: 'student', label: t('adminBookings.table.student'), align: 'left' },
       { id: 'teacher', label: t('adminBookings.table.teacher'), align: 'left' },
-      { id: 'events', label: t('adminBookings.table.classes'), align: 'left' },
-      { id: 'hours', label: t('adminBookings.table.hours'), align: 'left' },
-      { id: 'dates', label: t('adminBookings.table.dates'), align: 'left' },
-      { id: 'resort', label: t('adminBookings.table.resort'), align: 'left' },
-      { id: 'agency', label: 'Agencia', align: 'left' },
-      { id: 'capacity', label: t('adminBookings.table.capacity'), align: 'left' },
-      { id: 'price', label: t('adminBookings.table.price'), align: 'left' },
-      { id: 'internalComment', label: t('adminBookings.table.internalComment'), align: 'left' },
-      { id: 'includes', label: t('adminBookings.table.includes'), align: 'left' },
-      { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left' },
-      { id: 'actions', label: t('adminBookings.table.actions'), align: 'right' },
+      { id: 'dates', label: t('adminBookings.table.dates'), align: 'left', width: 160 },
+      { id: 'price', label: t('adminBookings.table.price'), align: 'left', width: 110 },
+      { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left', width: 110 },
+      { id: 'actions', label: t('adminBookings.table.actions'), align: 'right', width: 240 },
     ],
     [t]
   );
@@ -429,9 +413,10 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
         )
       );
     } else {
+      const unassignedOnly = String(teacherForQuery) === 'unassigned';
       dispatch(
         getBookings(
-          teacherForQuery,
+          unassignedOnly ? '' : teacherForQuery,
           partial.studentId ?? filterStudentId,
           partial.month ?? filterMonth,
           effectivePage,
@@ -440,7 +425,9 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
           dayArg,
           partial.bookingKind ?? bookingListKind,
           partial.year ?? filterYear,
-          stateArg
+          stateArg,
+          undefined,
+          unassignedOnly
         )
       );
     }
@@ -1100,7 +1087,7 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
           <Divider />
           <Scrollbar>
             <Hidden smDown>
-              <TableContainer sx={{ minWidth: 800, position: 'relative' }}>
+              <TableContainer sx={{ position: 'relative' }}>
                 {selected.length > 0 && activeListTab === 0 && (
                   <TableSelectedActions
                     dense={dense}
@@ -1122,7 +1109,10 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
                   />
                 )}
 
-                <Table size={dense ? 'small' : 'medium'}>
+                <Table
+                  size={dense ? 'small' : 'medium'}
+                  sx={bookingListKind === 'lesson' ? { tableLayout: 'fixed', width: '100%' } : undefined}
+                >
                   <TableHeadCustom
                     order={order}
                     orderBy={orderBy}

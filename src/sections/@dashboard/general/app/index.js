@@ -16,3 +16,4 @@ export { default as MemberLessonHoursKPICards } from './MemberLessonHoursKPICard
 export { default as MemberLessonHoursTeachersChart } from './MemberLessonHoursTeachersChart';
 export { default as MemberLessonHoursMixPanel } from './MemberLessonHoursMixPanel';
 export { default as MemberLessonHoursTeachersTable } from './MemberLessonHoursTeachersTable';
+export { default as MemberLessonHoursTeacherBookingsDrawer } from './MemberLessonHoursTeacherBookingsDrawer';

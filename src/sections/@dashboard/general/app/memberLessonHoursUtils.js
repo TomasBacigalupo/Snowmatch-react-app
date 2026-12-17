@@ -2,11 +2,37 @@ export const DEFAULT_YEAR = 2026;
 export const DEFAULT_RESORT = 'CERRO_CATEDRAL';
 export const TOP_TEACHERS_CHART_LIMIT = 12;
 
+/** Calendar months in the Southern ski season (1-indexed): June–October. */
+export const SEASON_MONTHS = [6, 7, 8, 9, 10];
+
 export function getSeasonRangeForYear(year) {
   return {
     start: new Date(year, 5, 1),
     end: new Date(year, 9, 31),
   };
+}
+
+/**
+ * Date range for lesson-hours stats.
+ * @param {number} year
+ * @param {number|''|null|undefined} month 1-indexed calendar month, or empty for full season
+ */
+export function getRangeForYearMonth(year, month) {
+  if (month) {
+    const monthIndex = Number(month) - 1;
+    return {
+      start: new Date(year, monthIndex, 1),
+      end: new Date(year, monthIndex + 1, 0),
+    };
+  }
+  return getSeasonRangeForYear(year);
+}
+
+export function formatMonthLabel(month, locale = 'es') {
+  const monthIndex = Number(month) - 1;
+  if (!Number.isFinite(monthIndex) || monthIndex < 0 || monthIndex > 11) return '';
+  const label = new Date(2000, monthIndex, 1).toLocaleString(locale, { month: 'long' });
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 export function getYearOptions() {
@@ -93,4 +119,93 @@ export function computeHoursByLevel(teachers = []) {
     if (b.level == null) return -1;
     return a.level - b.level;
   });
+}
+
+/** Billable hours: 4h slots count as 3h; otherwise cap at 6h (matches API LessonHoursNormalizer). */
+export function normalizeLessonHours(start, end) {
+  if (!start || !end) return 0;
+  const s = start instanceof Date ? start : new Date(start);
+  const e = end instanceof Date ? end : new Date(end);
+  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime()) || e <= s) return 0;
+  const hours = (e.getTime() - s.getTime()) / 3_600_000;
+  if (hours === 4) return 3;
+  return Math.min(hours, 6);
+}
+
+function parseDateParamBound(value, endOfDay = false) {
+  if (!value) return null;
+  const date = new Date(`${value}T${endOfDay ? '23:59:59' : '00:00:00'}`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function eventStartsInRange(event, fromDate, toDate) {
+  if (!event?.start || !fromDate || !toDate) return false;
+  const start = new Date(event.start);
+  if (Number.isNaN(start.getTime())) return false;
+  return start >= fromDate && start <= toDate;
+}
+
+/**
+ * Keep only events whose start is in [from, to], and classify hours like the stats API.
+ * Returns null when no in-range events remain.
+ */
+export function filterBookingToLessonHoursRange(booking, from, to) {
+  const fromDate = parseDateParamBound(from, false);
+  const toDate = parseDateParamBound(to, true);
+  if (!fromDate || !toDate) return null;
+
+  const eventList = (Array.isArray(booking?.eventList) ? booking.eventList : []).filter((event) =>
+    eventStartsInRange(event, fromDate, toDate)
+  );
+  if (!eventList.length) return null;
+
+  let assignedHours = 0;
+  let requiredHours = 0;
+  const bookingType = String(booking?.type || '').toUpperCase();
+
+  eventList.forEach((event) => {
+    const hours = normalizeLessonHours(event.start, event.end);
+    const eventType =
+      event?.eventType == null || event.eventType === ''
+        ? null
+        : String(event.eventType).toUpperCase();
+
+    if (bookingType === 'ASSIGNED' && (eventType === 'CLASS' || eventType == null)) {
+      assignedHours += hours;
+    }
+    if (bookingType === 'REFERRED' && (eventType === 'REFERRED' || eventType == null)) {
+      requiredHours += hours;
+    }
+  });
+
+  const totalHours = assignedHours + requiredHours;
+  if (totalHours <= 0) return null;
+
+  const latestStart = Math.max(
+    ...eventList.map((event) => new Date(event.start).getTime()).filter((t) => Number.isFinite(t))
+  );
+
+  return {
+    ...booking,
+    eventList,
+    assignedHours,
+    requiredHours,
+    totalHours,
+    latestStart: Number.isFinite(latestStart) ? latestStart : 0,
+  };
+}
+
+export function sortBookingsByLatestClassDesc(bookings = []) {
+  return [...bookings].sort((a, b) => (b.latestStart || 0) - (a.latestStart || 0));
+}
+
+export function computeBookingsHoursTotals(bookings = []) {
+  return bookings.reduce(
+    (acc, booking) => ({
+      assigned: acc.assigned + Number(booking.assignedHours || 0),
+      required: acc.required + Number(booking.requiredHours || 0),
+      total: acc.total + Number(booking.totalHours || 0),
+    }),
+    { assigned: 0, required: 0, total: 0 }
+  );
 }

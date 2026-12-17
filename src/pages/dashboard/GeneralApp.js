@@ -15,6 +15,7 @@ import {
   MemberLessonHoursTeachersChart,
   MemberLessonHoursMixPanel,
   MemberLessonHoursTeachersTable,
+  MemberLessonHoursTeacherBookingsDrawer,
 } from '../../sections/@dashboard/general/app';
 import {
   DEFAULT_RESORT,
@@ -22,7 +23,8 @@ import {
   computeLessonHoursTotals,
   filterTeachersWithBookings,
   formatDateParam,
-  getSeasonRangeForYear,
+  formatMonthLabel,
+  getRangeForYearMonth,
   getYearOptions,
 } from '../../sections/@dashboard/general/app/memberLessonHoursUtils';
 import { useDispatch, useSelector } from 'src/redux/store';
@@ -52,7 +54,7 @@ export default function GeneralApp() {
   const { commentedCount, isCountLoading, totalHours } = useSelector(state => state.video)
   const { bookings } = useSelector(state => state.bookings)
   const { memberLessonStats, isLoadingMemberLessonStats } = useSelector((state) => state.admin)
-  const { translate } = useLocales()
+  const { translate, currentLang } = useLocales()
   const [incomeChartData, setIncomeChartData] = useState([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
   const [incomePercent, setIncomePercent] = useState(0);
   const [lessonsChartData, setLessonsChartData] = useState([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
@@ -62,17 +64,27 @@ export default function GeneralApp() {
   const [rejected, setRejected] = useState(0);
   const [snowCheckDrawerOpen, setSnowCheckDrawerOpen] = useState(false);
   const [adminYear, setAdminYear] = useState(DEFAULT_YEAR);
+  const [adminMonth, setAdminMonth] = useState('');
   const [adminResort, setAdminResort] = useState(DEFAULT_RESORT);
+  const [selectedTeacher, setSelectedTeacher] = useState(null);
+  const [teacherBookingsDrawerOpen, setTeacherBookingsDrawerOpen] = useState(false);
   const navigate = useNavigate();
   const adminYearOptions = useMemo(() => getYearOptions(), []);
 
+  const adminPeriodLabel = useMemo(() => {
+    if (adminMonth) {
+      return formatMonthLabel(adminMonth, currentLang?.value || 'es');
+    }
+    return translate('generalApp.memberLessonHours.allSeason');
+  }, [adminMonth, currentLang?.value, translate]);
+
   const { from: adminFrom, to: adminTo } = useMemo(() => {
-    const range = getSeasonRangeForYear(adminYear);
+    const range = getRangeForYearMonth(adminYear, adminMonth);
     return {
       from: formatDateParam(range.start),
       to: formatDateParam(range.end),
     };
-  }, [adminYear]);
+  }, [adminYear, adminMonth]);
 
   const adminTeachers = useMemo(
     () => filterTeachersWithBookings(memberLessonStats),
@@ -161,6 +173,7 @@ export default function GeneralApp() {
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   {translate('generalApp.memberLessonHours.subtitle', {
+                    period: adminPeriodLabel,
                     total: adminTotals.total.toFixed(1),
                     assigned: adminTotals.assigned.toFixed(1),
                     required: adminTotals.required.toFixed(1),
@@ -169,15 +182,18 @@ export default function GeneralApp() {
               </Box>
               <MemberLessonHoursFilters
                 year={adminYear}
+                month={adminMonth}
                 resort={adminResort}
                 yearOptions={adminYearOptions}
                 onYearChange={setAdminYear}
+                onMonthChange={setAdminMonth}
                 onResortChange={setAdminResort}
               />
             </Stack>
 
             <MemberLessonHoursKPICards
               totals={adminTotals}
+              period={adminPeriodLabel}
               loading={isLoadingMemberLessonStats}
             />
 
@@ -185,6 +201,7 @@ export default function GeneralApp() {
               <Grid item xs={12} md={8}>
                 <MemberLessonHoursTeachersChart
                   teachers={adminTeachers}
+                  period={adminPeriodLabel}
                   loading={isLoadingMemberLessonStats}
                 />
               </Grid>
@@ -192,6 +209,7 @@ export default function GeneralApp() {
                 <MemberLessonHoursMixPanel
                   teachers={adminTeachers}
                   totals={adminTotals}
+                  period={adminPeriodLabel}
                   loading={isLoadingMemberLessonStats}
                 />
               </Grid>
@@ -199,11 +217,31 @@ export default function GeneralApp() {
                 <MemberLessonHoursTeachersTable
                   teachers={adminTeachers}
                   totals={adminTotals}
+                  period={adminPeriodLabel}
                   loading={isLoadingMemberLessonStats}
+                  onTeacherClick={(row) => {
+                    setSelectedTeacher(row);
+                    setTeacherBookingsDrawerOpen(true);
+                  }}
                 />
               </Grid>
             </Grid>
           </Stack>
+
+          <MemberLessonHoursTeacherBookingsDrawer
+            open={teacherBookingsDrawerOpen}
+            onClose={() => {
+              setTeacherBookingsDrawerOpen(false);
+              setSelectedTeacher(null);
+            }}
+            teacher={selectedTeacher}
+            year={adminYear}
+            month={adminMonth}
+            from={adminFrom}
+            to={adminTo}
+            resort={adminResort}
+            periodLabel={adminPeriodLabel}
+          />
         </Container>
       </Page>
     );

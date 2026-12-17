@@ -622,8 +622,8 @@ export function createAdminBooking(
         dispatch(slice.actions.startLoading());
         try {
             const payload = {
-                teacher: { id: teacherId },
-                student: { id: studentId },
+                teacher: teacherId != null && teacherId !== '' ? { id: teacherId } : null,
+                student: studentId != null && studentId !== '' ? { id: studentId } : null,
                 userComment: message,
                 eventList: events.map((e) => {
                     if (e.lessonTime === 'AFTERNOON') {

@@ -29,6 +29,8 @@ TableHeadCustom.propTypes = {
   sx: PropTypes.object,
   /** When false, do not append the extra trailing "Acciones" column (use if headLabel already ends with actions). */
   appendTrailingActionsLabel: PropTypes.bool,
+  /** Leading select-all cell. Only enable when body rows render a matching checkbox column. */
+  showCheckbox: PropTypes.bool,
 };
 
 export default function TableHeadCustom({
@@ -41,19 +43,20 @@ export default function TableHeadCustom({
   onSelectAllRows,
   sx,
   appendTrailingActionsLabel = true,
+  showCheckbox = false,
 }) {
   return (
     <TableHead sx={sx}>
       <TableRow>
-        {/* {onSelectAllRows && (
-          <TableCell padding="checkbox">
+        {showCheckbox && (
+          <TableCell padding="checkbox" sx={{ width: 48 }}>
             <Checkbox
               indeterminate={numSelected > 0 && numSelected < rowCount}
               checked={rowCount > 0 && numSelected === rowCount}
-              onChange={(event) => onSelectAllRows(event.target.checked)}
+              onChange={(event) => onSelectAllRows?.(event.target.checked)}
             />
           </TableCell>
-        )} */}
+        )}
 
         {headLabel.map((headCell) => (
           <TableCell

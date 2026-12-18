@@ -235,10 +235,11 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
     () => [
       { id: 'student', label: t('adminBookings.table.student'), align: 'left' },
       { id: 'teacher', label: t('adminBookings.table.teacher'), align: 'left' },
-      { id: 'dates', label: t('adminBookings.table.dates'), align: 'left', width: 160 },
-      { id: 'price', label: t('adminBookings.table.price'), align: 'left', width: 110 },
-      { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left', width: 110 },
-      { id: 'invoiceCreated', label: t('adminBookings.table.invoiceCreated'), align: 'center', width: 72 },
+      { id: 'dates', label: t('adminBookings.table.dates'), align: 'left', width: 210 },
+      { id: 'price', label: t('adminBookings.table.price'), align: 'left', width: 120 },
+      { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left', width: 188 },
+      { id: 'invoiceCreated', label: t('adminBookings.table.invoiceCreated'), align: 'center', width: 168 },
+      { id: 'actions', label: t('adminBookings.table.actions'), align: 'right', width: 120 },
     ],
     [t]
   );
@@ -253,6 +254,7 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
       { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left' },
       { id: 'invoiceCreated', label: t('adminBookings.table.invoiceCreated'), align: 'center' },
       { id: 'comments', label: t('adminBookings.table.notes'), align: 'left' },
+      { id: 'actions', label: t('adminBookings.table.actions'), align: 'right' },
     ],
     [t]
   );
@@ -261,10 +263,10 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
     () => [
       { id: 'student', label: t('adminBookings.table.student'), align: 'left' },
       { id: 'teacher', label: t('adminBookings.table.teacher'), align: 'left' },
-      { id: 'dates', label: t('adminBookings.table.dates'), align: 'left', width: 160 },
-      { id: 'price', label: t('adminBookings.table.price'), align: 'left', width: 110 },
-      { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left', width: 110 },
-      { id: 'actions', label: t('adminBookings.table.actions'), align: 'right', width: 240 },
+      { id: 'dates', label: t('adminBookings.table.dates'), align: 'left', width: 210 },
+      { id: 'price', label: t('adminBookings.table.price'), align: 'left', width: 120 },
+      { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left', width: 188 },
+      { id: 'actions', label: t('adminBookings.table.actions'), align: 'right', width: 280 },
     ],
     [t]
   );
@@ -941,16 +943,16 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
   const renderTableSkeleton = () =>
     Array.from({ length: Math.min(rowsPerPage, 10) }).map((_, index) => (
       <TableRow key={`skeleton-${index}`}>
+        {activeListTab === 0 && (
+          <TableCell padding="checkbox">
+            <Skeleton animation="wave" variant="circular" width={20} height={20} />
+          </TableCell>
+        )}
         {activeTableHead.map((headCell) => (
           <TableCell key={headCell.id} align={headCell.align}>
             <Skeleton animation="wave" width="80%" height={dense ? 20 : 24} />
           </TableCell>
         ))}
-        {activeListTab === 0 && (
-          <TableCell align="right" padding="checkbox">
-            <Skeleton animation="wave" variant="circular" width={24} height={24} sx={{ ml: 'auto' }} />
-          </TableCell>
-        )}
       </TableRow>
     ));
 
@@ -1118,7 +1120,9 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
           <Divider />
           <Scrollbar>
             <Hidden smDown>
-              <TableContainer sx={{ position: 'relative' }}>
+              <TableContainer
+                sx={{ position: 'relative', minWidth: bookingListKind === 'lesson' ? 1080 : 1200 }}
+              >
                 {selected.length > 0 && activeListTab === 0 && (
                   <TableSelectedActions
                     dense={dense}
@@ -1142,7 +1146,11 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
 
                 <Table
                   size={dense ? 'small' : 'medium'}
-                  sx={bookingListKind === 'lesson' ? { tableLayout: 'fixed', width: '100%' } : undefined}
+                  sx={
+                    bookingListKind === 'lesson'
+                      ? { tableLayout: 'fixed', width: '100%', minWidth: 1080 }
+                      : { minWidth: 1200 }
+                  }
                 >
                   <TableHeadCustom
                     order={order}
@@ -1151,15 +1159,32 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
                     rowCount={displayRows?.length ?? 0}
                     numSelected={selected.length}
                     onSort={onSort}
-                    appendTrailingActionsLabel={activeListTab === 0}
+                    appendTrailingActionsLabel={false}
+                    showCheckbox={activeListTab === 0}
                     onSelectAllRows={(checked) =>
-                      activeListTab === 0
-                        ? onSelectAllRows(
-                            checked,
-                            displayRows?.map((row) => row.id)
-                          )
-                        : undefined
+                      onSelectAllRows(
+                        checked,
+                        displayRows?.map((row) => row.id)
+                      )
                     }
+                    sx={{
+                      bgcolor: '#f8fafc',
+                      '& .MuiTableCell-head': {
+                        bgcolor: '#f8fafc',
+                        verticalAlign: 'middle',
+                      },
+                      '& .MuiTableCell-head:not(.MuiTableCell-paddingCheckbox)': {
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      },
+                      '& .MuiTableSortLabel-root': {
+                        maxWidth: '100%',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      },
+                    }}
                   />
 
                   <TableBody>

@@ -5,7 +5,7 @@ import { useDispatch } from 'react-redux';
 import { useSnackbar } from 'notistack';
 // @mui
 import { useTheme } from '@mui/material/styles';
-import { TableRow, TableCell, Typography, MenuItem, Tooltip, Checkbox } from '@mui/material';
+import { TableRow, TableCell, Typography, MenuItem, Tooltip, Checkbox, Stack, Box } from '@mui/material';
 // components
 import Label from '../../../../components/Label';
 import Iconify from '../../../../components/Iconify';
@@ -58,9 +58,9 @@ export default function AdminBookingTableRow({
     const { enqueueSnackbar } = useSnackbar();
     const [openDrawer, setOpenDrawer] = useState(false);
 
-    const { imageLink, userComment, state, resort, adults, children, eventList, id, price, currency, internalComment, includesLunch, includesEquipments, paymentStatus, invoiceCreated, type, agency, agencyId } = row;
+    const { userComment, state, resort, adults, children, eventList, id, price, currency, internalComment, includesEquipments, paymentStatus, invoiceCreated, type, agency } = row;
     const teacher = row.teacher;
-    const { name, lastname, id: teacherId, role, level } = teacher || {};
+    const { name, lastname } = teacher || {};
     const { id: studentId } = row.student || {};
     const customerLabel = getBookingCustomerLabel(row);
 
@@ -360,115 +360,65 @@ export default function AdminBookingTableRow({
         );
     }
 
+    const dateMetaParts = [getHours()];
+    if (!compact) {
+        dateMetaParts.push(t('adminBookings.card.adultsChildren', { adults: adults ?? 0, children: children ?? 0 }));
+    }
+    const dateMeta = dateMetaParts.filter(Boolean).join(' · ');
+    const hasInternalNote = Boolean(internalComment?.trim());
+
     return (
         <>
             <TableRow hover onClick={handleRowClick} sx={rowSx}>
-                {!compact && (
-                <TableCell align="left">
-                    <Typography variant="subtitle2" noWrap>
-                        {id}
-                    </Typography>
+                <TableCell align="left" sx={{ minWidth: 0 }}>
+                    <Stack direction="row" alignItems="center" spacing={0.75} sx={{ minWidth: 0 }}>
+                        <Box sx={{ minWidth: 0, flex: 1 }}>
+                            <Typography variant="subtitle2" noWrap>
+                                {customerLabel}
+                            </Typography>
+                            {!compact && agency?.name ? (
+                                <Typography variant="caption" color="text.secondary" noWrap display="block">
+                                    {agency.name}
+                                </Typography>
+                            ) : null}
+                        </Box>
+                        {!compact && hasInternalNote ? (
+                            <Tooltip title={internalComment} arrow>
+                                <Box component="span" sx={{ display: 'inline-flex', color: 'text.secondary', flexShrink: 0 }}>
+                                    <Iconify icon="eva:file-text-outline" width={16} height={16} />
+                                </Box>
+                            </Tooltip>
+                        ) : null}
+                    </Stack>
                 </TableCell>
-                )}
 
-                <TableCell align="left">
-                    <Typography variant="subtitle2" noWrap>
-                        {customerLabel}
-                    </Typography>
-                    {!compact && studentId != null && (
-                        <Typography variant="caption" color="text.secondary">
-                            ID: {studentId}
-                        </Typography>
-                    )}
-                </TableCell>
-
-                <TableCell align="left">
+                <TableCell align="left" sx={{ minWidth: 0 }}>
                     <Typography variant="subtitle2" noWrap>
                         {teacher
                             ? compact
                                 ? name
                                 : `${name} ${lastname}`
-                            : t('adminBookings.row.gearOnly')}
-                    </Typography>
-                    {!compact && (
-                        <Typography variant="caption" color="text.secondary">
-                            {teacherId != null ? `ID: ${teacherId}` : type === 'GEAR_ONLY' ? t('adminBookings.row.rental') : ''}
-                        </Typography>
-                    )}
-                </TableCell>
-
-                {!compact && (
-                    <TableCell align="left">
-                        <Typography variant="subtitle2">
-                            {eventList?.length || 0}
-                        </Typography>
-                    </TableCell>
-                )}
-
-                <TableCell align="left">
-                    <Typography variant="subtitle2">
-                        {getHours()}
+                            : type === 'GEAR_ONLY'
+                              ? t('adminBookings.row.gearOnly')
+                              : t('adminBookings.intent.unassigned')}
                     </Typography>
                 </TableCell>
 
                 <TableCell align="left">
-                    <Typography variant="subtitle2">
+                    <Typography variant="subtitle2" noWrap>
                         {getDateRange()}
                     </Typography>
+                    {dateMeta ? (
+                        <Typography variant="caption" color="text.secondary" noWrap display="block">
+                            {dateMeta}
+                        </Typography>
+                    ) : null}
                 </TableCell>
-
-                {!compact && (
-                    <TableCell align="left">
-                        {getResortLabel(resort)}
-                    </TableCell>
-                )}
-
-                {!compact && (
-                    <TableCell align="left">
-                        <Typography variant="subtitle2" noWrap>
-                            {agency?.name || '—'}
-                        </Typography>
-                    </TableCell>
-                )}
-
-                {!compact && (
-                    <TableCell align="left">
-                        <Typography variant="subtitle2">
-                            {t('adminBookings.row.adultsCount', { count: adults })}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                            {t('adminBookings.row.childrenCount', { count: children })}
-                        </Typography>
-                    </TableCell>
-                )}
 
                 {showPrice && (
                     <TableCell align="left">
-                        <Typography variant="subtitle2" color="primary.main">
+                        <Typography variant="subtitle2" color="primary.main" noWrap>
                             {formatPrice(price)}
-                        </Typography>
-                    </TableCell>
-                )}
-
-                <TableCell align="left">
-                    {internalComment && internalComment.length > 20 ? (
-                        <Tooltip title={internalComment} arrow>
-                            <Typography variant="body2" noWrap sx={{ cursor: 'help' }}>
-                                {truncateComment(internalComment)}
-                            </Typography>
-                        </Tooltip>
-                    ) : (
-                        <Typography variant="body2" noWrap>
-                            {truncateComment(internalComment)}
-                        </Typography>
-                    )}
-                </TableCell>
-
-                {!compact && (
-                    <TableCell align="left">
-                        <Typography variant="body2">
-                            {includesLunch ? t('adminBookings.row.withLunch') : t('adminBookings.row.withoutLunch')}
-                            {includesEquipments ? ` ${t('adminBookings.row.withEquipment')}` : ` ${t('adminBookings.row.withoutEquipment')}`}
                         </Typography>
                     </TableCell>
                 )}

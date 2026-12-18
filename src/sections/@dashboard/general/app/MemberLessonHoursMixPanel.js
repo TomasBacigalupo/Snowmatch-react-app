@@ -23,10 +23,16 @@ MemberLessonHoursMixPanel.propTypes = {
     required: PropTypes.number,
     total: PropTypes.number,
   }).isRequired,
+  period: PropTypes.string,
   loading: PropTypes.bool,
 };
 
-export default function MemberLessonHoursMixPanel({ teachers = [], totals, loading = false }) {
+export default function MemberLessonHoursMixPanel({
+  teachers = [],
+  totals,
+  period = '',
+  loading = false,
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -78,7 +84,7 @@ export default function MemberLessonHoursMixPanel({ teachers = [], totals, loadi
     <Card sx={{ height: '100%' }}>
       <CardHeader
         title={t('generalApp.memberLessonHours.mixTitle')}
-        subheader={t('generalApp.memberLessonHours.mixSubtitle')}
+        subheader={t('generalApp.memberLessonHours.mixSubtitle', { period })}
       />
       <Box sx={{ px: 2, pb: 3 }}>
         {loading ? (
@@ -89,7 +95,7 @@ export default function MemberLessonHoursMixPanel({ teachers = [], totals, loadi
           </Stack>
         ) : !hasMix ? (
           <Typography variant="body2" color="text.secondary" sx={{ py: 6, textAlign: 'center' }}>
-            {t('generalApp.memberLessonHours.emptyTeachers')}
+            {t('generalApp.memberLessonHours.emptyTeachers', { period })}
           </Typography>
         ) : (
           <>

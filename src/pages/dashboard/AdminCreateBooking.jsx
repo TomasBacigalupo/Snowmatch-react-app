@@ -199,7 +199,8 @@ export default function AdminCreateBooking() {
   const resolvedStudentId = formData.student?.id ?? studentId;
   const resolvedTeacherId = formData.teacher?.id ?? teacherId;
   const isGroupLessonProduct = Boolean(formData.groupLessonOffer?.id);
-  const willCreateConfirmedBooking = Boolean(resolvedStudentId && resolvedTeacherId && !isGroupLessonProduct);
+  /** Confirmed booking when we have a teacher (student optional for headcount-only / agency). Broadcast still uses intents. */
+  const willCreateConfirmedBooking = Boolean(resolvedTeacherId && !isGroupLessonProduct);
 
   const stepLabels = useMemo(
     () =>
@@ -449,90 +450,18 @@ export default function AdminCreateBooking() {
       return;
     }
 
-    if (formData.includesEquipment && !isGroupLessonProduct) {
-      if (selectedStudentId && selectedTeacherId) {
-        const rentalError = validateRental();
-        if (rentalError) {
-          enqueueSnackbar(rentalError, { variant: 'warning' });
-          setActiveStep(2);
-          return;
-        }
-      } else {
-        enqueueSnackbar(t('adminBookings.rental.requiresConfirmedBooking'), { variant: 'warning' });
+    const shouldBroadcast = broadcastTeacherIds.length > 0 && !selectedTeacherId;
+
+    if (formData.includesEquipment && !isGroupLessonProduct && !shouldBroadcast) {
+      const rentalError = validateRental();
+      if (rentalError) {
+        enqueueSnackbar(rentalError, { variant: 'warning' });
         setActiveStep(2);
         return;
       }
     }
 
-    if (selectedStudentId && selectedTeacherId && !isGroupLessonProduct) {
-      setSubmitting(true);
-      try {
-        const { rental } = formData;
-        const created = await dispatch(
-          createAdminBooking(
-            selectedTeacherId,
-            selectedStudentId,
-            formData.comment,
-            Number(formData.children),
-            Number(formData.adults),
-            events,
-            totalPrice,
-            formData.bookingType,
-            formData.includesLaunch,
-            formData.includesEquipment,
-            formData.showPriceToTeacher,
-            formData.needTeacherInvoice,
-            formData.paymentStatus,
-            formData.paymentMethod,
-            formData.internalComment,
-            formData.resort,
-            formData.includesEquipment ? rental.rentalFulfillment : null,
-            formData.includesEquipment ? rental.rentalDestinationType : null,
-            formData.includesEquipment ? rental.rentalDestinationDetail : null,
-            null,
-            null,
-            formData.agencyId,
-            formData.currency,
-            formData.suggestedTeacherPayoutAmount,
-            formData.suggestedTeacherPayoutCurrency
-          )
-        );
-
-        const bookingId = created?.id;
-        if (formData.includesEquipment && bookingId) {
-          try {
-            await dispatch(createAdminBookingRentalReservation(bookingId, buildRentalPayload()));
-          } catch {
-            enqueueSnackbar(t('adminBookings.rental.bookingCreatedRentalFailed', { id: bookingId }), {
-              variant: 'error',
-            });
-            return;
-          }
-        }
-
-        enqueueSnackbar(
-          formData.includesEquipment
-            ? t('adminBookings.rental.bookingWithRentalSuccess')
-            : t('adminBookings.createStepper.bookingCreated', {
-                defaultValue: 'Booking created successfully',
-              }),
-          { variant: 'success' }
-        );
-        goBack();
-      } catch {
-        enqueueSnackbar(
-          t('adminBookings.createStepper.submitError', {
-            defaultValue: 'Something went wrong. Please try again.',
-          }),
-          { variant: 'error' }
-        );
-      } finally {
-        setSubmitting(false);
-      }
-      return;
-    }
-
-    if (broadcastTeacherIds.length > 0 && !selectedStudentId) {
+    if (shouldBroadcast && !selectedStudentId) {
       enqueueSnackbar(
         t('adminBookings.broadcast.studentRequired', {
           defaultValue: 'Select a student before broadcasting to teachers.',
@@ -543,47 +472,47 @@ export default function AdminCreateBooking() {
       return;
     }
 
-    const shouldBroadcast = broadcastTeacherIds.length > 0 && !selectedTeacherId;
-
-    setSubmitting(true);
-    try {
-      const createdIntent = await dispatch(
-        createAdminBookingIntent(
-          selectedStudentId ?? null,
-          formData.comment,
-          Number(formData.children),
-          Number(formData.adults),
-          events,
-          totalPrice,
-          formData.bookingType,
-          formData.includesLaunch,
-          formData.includesEquipment,
-          formData.paymentStatus,
-          formData.paymentMethod,
-          formData.internalComment,
-          formData.resort,
-          isGroupLessonProduct ? null : selectedTeacherId ?? null,
-          formData.groupLessonOffer?.id ?? null,
-          formData.groupLessonOffer?.resort ?? null,
-          formData.agencyId,
-          formData.currency,
-          formData.suggestedTeacherPayoutAmount,
-          formData.suggestedTeacherPayoutCurrency,
-          shouldBroadcast ? { skipSuccess: true } : undefined
-        )
-      );
-
-      if (!createdIntent?.id) {
-        enqueueSnackbar(
-          t('adminBookings.broadcast.createIntentFailed', {
-            defaultValue: 'Could not create the pending booking. Please try again.',
-          }),
-          { variant: 'error' }
+    // Broadcast still uses booking intents (claim flow). Everything else is a real booking,
+    // including unassigned group lessons and agency bautismo with headcount only.
+    if (shouldBroadcast) {
+      setSubmitting(true);
+      try {
+        const createdIntent = await dispatch(
+          createAdminBookingIntent(
+            selectedStudentId ?? null,
+            formData.comment,
+            Number(formData.children),
+            Number(formData.adults),
+            events,
+            totalPrice,
+            formData.bookingType,
+            formData.includesLaunch,
+            formData.includesEquipment,
+            formData.paymentStatus,
+            formData.paymentMethod,
+            formData.internalComment,
+            formData.resort,
+            null,
+            formData.groupLessonOffer?.id ?? null,
+            formData.groupLessonOffer?.resort ?? null,
+            formData.agencyId,
+            formData.currency,
+            formData.suggestedTeacherPayoutAmount,
+            formData.suggestedTeacherPayoutCurrency,
+            { skipSuccess: true }
+          )
         );
-        return;
-      }
 
-      if (shouldBroadcast) {
+        if (!createdIntent?.id) {
+          enqueueSnackbar(
+            t('adminBookings.broadcast.createIntentFailed', {
+              defaultValue: 'Could not create the pending booking. Please try again.',
+            }),
+            { variant: 'error' }
+          );
+          return;
+        }
+
         try {
           await dispatch(broadcastBookingIntent(createdIntent.id, broadcastTeacherIds));
           enqueueSnackbar(
@@ -604,7 +533,77 @@ export default function AdminCreateBooking() {
           );
           goBack();
         }
+      } finally {
+        setSubmitting(false);
       }
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { rental } = formData;
+      const created = await dispatch(
+        createAdminBooking(
+          selectedTeacherId ?? null,
+          selectedStudentId ?? null,
+          formData.comment,
+          Number(formData.children),
+          Number(formData.adults),
+          events,
+          totalPrice,
+          formData.bookingType,
+          formData.includesLaunch,
+          formData.includesEquipment,
+          formData.showPriceToTeacher,
+          formData.needTeacherInvoice,
+          formData.paymentStatus,
+          formData.paymentMethod,
+          formData.internalComment,
+          formData.resort,
+          formData.includesEquipment ? rental.rentalFulfillment : null,
+          formData.includesEquipment ? rental.rentalDestinationType : null,
+          formData.includesEquipment ? rental.rentalDestinationDetail : null,
+          formData.groupLessonOffer?.id ?? null,
+          formData.groupLessonOffer?.resort ?? null,
+          formData.agencyId,
+          formData.currency,
+          formData.suggestedTeacherPayoutAmount,
+          formData.suggestedTeacherPayoutCurrency
+        )
+      );
+
+      const bookingId = created?.id;
+      if (formData.includesEquipment && bookingId) {
+        try {
+          await dispatch(createAdminBookingRentalReservation(bookingId, buildRentalPayload()));
+        } catch {
+          enqueueSnackbar(t('adminBookings.rental.bookingCreatedRentalFailed', { id: bookingId }), {
+            variant: 'error',
+          });
+          return;
+        }
+      }
+
+      enqueueSnackbar(
+        formData.includesEquipment
+          ? t('adminBookings.rental.bookingWithRentalSuccess')
+          : selectedTeacherId
+            ? t('adminBookings.createStepper.bookingCreated', {
+                defaultValue: 'Booking created successfully',
+              })
+            : t('adminBookings.createStepper.unassignedBookingCreated', {
+                defaultValue: 'Booking created without instructor. You can assign one later.',
+              }),
+        { variant: 'success' }
+      );
+      goBack();
+    } catch {
+      enqueueSnackbar(
+        t('adminBookings.createStepper.submitError', {
+          defaultValue: 'Something went wrong. Please try again.',
+        }),
+        { variant: 'error' }
+      );
     } finally {
       setSubmitting(false);
     }

@@ -47,10 +47,11 @@ MemberLessonHoursKPICards.propTypes = {
     required: PropTypes.number,
     teachers: PropTypes.number,
   }).isRequired,
+  period: PropTypes.string,
   loading: PropTypes.bool,
 };
 
-export default function MemberLessonHoursKPICards({ totals, loading = false }) {
+export default function MemberLessonHoursKPICards({ totals, period = '', loading = false }) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -69,9 +70,13 @@ export default function MemberLessonHoursKPICards({ totals, loading = false }) {
         const color = getCardColor(card.color);
         const value =
           card.format === 'hours' ? `${formatHours(totals[card.key])}h` : String(totals[card.key] ?? 0);
+        const tooltip =
+          card.key === 'total'
+            ? t(card.tooltipKey, { period })
+            : t(card.tooltipKey);
 
         return (
-          <Tooltip key={card.key} title={t(card.tooltipKey)} arrow>
+          <Tooltip key={card.key} title={tooltip} arrow>
             <Card
               sx={{
                 p: 3,

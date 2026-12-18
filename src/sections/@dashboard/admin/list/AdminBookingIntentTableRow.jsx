@@ -18,6 +18,7 @@ import {
   Tooltip,
   Alert,
   Chip,
+  Stack,
 } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
 import { useDispatch } from 'src/redux/store';
@@ -25,10 +26,10 @@ import { useSelector } from 'react-redux';
 import { convertBookingIntent, cancelBookingIntent, getTeachers, broadcastBookingIntent } from 'src/redux/slices/admin';
 import axios from 'src/utils/axios';
 import Label from '../../../../components/Label';
+import Iconify from '../../../../components/Iconify';
 import BookingDetailsDrawer from './BookingDetailsDrawer';
 import BroadcastTeacherMultiSelect from '../BroadcastTeacherMultiSelect';
 import { normalizeBookingIntent } from 'src/utils/normalizeBookingIntent';
-import { formatAdminBookingResortLabel } from '../../../../utils/adminBookingResortOptions';
 import { getBookingCustomerLabel, isGroupLessonBooking, getGroupLessonOfferLabel } from '../../../../utils/adminBookingParticipants';
 import { useSnackbar } from 'notistack';
 
@@ -98,8 +99,6 @@ export default function AdminBookingIntentTableRow({ row, onRefreshIntents }) {
     lines = [],
     internalComment,
     paymentStatus,
-    includesLaunch,
-    includesEquipments,
     broadcastPending,
   } = row;
   const isGroupLesson = isGroupLessonBooking(row);
@@ -110,7 +109,6 @@ export default function AdminBookingIntentTableRow({ row, onRefreshIntents }) {
     Boolean(student?.id) && Array.isArray(lines) && lines.length > 0;
   const needsAssignStudentOnly = hasTeacher && needsStudentForConvert;
   const customerLabel = getBookingCustomerLabel(row);
-  const studentId = student?.id;
   const teacherLabel = teacher
     ? `${teacher.name || ''} ${teacher.lastname || ''}`.trim() || t('adminBookings.intent.unassigned')
     : t('adminBookings.intent.unassigned');
@@ -242,17 +240,6 @@ export default function AdminBookingIntentTableRow({ row, onRefreshIntents }) {
   const formatPrice = (p) =>
     new Intl.NumberFormat('es-AR', { style: 'currency', currency: row?.currency || 'ARS' }).format(p || 0);
 
-  const getResortLabel = (resortValue) => {
-    if (resortValue === 'CERRO_CATEDRAL') return 'Catedral';
-    return formatAdminBookingResortLabel(resortValue, t);
-  };
-
-  const truncateComment = (comment, maxLength = 20) => {
-    if (!comment) return '—';
-    if (comment.length <= maxLength) return comment;
-    return `${comment.slice(0, maxLength)}…`;
-  };
-
   const handleConvert = async () => {
     const tid = isAssignStudentMode ? teacher?.id : selectedTeacher?.id;
     if (!tid) {
@@ -367,38 +354,43 @@ export default function AdminBookingIntentTableRow({ row, onRefreshIntents }) {
           },
         }}
       >
-        <TableCell align="left">
-          <Typography variant="subtitle2" noWrap>
-            I-{id}
-          </Typography>
-          {isGroupLesson && (
-            <Typography variant="caption" color="primary.main" display="block">
-              {t('adminBookings.intent.groupLessonBadge')}
-              {groupOfferLabel ? ` · ${groupOfferLabel}` : ''}
-            </Typography>
-          )}
-          {broadcastPending ? (
-            <Chip
-              size="small"
-              color="info"
-              label={t('adminBookings.broadcast.pendingBadge', { defaultValue: 'Broadcast pending' })}
-              sx={{ mt: 0.5 }}
-            />
-          ) : null}
+        <TableCell align="left" sx={{ minWidth: 0 }}>
+          <Stack direction="row" alignItems="center" spacing={0.75} sx={{ minWidth: 0 }}>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Typography variant="subtitle2" noWrap>
+                {customerLabel}
+              </Typography>
+              {row.agency?.name ? (
+                <Typography variant="caption" color="text.secondary" noWrap display="block">
+                  {row.agency.name}
+                </Typography>
+              ) : null}
+              {isGroupLesson && (
+                <Typography variant="caption" color="primary.main" display="block" noWrap>
+                  {t('adminBookings.intent.groupLessonBadge')}
+                  {groupOfferLabel ? ` · ${groupOfferLabel}` : ''}
+                </Typography>
+              )}
+              {broadcastPending ? (
+                <Chip
+                  size="small"
+                  color="info"
+                  label={t('adminBookings.broadcast.pendingBadge', { defaultValue: 'Broadcast pending' })}
+                  sx={{ mt: 0.5 }}
+                />
+              ) : null}
+            </Box>
+            {internalComment?.trim() ? (
+              <Tooltip title={internalComment} arrow>
+                <Box component="span" sx={{ display: 'inline-flex', color: 'text.secondary', flexShrink: 0 }}>
+                  <Iconify icon="eva:file-text-outline" width={16} height={16} />
+                </Box>
+              </Tooltip>
+            ) : null}
+          </Stack>
         </TableCell>
 
-        <TableCell align="left">
-          <Typography variant="subtitle2" noWrap>
-            {customerLabel}
-          </Typography>
-          {studentId != null && (
-            <Typography variant="caption" color="text.secondary">
-              ID: {studentId}
-            </Typography>
-          )}
-        </TableCell>
-
-        <TableCell align="left">
+        <TableCell align="left" sx={{ minWidth: 0 }}>
           <Typography
             variant="subtitle2"
             noWrap
@@ -406,68 +398,26 @@ export default function AdminBookingIntentTableRow({ row, onRefreshIntents }) {
           >
             {teacherLabel}
           </Typography>
-          {hasTeacher && teacher?.id != null && (
-            <Typography variant="caption" color="text.secondary">
-              ID: {teacher.id}
-            </Typography>
-          )}
         </TableCell>
-
-        <TableCell align="left">
-          <Typography variant="subtitle2">{lines.length || 0}</Typography>
-        </TableCell>
-
-        <TableCell align="left">
-          <Typography variant="subtitle2">{getHours()}</Typography>
-        </TableCell>
-
-        <TableCell align="left">
-          <Typography variant="subtitle2">{dateRange()}</Typography>
-        </TableCell>
-
-        <TableCell align="left">{getResortLabel(resort || row.groupLessonResort)}</TableCell>
 
         <TableCell align="left">
           <Typography variant="subtitle2" noWrap>
-            {row.agency?.name || '—'}
+            {dateRange()}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" noWrap display="block">
+            {[
+              getHours(),
+              t('adminBookings.card.adultsChildren', {
+                adults: adults || 0,
+                children: children || 0,
+              }),
+            ].join(' · ')}
           </Typography>
         </TableCell>
 
         <TableCell align="left">
-          <Typography variant="subtitle2">
-            {t('adminBookings.row.adultsCount', { count: adults || 0 })}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {t('adminBookings.row.childrenCount', { count: children || 0 })}
-          </Typography>
-        </TableCell>
-
-        <TableCell align="left">
-          <Typography variant="subtitle2" color="primary.main">
+          <Typography variant="subtitle2" color="primary.main" noWrap>
             {formatPrice(price)}
-          </Typography>
-        </TableCell>
-
-        <TableCell align="left">
-          {internalComment && internalComment.length > 20 ? (
-            <Tooltip title={internalComment} arrow>
-              <Typography variant="body2" noWrap sx={{ cursor: 'help' }}>
-                {truncateComment(internalComment)}
-              </Typography>
-            </Tooltip>
-          ) : (
-            <Typography variant="body2" noWrap>
-              {truncateComment(internalComment)}
-            </Typography>
-          )}
-        </TableCell>
-
-        <TableCell align="left">
-          <Typography variant="body2">
-            {includesLaunch ? t('adminBookings.row.withLunch') : t('adminBookings.row.withoutLunch')}
-            {includesEquipments
-              ? ` ${t('adminBookings.row.withEquipment')}`
-              : ` ${t('adminBookings.row.withoutEquipment')}`}
           </Typography>
         </TableCell>
 

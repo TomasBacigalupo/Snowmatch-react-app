@@ -238,7 +238,9 @@ export default function AdminBookingTableCard({
                             ? compact
                                 ? name
                                 : `${name} ${lastname}`
-                            : t('adminBookings.row.gearOnly')}
+                            : type === 'GEAR_ONLY'
+                              ? t('adminBookings.row.gearOnly')
+                              : t('adminBookings.intent.unassigned')}
                     </Typography>
                     {!compact && (
                     <Typography variant="caption" color="text.secondary" gutterBottom>

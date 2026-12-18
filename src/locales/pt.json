@@ -2391,13 +2391,13 @@
         "topClients": "Ranking de Clientes",
         "memberLessonHours": {
             "title": "Horas de aula",
-            "subtitle": "Total temporada {{total}} h · Atribuídas {{assigned}} h · Referidas {{required}} h",
+            "subtitle": "{{period}}: total {{total}} h · Atribuídas {{assigned}} h · Referidas {{required}} h",
             "chartCategory": "Temporada atual",
             "chartTitle": "Horas por professor",
             "chartSubtitle": "Comparação de horas atribuídas e referidas",
             "chartSubtitleTop": "Top {{count}} professores por horas totais",
             "mixTitle": "Mix de horas",
-            "mixSubtitle": "Atribuídas vs referidas na temporada",
+            "mixSubtitle": "Atribuídas vs referidas em {{period}}",
             "byLevelTitle": "Horas por nível",
             "levelLabel": "Nível {{level}}",
             "levelUnknown": "Sem nível",
@@ -2406,12 +2406,14 @@
             "required": "Horas referidas",
             "viewDetails": "Ver detalhes",
             "year": "Ano",
+            "month": "Mês",
+            "allSeason": "Toda a temporada",
             "resort": "Resort",
             "teachersTitle": "Professores com reservas",
-            "emptyTeachers": "Nenhum professor tem reservas para este ano e resort.",
+            "emptyTeachers": "Nenhum professor tem reservas para {{period}} e este resort.",
             "kpi": {
                 "total": "Total de horas",
-                "totalTooltip": "Soma de horas atribuídas e referidas na temporada",
+                "totalTooltip": "Soma de horas atribuídas e referidas em {{period}}",
                 "assigned": "Atribuídas",
                 "assignedTooltip": "Horas de aulas atribuídas pela escola",
                 "required": "Referidas",
@@ -2426,6 +2428,18 @@
                 "assigned": "Atribuídas",
                 "required": "Referidas",
                 "total": "Total"
+            },
+            "drawer": {
+                "subtitle": "Reservas do professor",
+                "level": "Nível {{level}}",
+                "season": "Temporada {{year}}",
+                "allResorts": "Todos os resorts",
+                "summary": "Total {{total}} h · Atribuídas {{assigned}} h · Referidas {{required}} h",
+                "empty": "Não há reservas para este filtro.",
+                "unknownCustomer": "Sem cliente",
+                "assigned": "Atribuída",
+                "required": "Referida",
+                "hours": "{{hours}} h"
             }
         }
     },

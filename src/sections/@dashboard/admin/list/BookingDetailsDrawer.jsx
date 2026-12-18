@@ -60,7 +60,16 @@ import { isSameCalendarDay } from 'src/utils/adminTodayBookings';
 import { useDispatch } from 'react-redux';
 import { useSnackbar } from 'notistack';
 import { createPayout, openTeacherInvoice } from '../../../../redux/slices/bookings';
-import { fetchPayouts, setBookingInvoiceCreated, rosterStudentOntoBooking } from 'src/redux/slices/admin';
+import {
+  fetchPayouts,
+  setBookingInvoiceCreated,
+  rosterStudentOntoBooking,
+  rosterClientOntoBooking,
+  searchBookingRosterCandidates,
+  updateBookingHeadcount,
+  removeRosterStudentFromBooking,
+  removeRosterClientFromBooking,
+} from 'src/redux/slices/admin';
 import useAuth from '../../../../hooks/useAuth';
 import axios from '../../../../utils/axios';
 
@@ -185,8 +194,15 @@ export default function BookingDetailsDrawer({
   const [updatingInvoiceCreated, setUpdatingInvoiceCreated] = useState(false);
   const [rosterDialogOpen, setRosterDialogOpen] = useState(false);
   const [rosterStudentOptions, setRosterStudentOptions] = useState([]);
+  const [rosterClientOptions, setRosterClientOptions] = useState([]);
+  const [rosterMode, setRosterMode] = useState('search');
+  const [newClientForm, setNewClientForm] = useState({ name: '', lastname: '', cellphone: '', level: '' });
   const [selectedRosterStudent, setSelectedRosterStudent] = useState(null);
+  const [selectedRosterClient, setSelectedRosterClient] = useState(null);
   const [rosterSubmitting, setRosterSubmitting] = useState(false);
+  const [headcountAdults, setHeadcountAdults] = useState('');
+  const [headcountChildren, setHeadcountChildren] = useState('');
+  const [headcountSaving, setHeadcountSaving] = useState(false);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
 
   const emptyValue = t('adminBookings.drawer.emptyValue');
@@ -194,6 +210,11 @@ export default function BookingDetailsDrawer({
   useEffect(() => {
     setInvoiceCreated(!!booking?.invoiceCreated);
   }, [booking?.id, booking?.invoiceCreated]);
+
+  useEffect(() => {
+    setHeadcountAdults(String(booking?.adults ?? 0));
+    setHeadcountChildren(String(booking?.children ?? 0));
+  }, [booking?.id, booking?.adults, booking?.children]);
 
   useEffect(() => {
     setCalendarExpanded(false);
@@ -392,7 +413,6 @@ export default function BookingDetailsDrawer({
   const canReassignTeacher =
     !isResortAdmin &&
     !isIntent &&
-    booking?.teacher?.id &&
     booking?.type !== 'GEAR_ONLY';
 
   const handleCalendarToday = () => {
@@ -544,9 +564,7 @@ export default function BookingDetailsDrawer({
   const teacherLabel = hasBookingTeacher
     ? [booking?.teacher?.name, booking?.teacher?.lastname].filter(Boolean).join(' ') ||
       t('adminBookings.drawer.instructorFallback')
-    : isIntent
-      ? t('adminBookings.intent.unassigned')
-      : t('adminBookings.drawer.instructorFallback');
+    : t('adminBookings.intent.unassigned');
 
   const studentLabel =
     [booking?.student?.name, booking?.student?.lastname].filter(Boolean).join(' ') || emptyValue;
@@ -571,11 +589,15 @@ export default function BookingDetailsDrawer({
   const canAssignStudent =
     typeof onAssignStudent === 'function' && hasBookingTeacher && !hasBookingStudent;
   const canRosterStudentOntoClass =
-    !isIntent && hasBookingTeacher && Array.isArray(booking?.eventList) && booking.eventList.length > 0;
+    !isIntent && Array.isArray(booking?.eventList) && booking.eventList.length > 0;
 
   const handleOpenRosterDialog = () => {
     setSelectedRosterStudent(null);
+    setSelectedRosterClient(null);
     setRosterStudentOptions([]);
+    setRosterClientOptions([]);
+    setRosterMode('search');
+    setNewClientForm({ name: '', lastname: '', cellphone: '', level: '' });
     setRosterDialogOpen(true);
   };
 
@@ -583,21 +605,67 @@ export default function BookingDetailsDrawer({
     if (rosterSubmitting) return;
     setRosterDialogOpen(false);
     setSelectedRosterStudent(null);
+    setSelectedRosterClient(null);
     setRosterStudentOptions([]);
+    setRosterClientOptions([]);
+  };
+
+  const handleRosterSearch = async (query) => {
+    if (!booking?.id) return;
+    try {
+      const data = await dispatch(searchBookingRosterCandidates(booking.id, query || ''));
+      setRosterStudentOptions(Array.isArray(data?.users) ? data.users : []);
+      setRosterClientOptions(Array.isArray(data?.clients) ? data.clients : []);
+    } catch {
+      setRosterStudentOptions([]);
+      setRosterClientOptions([]);
+    }
   };
 
   const handleConfirmRosterStudent = async () => {
-    if (!booking?.id || !selectedRosterStudent?.id) return;
+    if (!booking?.id) return;
     setRosterSubmitting(true);
     try {
-      const updated = await dispatch(
-        rosterStudentOntoBooking(booking.id, selectedRosterStudent.id)
-      );
+      let updated = null;
+      if (rosterMode === 'create') {
+        if (!newClientForm.name?.trim()) {
+          enqueueSnackbar(
+            t('adminBookings.drawer.createClientNameRequired', {
+              defaultValue: 'El nombre del alumno es obligatorio.',
+            }),
+            { variant: 'warning' }
+          );
+          setRosterSubmitting(false);
+          return;
+        }
+        updated = await dispatch(
+          rosterClientOntoBooking(booking.id, {
+            name: newClientForm.name.trim(),
+            lastname: newClientForm.lastname?.trim() || null,
+            cellphone: newClientForm.cellphone?.trim() || null,
+            level: newClientForm.level?.trim() || null,
+          })
+        );
+      } else if (selectedRosterStudent?.id) {
+        updated = await dispatch(rosterStudentOntoBooking(booking.id, selectedRosterStudent.id));
+      } else if (selectedRosterClient?.id) {
+        updated = await dispatch(rosterClientOntoBooking(booking.id, selectedRosterClient.id));
+      } else {
+        setRosterSubmitting(false);
+        return;
+      }
       enqueueSnackbar(t('adminBookings.drawer.addStudentSuccess'), { variant: 'success' });
       setRosterDialogOpen(false);
       setSelectedRosterStudent(null);
+      setSelectedRosterClient(null);
       if (updated && onBookingUpdated) {
-        onBookingUpdated(updated);
+        onBookingUpdated({
+          ...booking,
+          adults: updated.adults ?? booking.adults,
+          children: updated.children ?? booking.children,
+          headcount: updated.headcount,
+          namedCount: updated.namedCount,
+        });
       }
       if (refreshBookings) {
         await refreshBookings();
@@ -610,6 +678,76 @@ export default function BookingDetailsDrawer({
       enqueueSnackbar(message, { variant: 'error' });
     } finally {
       setRosterSubmitting(false);
+    }
+  };
+
+  const handleSaveHeadcount = async () => {
+    if (!booking?.id) return;
+    setHeadcountSaving(true);
+    try {
+      const updated = await dispatch(
+        updateBookingHeadcount(booking.id, headcountAdults, headcountChildren)
+      );
+      enqueueSnackbar(
+        t('adminBookings.drawer.headcountSaved', { defaultValue: 'Cantidad de alumnos actualizada.' }),
+        { variant: 'success' }
+      );
+      if (updated && onBookingUpdated) {
+        onBookingUpdated({
+          ...booking,
+          adults: updated.adults,
+          children: updated.children,
+          headcount: updated.headcount,
+          namedCount: updated.namedCount,
+        });
+      }
+      if (refreshBookings) await refreshBookings();
+    } catch (error) {
+      const message =
+        (typeof error === 'string' && error) ||
+        error?.message ||
+        t('adminBookings.drawer.headcountError', {
+          defaultValue: 'No se pudo actualizar la cantidad de alumnos.',
+        });
+      enqueueSnackbar(message, { variant: 'error' });
+    } finally {
+      setHeadcountSaving(false);
+    }
+  };
+
+  const handleRemoveRosterStudent = async (userId) => {
+    if (!booking?.id || !userId) return;
+    try {
+      const updated = await dispatch(removeRosterStudentFromBooking(booking.id, userId));
+      if (updated && onBookingUpdated) {
+        onBookingUpdated({
+          ...booking,
+          namedCount: updated.namedCount,
+        });
+      }
+      if (refreshBookings) await refreshBookings();
+    } catch (error) {
+      enqueueSnackbar(error?.message || t('adminBookings.drawer.addStudentError'), {
+        variant: 'error',
+      });
+    }
+  };
+
+  const handleRemoveRosterClient = async (clientId) => {
+    if (!booking?.id || !clientId) return;
+    try {
+      const updated = await dispatch(removeRosterClientFromBooking(booking.id, clientId));
+      if (updated && onBookingUpdated) {
+        onBookingUpdated({
+          ...booking,
+          namedCount: updated.namedCount,
+        });
+      }
+      if (refreshBookings) await refreshBookings();
+    } catch (error) {
+      enqueueSnackbar(error?.message || t('adminBookings.drawer.addStudentError'), {
+        variant: 'error',
+      });
     }
   };
 
@@ -753,6 +891,7 @@ export default function BookingDetailsDrawer({
                   ? t('adminBookings.intent.drawerTitle', { id: booking?.id })
                   : t('adminBookings.drawer.subtitle', { id: booking?.id })}
                 {resortLabel ? ` · ${resortLabel}` : ''}
+                {booking?.agency?.name ? ` · ${booking.agency.name}` : ''}
               </Typography>
               <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
                 {isIntent ? (
@@ -847,10 +986,54 @@ export default function BookingDetailsDrawer({
                 />
                 <DeskMetric
                   label={t('adminBookings.table.capacity')}
-                  value={t('adminBookings.card.adultsChildren', {
-                    adults: booking?.adults ?? 0,
-                    children: booking?.children ?? 0,
-                  })}
+                  value={
+                    !isIntent ? (
+                      <Stack spacing={0.75} sx={{ minWidth: 0 }}>
+                        <Typography variant="caption" color="text.secondary">
+                          {t('adminBookings.drawer.namedOfHeadcount', {
+                            named:
+                              (rosterStudents?.length || 0) + (rosterClients?.length || 0),
+                            total:
+                              (Number(booking?.adults) || 0) + (Number(booking?.children) || 0),
+                            defaultValue: '{{named}} de {{total}} con datos',
+                          })}
+                        </Typography>
+                        <Stack direction="row" spacing={1} alignItems="center">
+                          <TextField
+                            size="small"
+                            type="number"
+                            label={t('adminBookings.card.adults', { defaultValue: 'Adultos' })}
+                            value={headcountAdults}
+                            onChange={(e) => setHeadcountAdults(e.target.value)}
+                            inputProps={{ min: 0 }}
+                            sx={{ width: 96 }}
+                          />
+                          <TextField
+                            size="small"
+                            type="number"
+                            label={t('adminBookings.card.children', { defaultValue: 'Niños' })}
+                            value={headcountChildren}
+                            onChange={(e) => setHeadcountChildren(e.target.value)}
+                            inputProps={{ min: 0 }}
+                            sx={{ width: 96 }}
+                          />
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            onClick={handleSaveHeadcount}
+                            disabled={headcountSaving}
+                          >
+                            {headcountSaving ? <CircularProgress size={16} /> : t('adminBookings.drawer.save', { defaultValue: 'Guardar' })}
+                          </Button>
+                        </Stack>
+                      </Stack>
+                    ) : (
+                      t('adminBookings.card.adultsChildren', {
+                        adults: booking?.adults ?? 0,
+                        children: booking?.children ?? 0,
+                      })
+                    )
+                  }
                 />
                 <DeskMetric
                   label={t('adminBookings.drawer.paymentMethod')}
@@ -991,13 +1174,26 @@ export default function BookingDetailsDrawer({
                               </Typography>
                             )}
                           </Box>
-                          {student?.cellphone && renderWhatsAppAction(student.cellphone, name)}
+                          <Stack direction="row" spacing={0.5} alignItems="center">
+                            {student?.cellphone && renderWhatsAppAction(student.cellphone, name)}
+                            {!isIntent && (
+                              <IconButton
+                                size="small"
+                                onClick={() => handleRemoveRosterStudent(student.id)}
+                                aria-label={t('adminBookings.drawer.removeFromRoster', {
+                                  defaultValue: 'Quitar del roster',
+                                })}
+                              >
+                                <Iconify icon="eva:close-fill" width={16} height={16} />
+                              </IconButton>
+                            )}
+                          </Stack>
                         </Stack>
                       );
                     })}
                   </Stack>
                 )}
-                {!hasBookingStudent && rosterStudents.length === 0 && (
+                {!hasBookingStudent && rosterStudents.length === 0 && rosterClients.length === 0 && (
                   <Typography variant="subtitle2">{emptyValue}</Typography>
                 )}
                 {rosterClients.length > 0 && (
@@ -1031,7 +1227,20 @@ export default function BookingDetailsDrawer({
                               </Typography>
                             )}
                           </Box>
-                          {client?.cellphone && renderWhatsAppAction(client.cellphone, name)}
+                          <Stack direction="row" spacing={0.5} alignItems="center">
+                            {client?.cellphone && renderWhatsAppAction(client.cellphone, name)}
+                            {!isIntent && (
+                              <IconButton
+                                size="small"
+                                onClick={() => handleRemoveRosterClient(client.id)}
+                                aria-label={t('adminBookings.drawer.removeFromRoster', {
+                                  defaultValue: 'Quitar del roster',
+                                })}
+                              >
+                                <Iconify icon="eva:close-fill" width={16} height={16} />
+                              </IconButton>
+                            )}
+                          </Stack>
                         </Stack>
                       );
                     })}
@@ -1058,7 +1267,11 @@ export default function BookingDetailsDrawer({
                         startIcon={<Iconify icon="eva:people-fill" />}
                         onClick={() => setReassignDrawerOpen(true)}
                       >
-                        {t('adminBookings.drawer.reassignTeacher')}
+                        {hasBookingTeacher
+                          ? t('adminBookings.drawer.reassignTeacher')
+                          : t('adminBookings.drawer.assignTeacher', {
+                              defaultValue: 'Asignar instructor',
+                            })}
                       </Button>
                     )}
                     {booking?.teacher?.cellphone &&
@@ -1481,39 +1694,105 @@ export default function BookingDetailsDrawer({
       <Dialog open={rosterDialogOpen} onClose={handleCloseRosterDialog} maxWidth="sm" fullWidth>
         <DialogTitle>{t('adminBookings.drawer.addStudentDialogTitle')}</DialogTitle>
         <DialogContent>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            {t('adminBookings.drawer.addStudentHelper')}
-          </Typography>
-          <Autocomplete
-            options={rosterStudentOptions}
-            value={selectedRosterStudent}
-            onChange={(e, newValue) => setSelectedRosterStudent(newValue)}
-            onInputChange={async (e, newInputValue) => {
-              try {
-                const res = await axios.get(
-                  `/api/admin/filter?page=1&role=STUDENT&level=0&name=${encodeURIComponent(
-                    newInputValue || ''
-                  )}`
-                );
-                setRosterStudentOptions(Array.isArray(res.data) ? res.data : []);
-              } catch {
-                setRosterStudentOptions([]);
-              }
-            }}
-            getOptionLabel={(option) =>
-              `${option?.name || ''} ${option?.lastname || ''}`.trim() ||
-              String(option?.id ?? '')
-            }
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                margin="dense"
-                label={t('adminBookings.table.student')}
-                placeholder={t('adminBookings.drawer.addStudentPlaceholder')}
+          <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+            <Button
+              size="small"
+              variant={rosterMode === 'search' ? 'contained' : 'outlined'}
+              onClick={() => setRosterMode('search')}
+            >
+              {t('adminBookings.drawer.rosterSearchTab', { defaultValue: 'Buscar' })}
+            </Button>
+            <Button
+              size="small"
+              variant={rosterMode === 'create' ? 'contained' : 'outlined'}
+              onClick={() => setRosterMode('create')}
+            >
+              {t('adminBookings.drawer.rosterCreateTab', { defaultValue: 'Crear alumno' })}
+            </Button>
+          </Stack>
+          {rosterMode === 'search' ? (
+            <Stack spacing={2}>
+              <Typography variant="body2" color="text.secondary">
+                {t('adminBookings.drawer.addStudentHelper')}
+              </Typography>
+              <Autocomplete
+                options={rosterStudentOptions}
+                value={selectedRosterStudent}
+                onChange={(e, newValue) => {
+                  setSelectedRosterStudent(newValue);
+                  setSelectedRosterClient(null);
+                }}
+                onInputChange={(e, newInputValue) => handleRosterSearch(newInputValue)}
+                getOptionLabel={(option) =>
+                  `${option?.name || ''} ${option?.lastname || ''}`.trim() ||
+                  String(option?.id ?? '')
+                }
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    margin="dense"
+                    label={t('adminBookings.drawer.snowmatchUsers', {
+                      defaultValue: 'Usuarios Snowmatch',
+                    })}
+                    placeholder={t('adminBookings.drawer.addStudentPlaceholder')}
+                  />
+                )}
               />
-            )}
-          />
+              <Autocomplete
+                options={rosterClientOptions}
+                value={selectedRosterClient}
+                onChange={(e, newValue) => {
+                  setSelectedRosterClient(newValue);
+                  setSelectedRosterStudent(null);
+                }}
+                onInputChange={(e, newInputValue) => handleRosterSearch(newInputValue)}
+                getOptionLabel={(option) =>
+                  `${option?.name || ''} ${option?.lastname || ''}`.trim() ||
+                  String(option?.id ?? '')
+                }
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    margin="dense"
+                    label={t('adminBookings.drawer.clientsCrm', {
+                      defaultValue: 'Clientes (CRM / escuela)',
+                    })}
+                    placeholder={t('adminBookings.drawer.addStudentPlaceholder')}
+                  />
+                )}
+              />
+            </Stack>
+          ) : (
+            <Stack spacing={1.5} sx={{ pt: 0.5 }}>
+              <TextField
+                label={t('adminBookings.drawer.clientName', { defaultValue: 'Nombre' })}
+                value={newClientForm.name}
+                onChange={(e) => setNewClientForm((prev) => ({ ...prev, name: e.target.value }))}
+                required
+                fullWidth
+              />
+              <TextField
+                label={t('adminBookings.drawer.clientLastname', { defaultValue: 'Apellido' })}
+                value={newClientForm.lastname}
+                onChange={(e) => setNewClientForm((prev) => ({ ...prev, lastname: e.target.value }))}
+                fullWidth
+              />
+              <TextField
+                label={t('adminBookings.drawer.clientPhone', { defaultValue: 'Teléfono' })}
+                value={newClientForm.cellphone}
+                onChange={(e) => setNewClientForm((prev) => ({ ...prev, cellphone: e.target.value }))}
+                fullWidth
+              />
+              <TextField
+                label={t('adminBookings.drawer.levelLabel')}
+                value={newClientForm.level}
+                onChange={(e) => setNewClientForm((prev) => ({ ...prev, level: e.target.value }))}
+                fullWidth
+              />
+            </Stack>
+          )}
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCloseRosterDialog} disabled={rosterSubmitting}>
@@ -1522,7 +1801,11 @@ export default function BookingDetailsDrawer({
           <Button
             variant="contained"
             onClick={handleConfirmRosterStudent}
-            disabled={!selectedRosterStudent?.id || rosterSubmitting}
+            disabled={
+              rosterSubmitting ||
+              (rosterMode === 'search' && !selectedRosterStudent?.id && !selectedRosterClient?.id) ||
+              (rosterMode === 'create' && !newClientForm.name?.trim())
+            }
             startIcon={rosterSubmitting ? <CircularProgress size={16} color="inherit" /> : null}
           >
             {t('adminBookings.drawer.addStudentConfirm')}

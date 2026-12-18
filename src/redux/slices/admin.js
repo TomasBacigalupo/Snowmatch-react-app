@@ -600,13 +600,17 @@ export async function fetchAllBookingsForExport(
   return normalizeAdminBookingListResponse(response.data);
 }
 
-export function getBookings(teacherId, studentId, month, page, size = 100000, resort, day, bookingKind, year, state, agencyId) {
+export function getBookings(teacherId, studentId, month, page, size = 100000, resort, day, bookingKind, year, state, agencyId, unassigned) {
   return async () => {
     dispatch(slice.actions.startLoadingBookings());
     try {
       const params = new URLSearchParams();
       if (page) params.append('page', page);
-      if (teacherId) params.append('teacherId', teacherId);
+      if (unassigned) {
+        params.append('unassigned', 'true');
+      } else if (teacherId) {
+        params.append('teacherId', teacherId);
+      }
       if (studentId) params.append('studentId', studentId);
       if (month) params.append('month', month);
       if (resort) params.append('resort', resort);
@@ -913,7 +917,7 @@ export function fetchTeacherPayoutDetails(userId) {
   };
 }
 
-/** Roster a platform student onto this booking's teacher calendar event and create a participant booking. */
+/** Roster a platform student onto this booking (writes to every lesson). */
 export function rosterStudentOntoBooking(bookingId, userId, eventId) {
   return async () => {
     const body = { userId: Number(userId) };
@@ -921,6 +925,57 @@ export function rosterStudentOntoBooking(bookingId, userId, eventId) {
       body.eventId = Number(eventId);
     }
     const response = await axios.post(`/api/admin/bookings/${bookingId}/roster/students`, body);
+    return response.data;
+  };
+}
+
+export function fetchBookingRoster(bookingId) {
+  return async () => {
+    const response = await axios.get(`/api/bookings/${bookingId}/roster`);
+    return response.data;
+  };
+}
+
+export function searchBookingRosterCandidates(bookingId, q) {
+  return async () => {
+    const params = new URLSearchParams();
+    if (q) params.append('q', q);
+    const response = await axios.get(`/api/bookings/${bookingId}/roster/search?${params.toString()}`);
+    return response.data;
+  };
+}
+
+export function rosterClientOntoBooking(bookingId, clientIdOrNew) {
+  return async () => {
+    const body =
+      typeof clientIdOrNew === 'object' && clientIdOrNew != null
+        ? { client: clientIdOrNew }
+        : { clientId: Number(clientIdOrNew) };
+    const response = await axios.post(`/api/bookings/${bookingId}/roster/clients`, body);
+    return response.data;
+  };
+}
+
+export function removeRosterStudentFromBooking(bookingId, userId) {
+  return async () => {
+    const response = await axios.delete(`/api/bookings/${bookingId}/roster/students/${userId}`);
+    return response.data;
+  };
+}
+
+export function removeRosterClientFromBooking(bookingId, clientId) {
+  return async () => {
+    const response = await axios.delete(`/api/bookings/${bookingId}/roster/clients/${clientId}`);
+    return response.data;
+  };
+}
+
+export function updateBookingHeadcount(bookingId, adults, children) {
+  return async () => {
+    const response = await axios.put(`/api/bookings/${bookingId}/headcount`, {
+      adults: Number(adults) || 0,
+      children: Number(children) || 0,
+    });
     return response.data;
   };
 }
@@ -1172,7 +1227,7 @@ export function reassignBookingTeacher(bookingId, teacherId, money = null) {
           payload.suggestedTeacherPayoutCurrency = null;
         }
       }
-      const response = await axios.post(`api/admin/bookings/${bookingId}/reassign`, payload);
+      const response = await axios.post(`/api/admin/bookings/${bookingId}/reassign`, payload);
       dispatch(slice.actions.updateBookingSuccess(response.data));
       return response.data;
     } catch (error) {

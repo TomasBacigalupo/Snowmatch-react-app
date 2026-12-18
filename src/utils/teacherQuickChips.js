@@ -1,6 +1,7 @@
 // Quick-select teacher chips shared across admin screens (bookings toolbar,
-// user calendars). `value` is the teacher's user id.
+// user calendars). `value` is the teacher's user id, or 'unassigned'.
 export const TEACHER_QUICK_CHIPS = [
+  { name: 'Sin instructor', value: 'unassigned' },
   { name: 'Thiago', value: 850 },
   { name: 'Agos', value: 897 },
   { name: 'Charly', value: 912 },

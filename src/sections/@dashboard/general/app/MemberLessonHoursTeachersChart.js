@@ -16,10 +16,15 @@ import {
 
 MemberLessonHoursTeachersChart.propTypes = {
   teachers: PropTypes.array,
+  period: PropTypes.string,
   loading: PropTypes.bool,
 };
 
-export default function MemberLessonHoursTeachersChart({ teachers = [], loading = false }) {
+export default function MemberLessonHoursTeachersChart({
+  teachers = [],
+  period = '',
+  loading = false,
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -104,7 +109,7 @@ export default function MemberLessonHoursTeachersChart({ teachers = [], loading 
           </Stack>
         ) : ranked.length === 0 ? (
           <Typography variant="body2" color="text.secondary" sx={{ py: 6, textAlign: 'center' }}>
-            {t('generalApp.memberLessonHours.emptyTeachers')}
+            {t('generalApp.memberLessonHours.emptyTeachers', { period })}
           </Typography>
         ) : (
           <ReactApexChart type="bar" series={series} options={chartOptions} height={chartHeight} />

@@ -23,6 +23,7 @@ const initialState = {
   booking: null,
   selectedEmail: '',
   selectedBookingId: null,
+  selectedEditBookingId: null,
   documents: [],
   successMessage: null,
   payouts: [],
@@ -176,7 +177,7 @@ const slice = createSlice({
 
     openEditBookingModal(state, action) {
       state.isOpenEditBookingModal = true;
-      state.selectedBooking = action.payload;
+      state.selectedEditBookingId = action.payload;
     },
 
     openDeleteModal(state, action) {
@@ -188,6 +189,11 @@ const slice = createSlice({
     closeModal(state) {
       state.isOpenModal = false;
       state.selectedEmail = null;
+    },
+
+    closeEditBookingModal(state) {
+      state.isOpenEditBookingModal = false;
+      state.selectedEditBookingId = null;
     },
 
     closeDeleteModal(state) {
@@ -359,7 +365,17 @@ const slice = createSlice({
 export default slice.reducer;
 
 // Actions
-export const { openModal, closeModal, getSelectedEmail, openEditBookingModal, openDeleteModal, closeDeleteModal, createBookingSuccess, clearSuccessMessage } = slice.actions;
+export const {
+  openModal,
+  closeModal,
+  getSelectedEmail,
+  openEditBookingModal,
+  closeEditBookingModal,
+  openDeleteModal,
+  closeDeleteModal,
+  createBookingSuccess,
+  clearSuccessMessage,
+} = slice.actions;
 
 // ----------------------------------------------------------------------
 
@@ -600,7 +616,7 @@ export async function fetchAllBookingsForExport(
   return normalizeAdminBookingListResponse(response.data);
 }
 
-export function getBookings(teacherId, studentId, month, page, size = 100000, resort, day, bookingKind, year, state, agencyId, unassigned) {
+export function getBookings(teacherId, studentId, month, page, size = 100000, resort, day, bookingKind, year, state, agencyId, unassigned, hasAgency) {
   return async () => {
     dispatch(slice.actions.startLoadingBookings());
     try {
@@ -619,6 +635,7 @@ export function getBookings(teacherId, studentId, month, page, size = 100000, re
       if (year != null && year !== '') params.append('year', year);
       if (state && String(state).toLowerCase() !== 'all') params.append('state', state);
       if (agencyId) params.append('agencyId', agencyId);
+      if (hasAgency && !agencyId) params.append('hasAgency', 'true');
       params.append('size', size);
 
       const response = await axios.get(`/api/admin/bookings/filter?${params.toString()}`);

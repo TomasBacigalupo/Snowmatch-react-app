@@ -694,6 +694,7 @@
         "broadcast lesson": "Broadcast lesson",
         "financial dashboard": "Financial dashboard",
         "payouts": "Payouts",
+        "teacher pay rates": "Teacher pay rates",
         "reservas": "Bookings",
         "productos": "Products",
         "proveedores": "Providers",
@@ -1206,6 +1207,19 @@
         "hoursByLevelEmpty": "No hours in this range.",
         "loadError": "Could not load financial summary."
     },
+    "adminTeacherPayRates": {
+        "pageTitle": "Teacher payment rates",
+        "heading": "Teacher payment rates",
+        "dashboard": "Dashboard",
+        "admin": "Admin",
+        "resort": "Ski resort",
+        "save": "Save",
+        "saving": "Saving…",
+        "saveSuccess": "Rates saved.",
+        "saveError": "Could not save rates.",
+        "loadError": "Could not load rates.",
+        "invalidAmounts": "Check that every amount is a valid number (≥ 0)."
+    },
     "adminBookings": {
         "pageTitle": "Admin Review: List",
         "heading": "Bookings Review List",
@@ -1503,7 +1517,9 @@
             "title": "Are you sure you want to decline?"
         },
         "editDialog": {
-            "title": "Are you sure you want to edit this booking?"
+            "title": "Are you sure you want to edit this booking?",
+            "cancel": "No",
+            "confirm": "Yes"
         },
         "deleteDialog": {
             "title": "Are you sure you want to delete the booking?",

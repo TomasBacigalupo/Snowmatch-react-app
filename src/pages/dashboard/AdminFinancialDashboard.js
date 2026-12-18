@@ -13,11 +13,13 @@ import HoursByLevelTable from '../../sections/@dashboard/admin/financial/HoursBy
 import AgencyDebtTable from '../../sections/@dashboard/admin/financial/AgencyDebtTable';
 import MissingSuggestedAlert from '../../sections/@dashboard/admin/financial/MissingSuggestedAlert';
 import { getFinancialSummary } from '../../redux/slices/admin';
+import { fetchTeacherPayRates } from '../../redux/slices/teacherPayRates';
 import { calcPendingMemberPayoutFromHoursByLevel } from '../../utils/teacherPayoutAmount';
 import {
   buildDefaultLevelHourPrices,
   formatDateParam,
   getDefaultMonthRange,
+  levelPricesFromApiRates,
 } from '../../utils/teacherHourPricePresets';
 
 const SCHOOL_BUSINESS_ID = 13;
@@ -73,6 +75,29 @@ export default function AdminFinancialDashboard() {
       setError(err?.message || t('adminFinancial.loadError'));
     });
   }, [dateRange, resort, dispatch, t]);
+
+  useEffect(() => {
+    if (!resort) {
+      setLevelPrices(buildDefaultLevelHourPrices());
+      return;
+    }
+    let cancelled = false;
+    dispatch(fetchTeacherPayRates({ resort }))
+      .unwrap()
+      .then((data) => {
+        if (!cancelled) {
+          setLevelPrices(levelPricesFromApiRates(data?.rates));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLevelPrices(buildDefaultLevelHourPrices());
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [resort, dispatch]);
 
   const handleLevelPriceChange = (levelKey, field, value) => {
     setLevelPrices((prev) => ({

@@ -84,7 +84,7 @@ const ICONS = {
 
 const ADMIN_NAV_ITEMS = [
   { title: 'overview', path: PATH_DASHBOARD.general.app, icon: ICONS.dashboard },
-  { title: 'today', path: PATH_DASHBOARD.admin.today, icon: ICONS.dashboard },
+  { title: 'today', path: PATH_DASHBOARD.admin.today, icon: ICONS.calendar },
   {
     title: 'usuarios',
     path: PATH_DASHBOARD.admin.review,
@@ -141,6 +141,7 @@ const ADMIN_NAV_ITEMS = [
     icon: ICONS.banking,
     children: [
       { title: 'payouts', path: PATH_DASHBOARD.admin.payouts },
+      { title: 'teacher pay rates', path: PATH_DASHBOARD.admin.teacherPayRates },
       { title: 'pricing', path: PATH_DASHBOARD.admin.pricing },
       { title: 'financial dashboard', path: PATH_DASHBOARD.admin.financial },
     ],

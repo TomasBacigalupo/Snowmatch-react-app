@@ -871,6 +871,7 @@
         "broadcast lesson": "Difundir clase",
         "financial dashboard": "Panel financiero",
         "payouts": "Pagos",
+        "teacher pay rates": "Tarifas profesores",
         "reservas": "Reservas",
         "productos": "Productos",
         "proveedores": "Proveedores",
@@ -1396,6 +1397,19 @@
         "hoursByLevelEmpty": "No hay horas en este rango.",
         "loadError": "No se pudo cargar el resumen financiero."
     },
+    "adminTeacherPayRates": {
+        "pageTitle": "Tarifas de pago a profesores",
+        "heading": "Tarifas de pago a profesores",
+        "dashboard": "Dashboard",
+        "admin": "Admin",
+        "resort": "Centro de ski",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "saveSuccess": "Tarifas guardadas.",
+        "saveError": "No se pudieron guardar las tarifas.",
+        "loadError": "No se pudieron cargar las tarifas.",
+        "invalidAmounts": "Revisá que todos los montos sean números válidos (≥ 0)."
+    },
     "adminBookings": {
         "pageTitle": "Admin Revisión: Lista",
         "heading": "Lista de revisión de reservas",
@@ -1693,7 +1707,9 @@
             "title": "¿Seguro que querés declinar?"
         },
         "editDialog": {
-            "title": "¿Seguro que querés editar esta reserva?"
+            "title": "¿Seguro que querés editar esta reserva?",
+            "cancel": "No",
+            "confirm": "Sí"
         },
         "deleteDialog": {
             "title": "¿Estás seguro que quieres eliminar la reserva?",

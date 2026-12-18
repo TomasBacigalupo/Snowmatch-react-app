@@ -37,7 +37,6 @@ import Hidden from 'src/components/LegacyHidden';
 // routes
 import { PATH_DASHBOARD } from '../../routes/paths';
 // hooks
-import useSettings from '../../hooks/useSettings';
 import useTable, { emptyRows } from '../../hooks/useTable';
 // _mock_
 import { _userList } from '../../_mock';
@@ -62,6 +61,7 @@ import {
   getBookingIntents,
   getResortAdminBookingIntents,
   openEditBookingModal,
+  closeEditBookingModal,
   deleteBooking,
   openDeleteModal,
   closeDeleteModal,
@@ -77,6 +77,8 @@ import BookingSummary from 'src/sections/@dashboard/admin/list/BookingSummary';
 import useAuth from 'src/hooks/useAuth';
 import BookingDetailsDrawer from 'src/sections/@dashboard/admin/list/BookingDetailsDrawer';
 import GearBookingDetailsDrawer from 'src/sections/@dashboard/admin/list/GearBookingDetailsDrawer';
+import BookingEditModal from 'src/sections/@dashboard/admin/list/BookingEditModal';
+import GearBookingEditModal from 'src/sections/@dashboard/admin/list/GearBookingEditModal';
 import { normalizeBookingIntent } from 'src/utils/normalizeBookingIntent';
 import { buildGearBookingsCsv, downloadCsv } from 'src/utils/exportGearBookingsCsv';
 import {
@@ -290,8 +292,6 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
   const { user, isResortAdmin } = useAuth();
   const lockedResort = isResortAdmin ? user?.managedResort : null;
 
-  const { themeStretch } = useSettings();
-
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -331,6 +331,7 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
   const filterStatus = 'all';
   const activeListTab = bookingListKind === 'lesson' ? listTab : 0;
   const [selectedBooking, setSelectedBooking] = useState(null);
+  const [bookingToEdit, setBookingToEdit] = useState(null);
   const [selectedIntent, setSelectedIntent] = useState(null);
   const [hasLoadedBookings, setHasLoadedBookings] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -354,6 +355,10 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
 
   const handleDeclineCloseModal = () => {
     dispatch(closeModal());
+  };
+
+  const handleEditCloseModal = () => {
+    dispatch(closeEditBookingModal());
   };
 
   const handleDeleteCloseModal = () => {
@@ -483,6 +488,31 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
     dispatch(openEditBookingModal(id));
   };
 
+  const handleConfirmEdit = () => {
+    const bookingId = selectedEditBookingId;
+    const matchId = (b) => String(b?.id) === String(bookingId);
+    const booking =
+      displayBookings?.find(matchId) || tableData?.find(matchId) || null;
+    dispatch(closeEditBookingModal());
+    if (booking) {
+      setBookingToEdit(booking);
+    }
+  };
+
+  const handleCloseBookingEditModal = () => {
+    setBookingToEdit(null);
+  };
+
+  const handleBookingEditSave = (updatedBooking) => {
+    setBookingToEdit(null);
+    if (updatedBooking) {
+      setSelectedBooking((prev) =>
+        prev?.id === updatedBooking.id ? updatedBooking : prev
+      );
+    }
+    refreshBookings?.();
+  };
+
   const handleConfirmRow = (id) => {
     navigate(PATH_DASHBOARD.admin.confirm(id));
   };
@@ -593,6 +623,7 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
     isOpenDeleteModal,
     selectedEmail,
     selectedBookingId,
+    selectedEditBookingId,
     bookings,
     bookingIntents,
     isLoadingBookings,
@@ -966,7 +997,7 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
 
   return (
     <Page title={pageTitle}>
-      <Container maxWidth={themeStretch ? false : 'lg'}>
+      <Container maxWidth={false}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           alignItems={{ xs: 'stretch', sm: 'center' }}
@@ -1299,12 +1330,16 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
             onCancel={handleDeclineCloseModal}
           ></DeclineForm>
         </DialogAnimate>
-        <DialogAnimate open={isOpenEditBookingModal} onClose={handleDeclineCloseModal}>
+        <DialogAnimate open={isOpenEditBookingModal} onClose={handleEditCloseModal}>
           <DialogTitle>{t('adminBookings.editDialog.title')}</DialogTitle>
-          <DeclineForm
-            email={selectedEmail}
-            onCancel={handleDeclineCloseModal}
-          ></DeclineForm>
+          <DialogActions>
+            <Button variant="outlined" color="inherit" onClick={handleEditCloseModal}>
+              {t('adminBookings.editDialog.cancel')}
+            </Button>
+            <Button variant="contained" onClick={handleConfirmEdit}>
+              {t('adminBookings.editDialog.confirm')}
+            </Button>
+          </DialogActions>
         </DialogAnimate>
         <DialogAnimate open={isOpenDeleteModal} onClose={handleDeleteCloseModal}>
           <DialogTitle>{t('adminBookings.deleteDialog.title')}</DialogTitle>
@@ -1322,6 +1357,22 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
             </Button>
           </DialogActions>
         </DialogAnimate>
+        {bookingToEdit &&
+          (bookingListKind === 'gear' ? (
+            <GearBookingEditModal
+              open
+              onClose={handleCloseBookingEditModal}
+              booking={bookingToEdit}
+              onSave={handleBookingEditSave}
+            />
+          ) : (
+            <BookingEditModal
+              open
+              onClose={handleCloseBookingEditModal}
+              booking={bookingToEdit}
+              onSave={handleBookingEditSave}
+            />
+          ))}
       </Container>
     </Page>
   );

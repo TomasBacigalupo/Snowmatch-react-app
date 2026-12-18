@@ -16,6 +16,7 @@ import {
   InputLabel,
   MenuItem,
   Select,
+  Skeleton,
   Snackbar,
   Stack,
   Switch,
@@ -32,10 +33,10 @@ import Page from '../../components/Page';
 import HeaderBreadcrumbs from '../../components/HeaderBreadcrumbs';
 import { PATH_DASHBOARD } from '../../routes/paths';
 import useSettings from '../../hooks/useSettings';
+import InstructorCertificateDetailsDrawer from '../../sections/@dashboard/admin/list/InstructorCertificateDetailsDrawer';
 import {
   clearError,
   createResortCertificateRequirement,
-  fetchInstructorCertificateFileUrl,
   fetchInstructorCertificateSubmissions,
   fetchResortCertificateRequirements,
   reviewInstructorCertificate,
@@ -92,6 +93,65 @@ function stateColor(state) {
   return 'default';
 }
 
+const SKELETON_ROW_COUNT = 4;
+
+function RequirementsTableSkeleton() {
+  return Array.from({ length: SKELETON_ROW_COUNT }).map((_, index) => (
+    <TableRow key={`req-skeleton-${index}`}>
+      <TableCell>
+        <Skeleton animation="wave" width="70%" height={20} />
+      </TableCell>
+      <TableCell>
+        <Skeleton animation="wave" width="90%" height={20} />
+      </TableCell>
+      <TableCell>
+        <Skeleton animation="wave" width={32} height={20} />
+      </TableCell>
+      <TableCell>
+        <Skeleton animation="wave" variant="rounded" width={64} height={24} />
+      </TableCell>
+      <TableCell align="right">
+        <Stack direction="row" spacing={1} justifyContent="flex-end">
+          <Skeleton animation="wave" variant="rounded" width={56} height={28} />
+          <Skeleton animation="wave" variant="rounded" width={80} height={28} />
+        </Stack>
+      </TableCell>
+    </TableRow>
+  ));
+}
+
+function SubmissionsTableSkeleton() {
+  return Array.from({ length: SKELETON_ROW_COUNT }).map((_, index) => (
+    <TableRow key={`sub-skeleton-${index}`}>
+      <TableCell>
+        <Stack spacing={0.5}>
+          <Skeleton animation="wave" width="60%" height={20} />
+          <Skeleton animation="wave" width="80%" height={16} />
+        </Stack>
+      </TableCell>
+      <TableCell>
+        <Skeleton animation="wave" width="70%" height={20} />
+      </TableCell>
+      <TableCell>
+        <Skeleton animation="wave" variant="rounded" width={88} height={24} />
+      </TableCell>
+      <TableCell>
+        <Skeleton animation="wave" width="75%" height={20} />
+      </TableCell>
+      <TableCell>
+        <Skeleton animation="wave" width="85%" height={20} />
+      </TableCell>
+      <TableCell align="right">
+        <Stack direction="row" spacing={1} justifyContent="flex-end">
+          <Skeleton animation="wave" variant="rounded" width={40} height={28} />
+          <Skeleton animation="wave" variant="rounded" width={72} height={28} />
+          <Skeleton animation="wave" variant="rounded" width={72} height={28} />
+        </Stack>
+      </TableCell>
+    </TableRow>
+  ));
+}
+
 export default function AdminResortCertificates() {
   const { themeStretch } = useSettings();
   const dispatch = useDispatch();
@@ -106,6 +166,9 @@ export default function AdminResortCertificates() {
   const [saving, setSaving] = useState(false);
   const [rejectDialog, setRejectDialog] = useState({ open: false, id: null, reason: '' });
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
+  const [selectedSubmission, setSelectedSubmission] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
 
   const loadRequirements = () => {
     dispatch(fetchResortCertificateRequirements({ resort: resortFilter || undefined }));
@@ -200,22 +263,49 @@ export default function AdminResortCertificates() {
     }
   };
 
-  const handleOpenFile = async (id) => {
-    try {
-      const data = await dispatch(fetchInstructorCertificateFileUrl(id)).unwrap();
-      if (data?.url) window.open(data.url, '_blank', 'noopener,noreferrer');
-    } catch (e) {
-      setSnackbar({ open: true, message: String(e), severity: 'error' });
-    }
+  const resortLabel = useMemo(() => {
+    const code = selectedSubmission?.requirement?.resort || resortFilter;
+    return RESORT_OPTIONS.find((o) => o.value === code)?.label || code || '—';
+  }, [selectedSubmission, resortFilter]);
+
+  const openSubmissionDrawer = (row) => {
+    setSelectedSubmission(row);
+    setDrawerOpen(true);
+  };
+
+  const closeSubmissionDrawer = () => {
+    setDrawerOpen(false);
+    setSelectedSubmission(null);
+  };
+
+  const applyReviewToSelected = (updated) => {
+    if (!updated?.id) return;
+    setSelectedSubmission((prev) =>
+      prev && prev.id === updated.id
+        ? {
+            ...prev,
+            state: updated.state,
+            rejectionReason: updated.rejectionReason,
+            reviewedAt: updated.reviewedAt,
+            reviewedBy: updated.reviewedBy,
+          }
+        : prev
+    );
   };
 
   const handleVerify = async (id) => {
+    setReviewing(true);
     try {
-      await dispatch(reviewInstructorCertificate({ id, state: 'VERIFIED' })).unwrap();
+      const updated = await dispatch(
+        reviewInstructorCertificate({ id, state: 'VERIFIED' })
+      ).unwrap();
+      applyReviewToSelected(updated);
       setSnackbar({ open: true, message: 'Certificado verificado', severity: 'success' });
       loadSubmissions();
     } catch (e) {
       setSnackbar({ open: true, message: String(e), severity: 'error' });
+    } finally {
+      setReviewing(false);
     }
   };
 
@@ -224,19 +314,23 @@ export default function AdminResortCertificates() {
       setSnackbar({ open: true, message: 'Indicá el motivo del rechazo', severity: 'error' });
       return;
     }
+    setReviewing(true);
     try {
-      await dispatch(
+      const updated = await dispatch(
         reviewInstructorCertificate({
           id: rejectDialog.id,
           state: 'REJECTED',
           rejectionReason: rejectDialog.reason.trim(),
         })
       ).unwrap();
+      applyReviewToSelected(updated);
       setRejectDialog({ open: false, id: null, reason: '' });
       setSnackbar({ open: true, message: 'Certificado rechazado', severity: 'success' });
       loadSubmissions();
     } catch (e) {
       setSnackbar({ open: true, message: String(e), severity: 'error' });
+    } finally {
+      setReviewing(false);
     }
   };
 
@@ -309,9 +403,7 @@ export default function AdminResortCertificates() {
               </TableHead>
               <TableBody>
                 {isLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={5}>Cargando…</TableCell>
-                  </TableRow>
+                  <RequirementsTableSkeleton />
                 ) : sortedRequirements.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5}>No hay requisitos para este resort.</TableCell>
@@ -365,16 +457,19 @@ export default function AdminResortCertificates() {
               </TableHead>
               <TableBody>
                 {submissionsLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={6}>Cargando…</TableCell>
-                  </TableRow>
+                  <SubmissionsTableSkeleton />
                 ) : submissions.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6}>No hay envíos con estos filtros.</TableCell>
                   </TableRow>
                 ) : (
                   submissions.map((row) => (
-                    <TableRow key={row.id}>
+                    <TableRow
+                      key={row.id}
+                      hover
+                      onClick={() => openSubmissionDrawer(row)}
+                      sx={{ cursor: 'pointer' }}
+                    >
                       <TableCell>
                         <Box>
                           <Typography variant="body2">
@@ -400,13 +495,17 @@ export default function AdminResortCertificates() {
                       <TableCell>
                         {row.uploadedAt ? new Date(row.uploadedAt).toLocaleString() : '—'}
                       </TableCell>
-                      <TableCell align="right">
+                      <TableCell align="right" onClick={(e) => e.stopPropagation()}>
                         <Stack direction="row" spacing={1} justifyContent="flex-end" flexWrap="wrap">
-                          <Button size="small" onClick={() => void handleOpenFile(row.id)}>
+                          <Button size="small" onClick={() => openSubmissionDrawer(row)}>
                             Ver
                           </Button>
                           {row.state !== 'VERIFIED' ? (
-                            <Button size="small" color="success" onClick={() => void handleVerify(row.id)}>
+                            <Button
+                              size="small"
+                              color="success"
+                              onClick={() => void handleVerify(row.id)}
+                            >
                               Verificar
                             </Button>
                           ) : null}
@@ -511,11 +610,26 @@ export default function AdminResortCertificates() {
             <Button onClick={() => setRejectDialog({ open: false, id: null, reason: '' })}>
               Cancelar
             </Button>
-            <Button color="error" variant="contained" onClick={() => void handleReject()}>
+            <Button
+              color="error"
+              variant="contained"
+              disabled={reviewing}
+              onClick={() => void handleReject()}
+            >
               Rechazar
             </Button>
           </DialogActions>
         </Dialog>
+
+        <InstructorCertificateDetailsDrawer
+          open={drawerOpen}
+          onClose={closeSubmissionDrawer}
+          submission={selectedSubmission}
+          resortLabel={resortLabel}
+          reviewing={reviewing}
+          onVerify={(row) => void handleVerify(row.id)}
+          onReject={(row) => setRejectDialog({ open: true, id: row.id, reason: '' })}
+        />
 
         <Snackbar
           open={snackbar.open}

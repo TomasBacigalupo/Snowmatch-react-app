@@ -24,7 +24,10 @@ AdminBookingTableRow.propTypes = {
     isGearAdminList: PropTypes.bool,
     compact: PropTypes.bool,
     showPrice: PropTypes.bool,
+    showAgencyColumn: PropTypes.bool,
     groupedChild: PropTypes.bool,
+    selected: PropTypes.bool,
+    onSelectRow: PropTypes.func,
     onEditRow: PropTypes.func,
     onConfirmRow: PropTypes.func,
     onDeclineRow: PropTypes.func,
@@ -41,7 +44,10 @@ export default function AdminBookingTableRow({
     isGearAdminList = false,
     compact = false,
     showPrice = true,
+    showAgencyColumn = false,
     groupedChild = false,
+    selected = false,
+    onSelectRow,
     onEditRow,
     onConfirmRow,
     onDeclineRow,
@@ -236,10 +242,25 @@ export default function AdminBookingTableRow({
         </>
     );
 
+    const selectCell = onSelectRow ? (
+        <TableCell padding="checkbox" onClick={(e) => e.stopPropagation()}>
+            <Checkbox checked={!!selected} onChange={() => onSelectRow()} />
+        </TableCell>
+    ) : null;
+
+    const agencyCell = showAgencyColumn ? (
+        <TableCell align="left">
+            <Typography variant="body2" noWrap>
+                {agency?.name || '—'}
+            </Typography>
+        </TableCell>
+    ) : null;
+
     if (isGearAdminList) {
         return (
             <>
                 <TableRow hover onClick={handleRowClick} sx={rowSx}>
+                    {selectCell}
                     {!compact && (
                     <TableCell align="left">
                         <Typography variant="subtitle2" noWrap>
@@ -247,6 +268,8 @@ export default function AdminBookingTableRow({
                         </Typography>
                     </TableCell>
                     )}
+
+                    {agencyCell}
 
                     <TableCell align="left">
                         <Typography variant="subtitle2" noWrap>
@@ -329,7 +352,7 @@ export default function AdminBookingTableRow({
                         )}
                     </TableCell>
 
-                    {!compact && (
+                    {!compact && (onEditRow || onDeleteRow) && (
                         <TableCell align="right" onClick={(e) => e.stopPropagation()}>
                             <TableMoreMenu
                                 open={openMenu}
@@ -370,13 +393,14 @@ export default function AdminBookingTableRow({
     return (
         <>
             <TableRow hover onClick={handleRowClick} sx={rowSx}>
+                {selectCell}
                 <TableCell align="left" sx={{ minWidth: 0 }}>
                     <Stack direction="row" alignItems="center" spacing={0.75} sx={{ minWidth: 0 }}>
                         <Box sx={{ minWidth: 0, flex: 1 }}>
                             <Typography variant="subtitle2" noWrap>
                                 {customerLabel}
                             </Typography>
-                            {!compact && agency?.name ? (
+                            {!compact && !showAgencyColumn && agency?.name ? (
                                 <Typography variant="caption" color="text.secondary" noWrap display="block">
                                     {agency.name}
                                 </Typography>
@@ -391,6 +415,8 @@ export default function AdminBookingTableRow({
                         ) : null}
                     </Stack>
                 </TableCell>
+
+                {agencyCell}
 
                 <TableCell align="left" sx={{ minWidth: 0 }}>
                     <Typography variant="subtitle2" noWrap>
@@ -445,7 +471,7 @@ export default function AdminBookingTableRow({
                     />
                 </TableCell>
 
-                {!compact && (
+                {!compact && (onEditRow || onDeleteRow) && (
                     <TableCell align="right" onClick={(e) => e.stopPropagation()}>
                         <TableMoreMenu
                             open={openMenu}

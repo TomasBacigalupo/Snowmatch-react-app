@@ -22,6 +22,49 @@ export function buildDefaultLevelHourPrices() {
   }, {});
 }
 
+/**
+ * Map API `teacher-pay-rates` cells into the levelPrices shape used by payout calculators.
+ * Falls back to presets for any missing cell.
+ */
+export function levelPricesFromApiRates(rates) {
+  const base = buildDefaultLevelHourPrices();
+  if (!Array.isArray(rates) || rates.length === 0) {
+    return base;
+  }
+  for (const cell of rates) {
+    const level = String(cell?.level ?? '');
+    const hourType = cell?.hourType;
+    if (!base[level] || (hourType !== 'assigned' && hourType !== 'referred')) {
+      continue;
+    }
+    if (cell.amount == null || cell.amount === '') {
+      continue;
+    }
+    base[level][hourType] = String(cell.amount);
+  }
+  return base;
+}
+
+/** Flatten levelPrices object into the PUT body `rates` array. */
+export function apiRatesFromLevelPrices(levelPrices) {
+  return LEVEL_HOUR_PRICE_PRESETS.flatMap((preset) => {
+    const key = String(preset.level);
+    const prices = levelPrices?.[key] || {};
+    return [
+      {
+        level: key,
+        hourType: 'assigned',
+        amount: Number(prices.assigned),
+      },
+      {
+        level: key,
+        hourType: 'referred',
+        amount: Number(prices.referred),
+      },
+    ];
+  });
+}
+
 /** Map a booking teacher.level to a preset key. Levels >= 3 use `3+`. */
 export function getTeacherLevelPriceKey(teacherLevel) {
   const level = Number(teacherLevel);

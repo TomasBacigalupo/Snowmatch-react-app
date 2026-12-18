@@ -1539,5 +1539,18 @@
                 "tabProfile": "Profil"
             }
         }
+    },
+    "adminTeacherPayRates": {
+        "pageTitle": "Tarifs de paiement des moniteurs",
+        "heading": "Tarifs de paiement des moniteurs",
+        "dashboard": "Tableau de bord",
+        "admin": "Admin",
+        "resort": "Station",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "saveSuccess": "Tarifs enregistrés.",
+        "saveError": "Impossible d’enregistrer les tarifs.",
+        "loadError": "Impossible de charger les tarifs.",
+        "invalidAmounts": "Vérifiez que chaque montant est un nombre valide (≥ 0)."
     }
 }

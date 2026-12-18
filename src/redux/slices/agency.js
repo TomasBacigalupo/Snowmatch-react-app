@@ -7,6 +7,8 @@ const initialState = {
   agenciesLoading: false,
   agencyLoading: false,
   agenciesError: null,
+  agencySummary: null,
+  agencySummaryLoading: false,
 };
 
 export const getAgencies = createAsyncThunk('agency/getAgencies', async (_, { rejectWithValue }) => {
@@ -62,6 +64,28 @@ export const deleteAgency = createAsyncThunk('agency/deleteAgency', async (id, {
   }
 });
 
+export const getAgencyBookingsSummary = createAsyncThunk(
+  'agency/getAgencyBookingsSummary',
+  async (filters = {}, { rejectWithValue }) => {
+    try {
+      const params = new URLSearchParams();
+      if (filters.year != null && filters.year !== '') params.append('year', filters.year);
+      if (filters.month) params.append('month', filters.month);
+      if (filters.resort) params.append('resort', filters.resort);
+      if (filters.state && String(filters.state).toLowerCase() !== 'all') {
+        params.append('state', filters.state);
+      }
+      if (filters.bookingKind) params.append('bookingKind', filters.bookingKind);
+      if (filters.agencyId) params.append('agencyId', filters.agencyId);
+      const response = await axios.get(`/api/admin/agencies/summary?${params.toString()}`);
+      return response.data;
+    } catch (error) {
+      const msg = error?.message || error || 'Error fetching agency summary';
+      return rejectWithValue(msg);
+    }
+  }
+);
+
 const slice = createSlice({
   name: 'agency',
   initialState,
@@ -71,6 +95,9 @@ const slice = createSlice({
     },
     clearAgency(state) {
       state.agency = null;
+    },
+    clearAgencySummary(state) {
+      state.agencySummary = null;
     },
   },
   extraReducers: (builder) => {
@@ -85,6 +112,18 @@ const slice = createSlice({
       })
       .addCase(getAgencies.rejected, (state, action) => {
         state.agenciesLoading = false;
+        state.agenciesError = action.payload;
+      })
+      .addCase(getAgencyBookingsSummary.pending, (state) => {
+        state.agencySummaryLoading = true;
+      })
+      .addCase(getAgencyBookingsSummary.fulfilled, (state, action) => {
+        state.agencySummaryLoading = false;
+        state.agencySummary = action.payload || null;
+      })
+      .addCase(getAgencyBookingsSummary.rejected, (state, action) => {
+        state.agencySummaryLoading = false;
+        state.agencySummary = null;
         state.agenciesError = action.payload;
       })
       .addCase(getAgency.pending, (state) => {
@@ -135,5 +174,5 @@ const slice = createSlice({
   },
 });
 
-export const { clearAgenciesError, clearAgency } = slice.actions;
+export const { clearAgenciesError, clearAgency, clearAgencySummary } = slice.actions;
 export default slice.reducer;

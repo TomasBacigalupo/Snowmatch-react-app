@@ -507,6 +507,7 @@ export default function Router() {
                 { path: 'financial/:category', element: <AdminFinancialBookingsDetail /> },
                 { path: 'financial', element: <AdminFinancialDashboard /> },
                 { path: 'payouts', element: <AdminPayouts /> },
+                { path: 'teacher-pay-rates', element: <AdminTeacherPayRates /> },
                 { path: 'rental', element: <AdminRental /> },
                 { path: 'rental-providers', element: <AdminRentalProviders /> },
                 { path: 'agencies', element: <AdminAgencies /> },
@@ -698,6 +699,7 @@ const AdminBroadcastLesson = Loadable(lazy(() => import('../pages/dashboard/Admi
 const AdminFinancialDashboard = Loadable(lazy(() => import('../pages/dashboard/AdminFinancialDashboard')));
 const AdminFinancialBookingsDetail = Loadable(lazy(() => import('../pages/dashboard/AdminFinancialBookingsDetail')));
 const AdminPayouts = Loadable(lazy(() => import('../pages/dashboard/AdminPayouts')));
+const AdminTeacherPayRates = Loadable(lazy(() => import('../pages/dashboard/AdminTeacherPayRates')));
 const AdminResortDashboard = Loadable(lazy(() => import('../pages/dashboard/AdminResortDashboard')));
 const AdminToday = Loadable(lazy(() => import('../pages/dashboard/AdminToday')));
 const AdminRental = Loadable(lazy(() => import('../pages/dashboard/AdminRental')));

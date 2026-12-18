@@ -1,4 +1,27 @@
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+School operator dashboard (Create React App + Minimals). Production: https://app.snowmatch.pro
+
+Repo: https://github.com/TomasBacigalupo/Snowmatch-react-app  
+Hub path: `ui/gs-mgui`
+
+## Branches and deploy
+
+| Branch | Role |
+|---|---|
+| **`main`** | Default branch. Push/merge here deploys to `s3://app.snowmatch.pro` (GitHub Action `Deploy to S3`). |
+| feature branches | Open PRs **into `main`**. |
+| `mobile` | Stale leftover. Not production. Do not merge PRs into it. |
+
+CI:
+
+- `CI` — `npm ci` + production build on PRs targeting `main`
+- `Require PR base main` — fails PRs whose base is not `main`
+- `Deploy to S3` — on push to `main` (and manual `workflow_dispatch`). Needs `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` repo secrets.
+
+Do not treat a compare URL like `/compare/feature/foo` as a production PR — GitHub used to default the base to `mobile`. Always set base to `main`.
+
+Manual S3 sync (same as CI): `npm run build` then `./scripts/deploy-s3.sh`.
+
+API env: `REACT_APP_HOST_API_KEY` (production host is baked in the production build).
 
 ## Documentación
 

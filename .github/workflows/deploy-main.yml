@@ -1,9 +1,11 @@
 name: Deploy to S3
 
+# Production is `main` only. `mobile` is not deployed.
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 concurrency:
   group: deploy-main

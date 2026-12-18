@@ -1,7 +1,8 @@
 import { paramCase } from 'change-case';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
+import { useTranslation } from 'react-i18next';
 // @mui
 import {
   Box,
@@ -11,53 +12,52 @@ import {
   Switch,
   Tooltip,
   TableBody,
+  TableCell,
+  TableRow,
   Container,
   IconButton,
   TableContainer,
   TablePagination,
   FormControlLabel,
   DialogTitle,
+  Divider,
+  Stack,
+  Typography,
+  Skeleton,
 } from '@mui/material';
 import Hidden from 'src/components/LegacyHidden';
 // routes
 import { PATH_DASHBOARD } from '../../routes/paths';
 // hooks
-import useTabs from '../../hooks/useTabs';
-import useSettings from '../../hooks/useSettings';
-import useTable, { getComparator } from '../../hooks/useTable';
+import useTable from '../../hooks/useTable';
 import useAuth from '../../hooks/useAuth';
-import useLocales from '../../hooks/useLocales';
 // components
 import Page from '../../components/Page';
 import Iconify from '../../components/Iconify';
 import Scrollbar from '../../components/Scrollbar';
-import HeaderBreadcrumbs from '../../components/HeaderBreadcrumbs';
 import { TableEmptyRows, TableHeadCustom, TableNoData, TableSelectedActions } from '../../components/table';
 // sections
 import { AdminTableToolbar } from '../../sections/@dashboard/admin/list';
+import ClientAcquisitionSummary from '../../sections/@dashboard/admin/list/ClientAcquisitionSummary';
 import { useDispatch, useSelector } from '../../redux/store';
-import { getTeachers, getResortAdminClients, openModal, closeModal, setClientContacted } from '../../redux/slices/admin';
+import {
+  getTeachers,
+  getResortAdminClients,
+  openModal,
+  closeModal,
+  setClientContacted,
+} from '../../redux/slices/admin';
 import { DialogAnimate } from '../../components/animate';
 import DeclineForm from '../../sections/@dashboard/admin/DeclineForm';
 import AdminTableCard from 'src/sections/@dashboard/admin/list/AdminTableCard';
 import AdminTableRowClients from 'src/sections/@dashboard/admin/list/AdminTableRowClients';
 import ClientDetailsDrawer from 'src/sections/@dashboard/admin/list/ClientDetailsDrawer';
 import CreateStudentModal from 'src/sections/@dashboard/admin/CreateStudentModal';
+import axios from '../../utils/axios';
 
 // ----------------------------------------------------------------------
 
 const ROLE_OPTIONS = ['TEACHER', 'STUDENT'];
-
-const TABLE_HEAD = [
-  { id: 'id', label: 'Id', align: 'left' },
-  { id: 'name', label: 'Name', align: 'left' },
-  { id: 'phone', label: 'Telefono', align: 'left' },
-  { id: 'email', label: 'Email', align: 'left' },
-  { id: 'credits', label: 'Creditos', align: 'left' },
-  { id: 'contacted', label: 'Contacted', align: 'center' },
-];
-
-const RESORT_ADMIN_TABLE_HEAD = TABLE_HEAD.filter((col) => col.id !== 'contacted');
 
 // ----------------------------------------------------------------------
 
@@ -78,21 +78,36 @@ export default function AdminReviewClients() {
     onChangeRowsPerPage,
   } = useTable({ defaultRowsPerPage: 10 });
 
-  const { themeStretch } = useSettings();
   const navigate = useNavigate();
   const { isResortAdmin } = useAuth();
-  const { translate } = useLocales();
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
-  const tableHead = isResortAdmin ? RESORT_ADMIN_TABLE_HEAD : TABLE_HEAD;
+
+  const tableHead = useMemo(() => {
+    const head = [
+      { id: 'id', label: t('adminClients.table.id'), align: 'left' },
+      { id: 'name', label: t('adminClients.table.name'), align: 'left' },
+      { id: 'phone', label: t('adminClients.table.phone'), align: 'left' },
+      { id: 'email', label: t('adminClients.table.email'), align: 'left' },
+      { id: 'credits', label: t('adminClients.table.credits'), align: 'left' },
+      { id: 'contacted', label: t('adminClients.table.contacted'), align: 'center' },
+    ];
+    return isResortAdmin ? head.filter((col) => col.id !== 'contacted') : head;
+  }, [isResortAdmin, t]);
 
   const [tableData, setTableData] = useState([]);
   const [filterNameInput, setFilterNameInput] = useState('');
   const [filterName, setFilterName] = useState('');
-  const [filterRole, setFilterRole] = useState(ROLE_OPTIONS[1]);
-  const [filterLevel, setFilterLevel] = useState(0);
+  const [filterRole] = useState(ROLE_OPTIONS[1]);
+  const [filterLevel] = useState(0);
   const [filterResort, setFilterResort] = useState('');
+  const [isLoadingClients, setIsLoadingClients] = useState(true);
+  const [hasLoadedClients, setHasLoadedClients] = useState(false);
+  const [acquisition, setAcquisition] = useState(null);
+  const [isLoadingAcquisition, setIsLoadingAcquisition] = useState(false);
 
   const debounceRef = useRef(null);
+  const fetchSeq = useRef(0);
 
   const [selectedClient, setSelectedClient] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -107,15 +122,8 @@ export default function AdminReviewClients() {
     }, 400);
   };
 
-  const handleFilterRole = (event) => {
-    setFilterRole(event.target.value);
-    setPage(0);
-  };
-
-  const handleFilterLevel = (event) => {
-    setFilterLevel(event.target.value);
-    setPage(0);
-  };
+  const handleFilterRole = () => {};
+  const handleFilterLevel = () => {};
 
   const handleFilterResort = (event) => {
     setFilterResort(event.target.value);
@@ -130,14 +138,14 @@ export default function AdminReviewClients() {
     dispatch(closeModal());
   };
 
-  const handleDeleteRows = (selected) => {
-    const deleteRows = tableData.filter((row) => !selected.includes(row.id));
+  const handleDeleteRows = (selectedRows) => {
+    const deleteRows = tableData.filter((row) => !selectedRows.includes(row.id));
     setSelected([]);
     setTableData(deleteRows);
   };
 
   const handleEditRow = (id) => {
-    navigate(PATH_DASHBOARD.user.edit(paramCase(id)));
+    navigate(PATH_DASHBOARD.user.edit(paramCase(String(id))));
   };
 
   const handleConfirmRow = (id) => {
@@ -150,15 +158,39 @@ export default function AdminReviewClients() {
 
   const denseHeight = dense ? 52 : 72;
   const isNotFound = !tableData.length;
+  const showTableSkeleton = isLoadingClients || !hasLoadedClients;
 
   const dispatch = useDispatch();
   const { teachers, isOpenModal, selectedEmail } = useSelector((state) => state.admin);
 
-  const fetchClients = (pageNum, size) => {
-    if (isResortAdmin) {
-      dispatch(getResortAdminClients(pageNum, filterName, size));
-    } else {
-      dispatch(getTeachers(pageNum, filterRole, filterName, filterLevel, size, filterResort));
+  const fetchClients = async (pageNum, size) => {
+    const seq = ++fetchSeq.current;
+    setIsLoadingClients(true);
+    try {
+      if (isResortAdmin) {
+        await dispatch(getResortAdminClients(pageNum, filterName, size));
+      } else {
+        await dispatch(getTeachers(pageNum, filterRole, filterName, filterLevel, size, filterResort));
+      }
+    } finally {
+      if (seq === fetchSeq.current) {
+        setIsLoadingClients(false);
+        setHasLoadedClients(true);
+      }
+    }
+  };
+
+  const fetchAcquisition = async () => {
+    if (isResortAdmin) return;
+    setIsLoadingAcquisition(true);
+    try {
+      const response = await axios.get('/api/admin/users/acquisition?role=STUDENT');
+      setAcquisition(response.data || null);
+    } catch (error) {
+      enqueueSnackbar(t('adminClients.summary.loadError'), { variant: 'error' });
+      setAcquisition(null);
+    } finally {
+      setIsLoadingAcquisition(false);
     }
   };
 
@@ -184,27 +216,14 @@ export default function AdminReviewClients() {
   };
 
   const handleClientCreated = () => {
-    enqueueSnackbar(translate('adminBookings.createStudent.successCreated'), { variant: 'success' });
+    enqueueSnackbar(t('adminBookings.createStudent.successCreated'), { variant: 'success' });
     fetchClients(page, rowsPerPage);
+    fetchAcquisition();
   };
 
   useEffect(() => {
-    if (isResortAdmin) {
-      setTableData(teachers ?? []);
-      return;
-    }
-    let data = teachers ?? [];
-    if (filterResort) {
-      data = data.filter((client) => {
-        const enumMatch = Array.isArray(client.resortsEnum)
-          && client.resortsEnum.some((r) => String(r) === filterResort || r?.name === filterResort);
-        const legacyMatch = Array.isArray(client.resorts)
-          && client.resorts.some((r) => String(r) === filterResort);
-        return enumMatch || legacyMatch;
-      });
-    }
-    setTableData(data);
-  }, [teachers, filterResort, isResortAdmin]);
+    setTableData(teachers ?? []);
+  }, [teachers]);
 
   useEffect(() => {
     fetchClients(0, rowsPerPage);
@@ -212,47 +231,80 @@ export default function AdminReviewClients() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterRole, filterName, filterLevel, filterResort, isResortAdmin]);
 
-  return (
-    <Page title="Admin Clients: List">
-      <Container maxWidth={themeStretch ? false : 'lg'}>
-        <HeaderBreadcrumbs
-          heading="Clients List"
-          links={[
-            { name: 'Dashboard', href: PATH_DASHBOARD.root },
-            { name: isResortAdmin ? 'Resort Admin' : 'Admin', href: PATH_DASHBOARD.admin.root },
-            { name: 'Clients' },
-          ]}
-          action={
-            <Button
-              variant="contained"
-              startIcon={<Iconify icon="eva:plus-fill" />}
-              onClick={() => setCreateClientOpen(true)}
-            >
-              {translate('adminBookings.createStudent.openButton')}
-            </Button>
-          }
-        />
+  useEffect(() => {
+    fetchAcquisition();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isResortAdmin]);
 
-        <Card>
-          <AdminTableToolbar
-            filterName={filterNameInput}
-            filterRole={filterRole}
-            filterLevel={filterLevel}
-            filterResort={filterResort}
-            onFilterName={handleFilterName}
-            onFilterRole={handleFilterRole}
-            onFilterLevel={handleFilterLevel}
-            onFilterResort={handleFilterResort}
-            optionsRole={ROLE_OPTIONS}
-            showRole={false}
-            showLevel={false}
-            showMountain={false}
-            showTeacherId={false}
-            showMonth={false}
-            showStudentId={false}
-            showSearchAdmin={false}
-            showResort={!isResortAdmin}
-          />
+  const renderTableSkeleton = () =>
+    Array.from({ length: Math.min(rowsPerPage, 10) }).map((_, index) => (
+      <TableRow key={`skeleton-${index}`}>
+        {tableHead.map((headCell) => (
+          <TableCell key={headCell.id} align={headCell.align}>
+            <Skeleton animation="wave" width="80%" height={dense ? 20 : 24} />
+          </TableCell>
+        ))}
+      </TableRow>
+    ));
+
+  return (
+    <Page title={t('adminClients.pageTitle')}>
+      <Container maxWidth={false}>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          alignItems={{ xs: 'stretch', sm: 'center' }}
+          justifyContent="space-between"
+          spacing={1.5}
+          sx={{ mb: 1.5 }}
+        >
+          <Typography component="h1" variant="h5" sx={{ fontWeight: 700, lineHeight: 1.3 }}>
+            {t('adminClients.heading')}
+          </Typography>
+
+          <Button
+            variant="contained"
+            size="small"
+            startIcon={<Iconify icon="eva:plus-fill" />}
+            onClick={() => setCreateClientOpen(true)}
+          >
+            {t('adminClients.createClient')}
+          </Button>
+        </Stack>
+
+        {!isResortAdmin && (
+          <ClientAcquisitionSummary summary={acquisition} loading={isLoadingAcquisition} />
+        )}
+
+        <Card
+          sx={{
+            border: (theme) => `1px solid ${theme.palette.divider}`,
+            boxShadow: 'none',
+            overflow: 'hidden',
+          }}
+        >
+          <Box sx={{ px: { xs: 2, sm: 2.5 }, pt: 2, pb: 1.5 }}>
+            <AdminTableToolbar
+              filterName={filterNameInput}
+              filterRole={filterRole}
+              filterLevel={filterLevel}
+              filterResort={filterResort}
+              onFilterName={handleFilterName}
+              onFilterRole={handleFilterRole}
+              onFilterLevel={handleFilterLevel}
+              onFilterResort={handleFilterResort}
+              optionsRole={ROLE_OPTIONS}
+              showRole={false}
+              showLevel={false}
+              showMountain={false}
+              showTeacherId={false}
+              showMonth={false}
+              showStudentId={false}
+              showSearchAdmin={false}
+              showResort={!isResortAdmin}
+            />
+          </Box>
+
+          <Divider />
 
           <Scrollbar>
             <Hidden smDown>
@@ -266,9 +318,9 @@ export default function AdminReviewClients() {
                       onSelectAllRows(checked, tableData?.map((row) => row.id))
                     }
                     actions={
-                      <Tooltip title="Delete">
+                      <Tooltip title={t('adminClients.deleteTooltip')}>
                         <IconButton color="primary" onClick={() => handleDeleteRows(selected)}>
-                          <Iconify icon={'eva:trash-2-outline'} />
+                          <Iconify icon="eva:trash-2-outline" />
                         </IconButton>
                       </Tooltip>
                     }
@@ -286,32 +338,49 @@ export default function AdminReviewClients() {
                     onSelectAllRows={(checked) =>
                       onSelectAllRows(checked, tableData?.map((row) => row.id))
                     }
+                    sx={{
+                      bgcolor: '#f8fafc',
+                      '& .MuiTableCell-head': {
+                        bgcolor: '#f8fafc',
+                        verticalAlign: 'middle',
+                      },
+                      '& .MuiTableCell-head:not(.MuiTableCell-paddingCheckbox)': {
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      },
+                    }}
                   />
 
                   <TableBody>
-                    {tableData?.map((row) => (
-                      <AdminTableRowClients
-                        key={row.userId}
-                        row={row}
-                        selected={selected.includes(row.userId)}
-                        onSelectRow={() => onSelectRow(row.userId)}
-                        onEditRow={() => handleEditRow(row.id)}
-                        onConfirmRow={() => handleConfirmRow(row.id)}
-                        onDeclineRow={() => handleDeclineOpenModal(row.email)}
-                        onWapp={() => handleContactWapp(row.countryCode, row.cellphone, row.name)}
-                        onEvents={() => navigate(PATH_DASHBOARD.admin.events(row.id))}
-                        onContactedChange={
-                          isResortAdmin
-                            ? undefined
-                            : (contacted) => dispatch(setClientContacted(row.id, contacted))
-                        }
-                        onClick={() => handleRowClick(row)}
-                      />
-                    ))}
-                    <TableEmptyRows height={denseHeight} emptyRows={0} />
+                    {showTableSkeleton
+                      ? renderTableSkeleton()
+                      : tableData?.map((row) => (
+                          <AdminTableRowClients
+                            key={row.id ?? row.userId}
+                            row={row}
+                            selected={selected.includes(row.id)}
+                            onSelectRow={() => onSelectRow(row.id)}
+                            onEditRow={() => handleEditRow(row.id)}
+                            onConfirmRow={() => handleConfirmRow(row.id)}
+                            onDeclineRow={() => handleDeclineOpenModal(row.email)}
+                            onWapp={() =>
+                              handleContactWapp(row.countryCode, row.cellphone, row.name)
+                            }
+                            onEvents={() => navigate(PATH_DASHBOARD.admin.events(row.id))}
+                            onContactedChange={
+                              isResortAdmin
+                                ? undefined
+                                : (contacted) => dispatch(setClientContacted(row.id, contacted))
+                            }
+                            onClick={() => handleRowClick(row)}
+                          />
+                        ))}
+
+                    {!showTableSkeleton && <TableEmptyRows height={denseHeight} emptyRows={0} />}
                     <TableNoData
-                      isNotFound={isNotFound}
-                      title="Acá vas a poder ver la información de los esquiadores que solicitan servicios en el centro de esquí"
+                      isNotFound={!showTableSkeleton && isNotFound}
+                      title={t('adminClients.emptyState')}
                       hideImage
                     />
                   </TableBody>
@@ -320,27 +389,35 @@ export default function AdminReviewClients() {
             </Hidden>
 
             <Hidden smUp>
-              {tableData?.map((row) => (
-                <AdminTableCard
-                  key={row.userId}
-                  row={row}
-                  selected={selected.includes(row.userId)}
-                  onSelectRow={() => onSelectRow(row.userId)}
-                  onEditRow={() => handleEditRow(row.id)}
-                  onConfirmRow={() => handleConfirmRow(row.id)}
-                  onDeclineRow={() => handleDeclineOpenModal(row.email)}
-                  onWapp={() => handleContactWapp(row.countryCode, row.cellphone, row.name)}
-                  onEvents={() => navigate(PATH_DASHBOARD.admin.events(row.id))}
-                  onContactedChange={
-                    isResortAdmin
-                      ? undefined
-                      : (contacted) => dispatch(setClientContacted(row.id, contacted))
-                  }
-                  onClick={() => handleRowClick(row)}
-                  showRole={false}
-                  showStudentClientIcon
-                />
-              ))}
+              {showTableSkeleton
+                ? Array.from({ length: Math.min(rowsPerPage, 5) }).map((_, index) => (
+                    <Card key={`card-skeleton-${index}`} sx={{ width: '100%', my: 0.5, p: 2 }}>
+                      <Skeleton animation="wave" variant="text" width="60%" height={28} />
+                      <Skeleton animation="wave" variant="text" width="40%" />
+                      <Skeleton animation="wave" variant="text" width="50%" />
+                    </Card>
+                  ))
+                : tableData?.map((row) => (
+                    <AdminTableCard
+                      key={row.id ?? row.userId}
+                      row={row}
+                      selected={selected.includes(row.id)}
+                      onSelectRow={() => onSelectRow(row.id)}
+                      onEditRow={() => handleEditRow(row.id)}
+                      onConfirmRow={() => handleConfirmRow(row.id)}
+                      onDeclineRow={() => handleDeclineOpenModal(row.email)}
+                      onWapp={() => handleContactWapp(row.countryCode, row.cellphone, row.name)}
+                      onEvents={() => navigate(PATH_DASHBOARD.admin.events(row.id))}
+                      onContactedChange={
+                        isResortAdmin
+                          ? undefined
+                          : (contacted) => dispatch(setClientContacted(row.id, contacted))
+                      }
+                      onClick={() => handleRowClick(row)}
+                      showRole={false}
+                      showStudentClientIcon
+                    />
+                  ))}
             </Hidden>
           </Scrollbar>
 
@@ -356,14 +433,14 @@ export default function AdminReviewClients() {
             />
             <FormControlLabel
               control={<Switch checked={dense} onChange={onChangeDense} />}
-              label="Dense"
+              label={t('adminClients.dense')}
               sx={{ px: 3, py: 1.5, top: 0, position: { md: 'absolute' } }}
             />
           </Box>
         </Card>
 
         <DialogAnimate open={isOpenModal} onClose={handleDeclineCloseModal}>
-          <DialogTitle>{'Seguro que queres declinar?'}</DialogTitle>
+          <DialogTitle>{t('adminClients.declineDialogTitle')}</DialogTitle>
           <DeclineForm email={selectedEmail} onCancel={handleDeclineCloseModal} />
         </DialogAnimate>
 

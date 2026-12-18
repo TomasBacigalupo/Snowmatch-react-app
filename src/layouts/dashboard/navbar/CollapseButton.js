@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 // @mui
 import { Box } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 // components
 import { IconButtonAnimate } from '../../../components/animate';
 
@@ -13,10 +14,22 @@ CollapseButton.propTypes = {
 
 export default function CollapseButton({ onToggleCollapse, collapseClick }) {
   return (
-    <IconButtonAnimate onClick={onToggleCollapse}>
+    <IconButtonAnimate
+      onClick={onToggleCollapse}
+      sx={{
+        p: 0.75,
+        borderRadius: 1.25,
+        color: 'text.secondary',
+        bgcolor: (theme) => alpha(theme.palette.grey[500], 0.08),
+        '&:hover': {
+          bgcolor: (theme) => alpha(theme.palette.grey[500], 0.16),
+        },
+      }}
+    >
       <Box
         sx={{
           lineHeight: 0,
+          display: 'flex',
           transition: (theme) =>
             theme.transitions.create('transform', {
               duration: theme.transitions.duration.shorter,
@@ -35,16 +48,23 @@ export default function CollapseButton({ onToggleCollapse, collapseClick }) {
 // ----------------------------------------------------------------------
 
 const icon = (
-  <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg">
-    <g fill="none" fillRule="evenodd">
-      <path d="M0 0h24v24H0z" />
-      <g fill="currentColor" fillRule="nonzero">
-        <path
-          d="M14.3283 11.4343 18.5126 7.25c.4142-.4142.4142-1.0858 0-1.5-.4142-.4142-1.0858-.4142-1.5 0l-5.543 5.5429c-.3904.3905-.3904 1.0237 0 1.4142l5.543 5.5429c.4142.4142 1.0858.4142 1.5 0 .4142-.4142.4142-1.0858 0-1.5l-4.1843-4.1843a.8.8 0 0 1 0-1.1314Z"
-          opacity=".48"
-        />
-        <path d="M8.3283 11.4343 12.5126 7.25c.4142-.4142.4142-1.0858 0-1.5-.4142-.4142-1.0858-.4142-1.5 0l-5.543 5.5429c-.3904.3905-.3904 1.0237 0 1.4142l5.543 5.5429c.4142.4142 1.0858.4142 1.5 0 .4142-.4142.4142-1.0858 0-1.5l-4.1843-4.1843a.8.8 0 0 1 0-1.1314Z" />
-      </g>
-    </g>
+  <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none">
+    <rect
+      x="3"
+      y="4"
+      width="18"
+      height="16"
+      rx="2"
+      stroke="currentColor"
+      strokeWidth="1.75"
+    />
+    <path d="M9 4v16" stroke="currentColor" strokeWidth="1.75" />
+    <path
+      d="M14.5 12H18M14.5 12l1.75-1.75M14.5 12l1.75 1.75"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );

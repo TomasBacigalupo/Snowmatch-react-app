@@ -1,19 +1,14 @@
 import PropTypes from 'prop-types';
 import { Link as RouterLink } from 'react-router-dom';
 // @mui
-import { styled } from '@mui/material/styles';
+import { alpha, styled } from '@mui/material/styles';
 import { Box, Link, Typography } from '@mui/material';
 // hooks
 import useAuth from '../../../hooks/useAuth';
 // routes
 import { PATH_DASHBOARD } from '../../../routes/paths';
 // components
-import MyAvatar from '../../../components/MyAvatar';
-import {
-  CERRO_BAYO_LOGO,
-  isCerroBayoResortAdmin,
-  isResortAdminNavLoading,
-} from '../../../utils/resortAdminBranding';
+import ResortAdminAccountPopover from '../header/ResortAdminAccountPopover';
 
 // ----------------------------------------------------------------------
 
@@ -22,34 +17,99 @@ const RootStyle = styled('div')(({ theme }) => ({
   alignItems: 'center',
   width: '100%',
   minWidth: 0,
-  padding: theme.spacing(2, 2.5),
+  padding: theme.spacing(1, 1.25),
   borderRadius: Number(theme.shape.borderRadius) * 1.5,
-  backgroundColor: theme.palette.grey[500_12],
-  transition: theme.transitions.create('opacity', {
+  transition: theme.transitions.create('background-color', {
     duration: theme.transitions.duration.shorter,
   }),
-}));
-
-const LogoStyle = styled('img')(({ theme }) => ({
-  width: 400,
-  maxWidth: '100%',
-  alignSelf: 'center',
-  cursor: 'pointer',
-  transition: 'transform 0.2s',
   '&:hover': {
-    transform: 'scale(1.02)',
+    backgroundColor: alpha(theme.palette.grey[500], 0.08),
   },
-  ...(theme.palette.mode === 'light' && {
-    filter: 'none',
-  }),
 }));
 
-const CerroBayoLogoStyle = styled('img')({
-  width: 205,
-  maxWidth: '100%',
-  height: 'auto',
-  alignSelf: 'center',
-});
+const InitialsAvatar = styled('div')(({ theme }) => ({
+  width: 40,
+  height: 40,
+  flexShrink: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: Number(theme.shape.borderRadius) * 1.25,
+  backgroundColor: alpha(theme.palette.success.main, 0.16),
+  color: theme.palette.success.darker,
+  fontWeight: 700,
+  fontSize: 13,
+  letterSpacing: 0.4,
+  lineHeight: 1,
+}));
+
+// ----------------------------------------------------------------------
+
+function getDisplayName(user) {
+  return [user?.name, user?.lastname || user?.lastName].filter(Boolean).join(' ').trim();
+}
+
+function getInitials(user) {
+  const first = (user?.name || '').trim().charAt(0);
+  const last = (user?.lastname || user?.lastName || '').trim().charAt(0);
+  const initials = `${first}${last}`.toUpperCase();
+  if (initials) return initials;
+  const emailInitial = (user?.email || '').trim().charAt(0);
+  return emailInitial ? emailInitial.toUpperCase() : '?';
+}
+
+function AccountIdentity({ isCollapse, user }) {
+  const displayName = getDisplayName(user) || user?.email || '';
+
+  return (
+    <RootStyle
+      sx={{
+        ...(isCollapse && {
+          bgcolor: 'transparent',
+          width: 'auto',
+          p: 0,
+          justifyContent: 'center',
+          '&:hover': { bgcolor: 'transparent' },
+        }),
+      }}
+    >
+      <InitialsAvatar>{getInitials(user)}</InitialsAvatar>
+
+      <Box
+        sx={{
+          ml: 1.5,
+          minWidth: 0,
+          flexGrow: 1,
+          overflow: 'hidden',
+          transition: (theme) =>
+            theme.transitions.create(['width', 'opacity'], {
+              duration: theme.transitions.duration.shorter,
+            }),
+          ...(isCollapse && {
+            ml: 0,
+            width: 0,
+            flexGrow: 0,
+            opacity: 0,
+          }),
+        }}
+      >
+        <Typography variant="subtitle2" noWrap sx={{ color: 'text.primary' }}>
+          {displayName}
+        </Typography>
+        {user?.email && (
+          <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }}>
+            {user.email}
+          </Typography>
+        )}
+      </Box>
+    </RootStyle>
+  );
+}
+
+AccountIdentity.propTypes = {
+  isCollapse: PropTypes.bool,
+  user: PropTypes.object,
+};
 
 // ----------------------------------------------------------------------
 
@@ -58,23 +118,43 @@ NavbarAccount.propTypes = {
 };
 
 export default function NavbarAccount({ isCollapse }) {
-  const { user, isInitialized } = useAuth();
-  const navLoading = isResortAdminNavLoading({ isInitialized, user });
-  const showCerroBayoLogo = isCerroBayoResortAdmin(user);
+  const { user } = useAuth();
 
-  if (showCerroBayoLogo) {
-    return (
-      <Link underline="none" color="inherit" component={RouterLink} to={PATH_DASHBOARD.user.account}>
-        <CerroBayoLogoStyle src={CERRO_BAYO_LOGO} alt="Cerro Bayo Ski Boutique" />
-      </Link>
-    );
+  if (!user) {
+    return null;
   }
 
-  if (navLoading) {
+  if (user.role === 'RESORT_ADMIN') {
     return (
-      <Link underline="none" color="inherit" component={RouterLink} to={PATH_DASHBOARD.user.account}>
-        <LogoStyle src="/logo/snowmatch.png" alt="Snowmatch Logo" />
-      </Link>
+      <ResortAdminAccountPopover
+        popoverAbove
+        fullWidth
+        sx={{
+          p: 0,
+          height: 'auto',
+          borderRadius: 1.5,
+          width: 1,
+          justifyContent: 'flex-start',
+          textAlign: 'left',
+          alignItems: 'stretch',
+          ...(isCollapse && { width: 'auto' }),
+        }}
+        renderTrigger={({ open }) => (
+          <Box
+            sx={{
+              width: 1,
+              minWidth: 0,
+              ...(isCollapse && { width: 'auto' }),
+              ...(open && {
+                bgcolor: (theme) => alpha(theme.palette.grey[500], 0.12),
+                borderRadius: 1.5,
+              }),
+            }}
+          >
+            <AccountIdentity isCollapse={isCollapse} user={user} />
+          </Box>
+        )}
+      />
     );
   }
 
@@ -91,44 +171,7 @@ export default function NavbarAccount({ isCollapse }) {
         ...(isCollapse && { width: 'auto' }),
       }}
     >
-      <RootStyle
-        sx={{
-          ...(isCollapse && {
-            bgcolor: 'transparent',
-            width: 'auto',
-            p: 0,
-            justifyContent: 'center',
-          }),
-        }}
-      >
-        <MyAvatar />
-
-        <Box
-          sx={{
-            ml: 2,
-            minWidth: 0,
-            flexGrow: 1,
-            overflow: 'hidden',
-            transition: (theme) =>
-              theme.transitions.create('width', {
-                duration: theme.transitions.duration.shorter,
-              }),
-            ...(isCollapse && {
-              ml: 0,
-              width: 0,
-              flexGrow: 0,
-              opacity: 0,
-            }),
-          }}
-        >
-          <Typography variant="subtitle2" noWrap>
-            {user?.name}
-          </Typography>
-          <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }}>
-            {user?.role === 'TEACHER' ? 'PRO' : ''}
-          </Typography>
-        </Box>
-      </RootStyle>
+      <AccountIdentity isCollapse={isCollapse} user={user} />
     </Link>
   );
 }

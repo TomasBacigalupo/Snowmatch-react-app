@@ -12,17 +12,15 @@ import cssStyles from '../../../utils/cssStyles';
 // config
 import { NAVBAR } from '../../../config';
 // components
-import Logo from '../../../components/Logo';
 import Scrollbar from '../../../components/Scrollbar';
 import { NavSectionVertical } from '../../../components/nav-section';
 //
 import navConfig from './NavConfig';
 import navConfigGuest from './NavConfigGuest';
-import NavbarDocs from './NavbarDocs';
 import NavbarAccount from './NavbarAccount';
+import NavbarBrand from './NavbarBrand';
 import NavbarMenuSkeleton from './NavbarMenuSkeleton';
 import CollapseButton from './CollapseButton';
-import ResortAdminAccountPopover from '../header/ResortAdminAccountPopover';
 import useAuth from 'src/hooks/useAuth';
 import { isCerroBayoResortAdmin, isResortAdminNavLoading } from '../../../utils/resortAdminBranding';
 import { PATH_DASHBOARD } from '../../../routes/paths';
@@ -244,11 +242,8 @@ export default function NavbarVertical({ isOpenSidebar, onCloseSidebar, isGuest,
             ...(isCollapse && { flex: 'unset', display: 'flex', justifyContent: 'center' }),
           }}
         >
-          <NavbarAccount isCollapse={isCollapse} />
+          <NavbarBrand isCollapse={isCollapse} />
         </Box>
-        {isDesktop && !isCollapse && (
-          <CollapseButton onToggleCollapse={onToggleCollapse} collapseClick={collapseClick} />
-        )}
       </Stack>
 
       {showCerroBayoNavSkeleton ? (
@@ -259,20 +254,36 @@ export default function NavbarVertical({ isOpenSidebar, onCloseSidebar, isGuest,
 
       <Box sx={{ flexGrow: 1 }} />
 
-      {userRole === 'RESORT_ADMIN' && (!isCollapse || !isDesktop) && (
-        <Box
+      {authUser && (
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={1}
           sx={{
-            width: 1,
-            pb: 3,
-            pt: 2,
+            px: 2,
+            pb: 2.5,
+            pt: 1,
             flexShrink: 0,
+            ...(isCollapse && {
+              px: 0,
+              justifyContent: 'center',
+            }),
           }}
         >
-          <ResortAdminAccountPopover fullWidth popoverAbove />
-        </Box>
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              ...(isCollapse && { flex: 'unset', display: 'flex', justifyContent: 'center' }),
+            }}
+          >
+            <NavbarAccount isCollapse={isCollapse} />
+          </Box>
+          {isDesktop && !isCollapse && (
+            <CollapseButton onToggleCollapse={onToggleCollapse} collapseClick={collapseClick} />
+          )}
+        </Stack>
       )}
-
-      {/* {!isCollapse && <NavbarDocs />} */}
     </Scrollbar>
   );
 

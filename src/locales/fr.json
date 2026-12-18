@@ -1552,5 +1552,61 @@
         "saveError": "Impossible d’enregistrer les tarifs.",
         "loadError": "Impossible de charger les tarifs.",
         "invalidAmounts": "Vérifiez que chaque montant est un nombre valide (≥ 0)."
+    },
+    "adminClients": {
+        "pageTitle": "Admin Clients: Liste",
+        "heading": "Liste des clients",
+        "dense": "Compact",
+        "createClient": "Créer un nouveau client",
+        "emptyState": "Ici vous pourrez voir les skieurs qui demandent des services dans la station",
+        "declineDialogTitle": "Voulez-vous vraiment refuser ?",
+        "deleteTooltip": "Supprimer",
+        "filters": {
+            "clearResort": "Effacer",
+            "resortChip": "Station: {{resort}}"
+        },
+        "table": {
+            "id": "Id",
+            "name": "Nom",
+            "phone": "Téléphone",
+            "email": "Email",
+            "credits": "Crédits",
+            "contacted": "Contacté"
+        },
+        "summary": {
+            "total": "Élèves",
+            "newLast30Days": "Nouveaux (30 jours)",
+            "withBooking": "Avec réservation",
+            "withPhone": "Avec téléphone",
+            "contacted": "Contactés",
+            "topResorts": "Top stations: {{list}}",
+            "bySource": "Source: {{list}}",
+            "noneResort": "Sans station",
+            "source": {
+                "google": "Google",
+                "apple": "Apple",
+                "admin": "Admin",
+                "password": "Email",
+                "unknown": "Inconnu"
+            },
+            "chartTitle": "Premières réservations par mois",
+            "chartSeries": "Premières réservations",
+            "chartTooltip": "{{count}} premières réservations",
+            "loadError": "Impossible de charger les métriques d'acquisition."
+        },
+        "months": {
+            "1": "Jan",
+            "2": "Fév",
+            "3": "Mar",
+            "4": "Avr",
+            "5": "Mai",
+            "6": "Juin",
+            "7": "Juil",
+            "8": "Aoû",
+            "9": "Sep",
+            "10": "Oct",
+            "11": "Nov",
+            "12": "Déc"
+        }
     }
 }

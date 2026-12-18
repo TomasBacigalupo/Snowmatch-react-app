@@ -3891,5 +3891,61 @@
                 "tabProfile": "Profile"
             }
         }
+    },
+    "adminClients": {
+        "pageTitle": "Admin Clients: List",
+        "heading": "Clients list",
+        "dense": "Dense",
+        "createClient": "Create new client",
+        "emptyState": "Here you can see skiers who request services at the ski resort",
+        "declineDialogTitle": "Are you sure you want to decline?",
+        "deleteTooltip": "Delete",
+        "filters": {
+            "clearResort": "Clear",
+            "resortChip": "Resort: {{resort}}"
+        },
+        "table": {
+            "id": "Id",
+            "name": "Name",
+            "phone": "Phone",
+            "email": "Email",
+            "credits": "Credits",
+            "contacted": "Contacted"
+        },
+        "summary": {
+            "total": "Students",
+            "newLast30Days": "New (30 days)",
+            "withBooking": "With booking",
+            "withPhone": "With phone",
+            "contacted": "Contacted",
+            "topResorts": "Top resorts: {{list}}",
+            "bySource": "Source: {{list}}",
+            "noneResort": "No resort",
+            "source": {
+                "google": "Google",
+                "apple": "Apple",
+                "admin": "Admin",
+                "password": "Email",
+                "unknown": "Unknown"
+            },
+            "chartTitle": "First bookings by month",
+            "chartSeries": "First bookings",
+            "chartTooltip": "{{count}} first bookings",
+            "loadError": "Could not load acquisition metrics."
+        },
+        "months": {
+            "1": "Jan",
+            "2": "Feb",
+            "3": "Mar",
+            "4": "Apr",
+            "5": "May",
+            "6": "Jun",
+            "7": "Jul",
+            "8": "Aug",
+            "9": "Sep",
+            "10": "Oct",
+            "11": "Nov",
+            "12": "Dec"
+        }
     }
 }

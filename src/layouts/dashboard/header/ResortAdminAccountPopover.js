@@ -25,6 +25,7 @@ ResortAdminAccountPopover.propTypes = {
   fullWidth: PropTypes.bool,
   sx: PropTypes.object,
   popoverAbove: PropTypes.bool,
+  renderTrigger: PropTypes.func,
 };
 
 export default function ResortAdminAccountPopover({
@@ -32,6 +33,7 @@ export default function ResortAdminAccountPopover({
   fullWidth = false,
   sx,
   popoverAbove = false,
+  renderTrigger,
 }) {
   const navigate = useNavigate();
   const theme = useTheme();
@@ -79,23 +81,27 @@ export default function ResortAdminAccountPopover({
           p: fullWidth ? 0 : 0.5,
           borderRadius: fullWidth ? 0 : 1,
           width: fullWidth ? 1 : 'auto',
-          ...(open && !isMobile && {
+          ...(open && !isMobile && !renderTrigger && {
             bgcolor: (theme) => alpha(theme.palette.grey[500], 0.12),
           }),
           ...sx,
         }}
       >
-        <Box
-          component="img"
-          src="/logo/snowmatch.png"
-          alt="Snowmatch Logo"
-          sx={{
-            display: 'block',
-            ...(fullWidth
-              ? { width: 1, height: 'auto' }
-              : { height: logoHeight, width: 'auto' }),
-          }}
-        />
+        {renderTrigger ? (
+          renderTrigger({ open: Boolean(open) })
+        ) : (
+          <Box
+            component="img"
+            src="/logo/snowmatch.png"
+            alt="Snowmatch Logo"
+            sx={{
+              display: 'block',
+              ...(fullWidth
+                ? { width: 1, height: 'auto' }
+                : { height: logoHeight, width: 'auto' }),
+            }}
+          />
+        )}
       </IconButton>
 
       {isMobile ? (

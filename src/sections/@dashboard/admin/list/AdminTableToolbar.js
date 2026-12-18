@@ -15,7 +15,10 @@ import {
   Popover,
   Badge,
 } from '@mui/material';
-import { ADMIN_BOOKING_RESORT_FILTER_OPTIONS } from 'src/utils/adminBookingResortOptions';
+import {
+  ADMIN_BOOKING_RESORT_FILTER_OPTIONS,
+  formatAdminBookingResortLabel,
+} from 'src/utils/adminBookingResortOptions';
 import { TEACHER_QUICK_CHIPS } from 'src/utils/teacherQuickChips';
 // components
 import Iconify from '../../../../components/Iconify';
@@ -171,29 +174,39 @@ export default function AdminTableToolbar({
   }, [bookings, filterName, filterStudentId]);
 
   const activeChips = useMemo(() => {
-    if (!bookings) return [];
     const chips = [];
-    if (filterName?.trim()) {
+    if (bookings) {
+      if (filterName?.trim()) {
+        chips.push({
+          key: 'name',
+          label: filterName.trim(),
+          onDelete: () => onFilterName?.(''),
+        });
+      }
+      if (filterStudentId) {
+        chips.push({
+          key: 'student',
+          label: `${t('adminBookings.filters.studentId')}: ${filterStudentId}`,
+          onDelete: () => onFilterStudentId?.({ target: { value: '' } }),
+        });
+      }
+      if (filterTeacherId && !hideInstructorFilters) {
+        const chip = TEACHER_QUICK_CHIPS.find((c) => String(c.value) === String(filterTeacherId));
+        const teacherLabel = chip?.name || getTeacherOptionLabel(selectedTeacher) || filterTeacherId;
+        chips.push({
+          key: 'teacher',
+          label: teacherLabel,
+          onDelete: () => onFilterTeacherId?.(''),
+        });
+      }
+    } else if (showResort && filterResort && !lockResort) {
       chips.push({
-        key: 'name',
-        label: filterName.trim(),
-        onDelete: () => onFilterName?.(''),
-      });
-    }
-    if (filterStudentId) {
-      chips.push({
-        key: 'student',
-        label: `${t('adminBookings.filters.studentId')}: ${filterStudentId}`,
-        onDelete: () => onFilterStudentId?.({ target: { value: '' } }),
-      });
-    }
-    if (filterTeacherId && !hideInstructorFilters) {
-      const chip = TEACHER_QUICK_CHIPS.find((c) => String(c.value) === String(filterTeacherId));
-      const teacherLabel = chip?.name || getTeacherOptionLabel(selectedTeacher) || filterTeacherId;
-      chips.push({
-        key: 'teacher',
-        label: teacherLabel,
-        onDelete: () => onFilterTeacherId?.(''),
+        key: 'resort',
+        label: t('adminClients.filters.resortChip', {
+          resort: formatAdminBookingResortLabel(filterResort, t),
+          defaultValue: formatAdminBookingResortLabel(filterResort, t),
+        }),
+        onDelete: () => onFilterResort?.({ target: { value: '' } }),
       });
     }
     return chips;
@@ -202,18 +215,31 @@ export default function AdminTableToolbar({
     filterName,
     filterStudentId,
     filterTeacherId,
+    filterResort,
+    showResort,
+    lockResort,
     hideInstructorFilters,
     selectedTeacher,
     onFilterName,
     onFilterStudentId,
     onFilterTeacherId,
+    onFilterResort,
     t,
   ]);
 
   const clearExtraFilters = () => {
+    if (!bookings) {
+      onFilterResort?.({ target: { value: '' } });
+      return;
+    }
     onFilterName?.('');
     onFilterStudentId?.({ target: { value: '' } });
   };
+
+  const showClearFilters = bookings ? extraFilterCount > 0 : activeChips.length > 0;
+  const clearFiltersLabel = bookings
+    ? t('adminBookings.filters.clearExtraFilters')
+    : t('adminClients.filters.clearResort');
 
   const filtersOpen = Boolean(filtersAnchor);
 
@@ -585,14 +611,14 @@ export default function AdminTableToolbar({
               sx={{ borderRadius: 1 }}
             />
           ))}
-          {extraFilterCount > 0 && (
+          {showClearFilters && (
             <Button
               size="small"
               color="inherit"
               onClick={clearExtraFilters}
               sx={{ typography: 'caption', fontWeight: 600, color: 'text.secondary' }}
             >
-              {t('adminBookings.filters.clearExtraFilters')}
+              {clearFiltersLabel}
             </Button>
           )}
         </Stack>

@@ -4864,5 +4864,61 @@
                 "tabProfile": "Perfil"
             }
         }
+    },
+    "adminClients": {
+        "pageTitle": "Admin Clientes: Lista",
+        "heading": "Lista de clientes",
+        "dense": "Compacto",
+        "createClient": "Crear cliente nuevo",
+        "emptyState": "Acá vas a poder ver la información de los esquiadores que solicitan servicios en el centro de esquí",
+        "declineDialogTitle": "¿Seguro que querés declinar?",
+        "deleteTooltip": "Eliminar",
+        "filters": {
+            "clearResort": "Limpiar",
+            "resortChip": "Montaña: {{resort}}"
+        },
+        "table": {
+            "id": "Id",
+            "name": "Nombre",
+            "phone": "Teléfono",
+            "email": "Email",
+            "credits": "Créditos",
+            "contacted": "Contactado"
+        },
+        "summary": {
+            "total": "Alumnos",
+            "newLast30Days": "Nuevos (30 días)",
+            "withBooking": "Con reserva",
+            "withPhone": "Con teléfono",
+            "contacted": "Contactados",
+            "topResorts": "Top montañas: {{list}}",
+            "bySource": "Origen: {{list}}",
+            "noneResort": "Sin montaña",
+            "source": {
+                "google": "Google",
+                "apple": "Apple",
+                "admin": "Admin",
+                "password": "Email",
+                "unknown": "Desconocido"
+            },
+            "chartTitle": "Primeras reservas por mes",
+            "chartSeries": "Primeras reservas",
+            "chartTooltip": "{{count}} primeras reservas",
+            "loadError": "No se pudieron cargar las métricas de adquisición."
+        },
+        "months": {
+            "1": "Ene",
+            "2": "Feb",
+            "3": "Mar",
+            "4": "Abr",
+            "5": "May",
+            "6": "Jun",
+            "7": "Jul",
+            "8": "Ago",
+            "9": "Sep",
+            "10": "Oct",
+            "11": "Nov",
+            "12": "Dic"
+        }
     }
 }

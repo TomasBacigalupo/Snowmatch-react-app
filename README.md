@@ -29,6 +29,10 @@ https://docs-minimals.vercel.app/introduction
 
 Identity verification (email / WhatsApp) is currently **non-blocking** so login can reach `/dashboard` without the “Validar identidad” wall. See [IDENTITY_VERIFICATION_README.md](./IDENTITY_VERIFICATION_README.md).
 
+## Admin clients acquisition
+
+Admin → Clientes shows acquisition KPIs (totals, new last 30 days, bookings/phone/contacted, by resort / signup source, first-bookings chart) from `GET /api/admin/users/acquisition`. List filter supports optional resort. Needs `snowmatch-api` with `users.created_at` / `users.signup_source` (ensured on write; no legacy backfill).
+
 ## 1.Install
 
 ### npm

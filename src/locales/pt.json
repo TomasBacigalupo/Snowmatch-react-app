@@ -4067,5 +4067,61 @@
                 "tabProfile": "Perfil"
             }
         }
+    },
+    "adminClients": {
+        "pageTitle": "Admin Clientes: Lista",
+        "heading": "Lista de clientes",
+        "dense": "Compacto",
+        "createClient": "Criar novo cliente",
+        "emptyState": "Aqui você verá os esquiadores que solicitam serviços no centro de esqui",
+        "declineDialogTitle": "Tem certeza de que deseja recusar?",
+        "deleteTooltip": "Excluir",
+        "filters": {
+            "clearResort": "Limpar",
+            "resortChip": "Estação: {{resort}}"
+        },
+        "table": {
+            "id": "Id",
+            "name": "Nome",
+            "phone": "Telefone",
+            "email": "Email",
+            "credits": "Créditos",
+            "contacted": "Contatado"
+        },
+        "summary": {
+            "total": "Alunos",
+            "newLast30Days": "Novos (30 dias)",
+            "withBooking": "Com reserva",
+            "withPhone": "Com telefone",
+            "contacted": "Contatados",
+            "topResorts": "Principais estações: {{list}}",
+            "bySource": "Origem: {{list}}",
+            "noneResort": "Sem estação",
+            "source": {
+                "google": "Google",
+                "apple": "Apple",
+                "admin": "Admin",
+                "password": "Email",
+                "unknown": "Desconhecido"
+            },
+            "chartTitle": "Primeiras reservas por mês",
+            "chartSeries": "Primeiras reservas",
+            "chartTooltip": "{{count}} primeiras reservas",
+            "loadError": "Não foi possível carregar as métricas de aquisição."
+        },
+        "months": {
+            "1": "Jan",
+            "2": "Fev",
+            "3": "Mar",
+            "4": "Abr",
+            "5": "Mai",
+            "6": "Jun",
+            "7": "Jul",
+            "8": "Ago",
+            "9": "Set",
+            "10": "Out",
+            "11": "Nov",
+            "12": "Dez"
+        }
     }
 }

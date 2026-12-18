@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 // @mui
@@ -9,10 +10,15 @@ import Image from '../../../components/Image';
 import MenuPopover from '../../../components/MenuPopover';
 import { IconButtonAnimate } from '../../../components/animate';
 import Iconify from 'src/components/Iconify';
+import { HEADER_NAV_ICON_BUTTON_SX, HEADER_NAV_ICON_SIZE } from '../../../components/headerNavIcon';
 
 // ----------------------------------------------------------------------
 
-export default function LanguagePopover() {
+LanguagePopover.propTypes = {
+  sx: PropTypes.object,
+};
+
+export default function LanguagePopover({ sx }) {
   const { allLang, currentLang, onChangeLang } = useLocales();
   const location = useLocation();
   const navigate = useNavigate();
@@ -63,13 +69,12 @@ export default function LanguagePopover() {
       <IconButtonAnimate
         onClick={handleOpen}
         sx={{
-          width: 40,
-          height: 40,
+          ...HEADER_NAV_ICON_BUTTON_SX,
           ...(open && { bgcolor: 'action.selected' }),
-          backgroundColor: ''
+          ...sx,
         }}
       >
-        <Iconify icon={"hugeicons:internet"} />
+        <Iconify icon="hugeicons:internet" width={HEADER_NAV_ICON_SIZE} height={HEADER_NAV_ICON_SIZE} />
       </IconButtonAnimate>
 
       <MenuPopover

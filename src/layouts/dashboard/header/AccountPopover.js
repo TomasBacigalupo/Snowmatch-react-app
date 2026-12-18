@@ -14,7 +14,7 @@ import useIsMountedRef from '../../../hooks/useIsMountedRef';
 import MyAvatar from '../../../components/MyAvatar';
 import MenuPopover from '../../../components/MenuPopover';
 import { IconButtonAnimate } from '../../../components/animate';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import { HEADER_NAV_ICON_BUTTON_SX, HEADER_NAV_ICON_SIZE } from '../../../components/headerNavIcon';
 import useLocales from 'src/hooks/useLocales';
 import { dispatch } from 'src/redux/store';
 import { updateUserPhoneAndName } from 'src/redux/slices/teachers';
@@ -71,7 +71,7 @@ const GUEST_MENU_OPTIONS = [
 
 // ----------------------------------------------------------------------
 
-export default function AccountPopover() {
+export default function AccountPopover({ sx }) {
   const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -234,7 +234,8 @@ export default function AccountPopover() {
       <IconButtonAnimate
         onClick={handleOpen}
         sx={{
-          p: 0,
+          ...(isAuthenticated ? { p: 0 } : HEADER_NAV_ICON_BUTTON_SX),
+          ...sx,
           ...(open && !isMobile && {
             '&:before': {
               zIndex: 1,
@@ -248,7 +249,9 @@ export default function AccountPopover() {
           }),
         }}
       >
-        {!isAuthenticated && <AccountCircleIcon sx={{ fontSize: 30 }} />}
+        {!isAuthenticated && (
+          <Iconify icon="hugeicons:user-circle-02" width={HEADER_NAV_ICON_SIZE} height={HEADER_NAV_ICON_SIZE} />
+        )}
         {isAuthenticated && <MyAvatar />}
       </IconButtonAnimate>
 

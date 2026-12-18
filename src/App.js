@@ -12,7 +12,6 @@ import ThemeColorPresets from './components/ThemeColorPresets';
 import ThemeLocalization from './components/ThemeLocalization';
 import MotionLazyContainer from './components/animate/MotionLazyContainer';
 import CompleteProfileModal from './components/CompleteProfileModal';
-import LegalDisclaimerModal from './components/LegalDisclaimerModal';
 import WhatsAppFloatButton from './components/WhatsAppFloatButton';
 import useCompleteProfile from './hooks/useCompleteProfile';
 import { RentalCartProvider } from './contexts/RentalCartContext';
@@ -28,7 +27,6 @@ function AppContent() {
       <ChartStyle />
       {/* <Settings /> */}
       <ScrollToTop />
-      <LegalDisclaimerModal />
       <Router />
       
       <CompleteProfileModal

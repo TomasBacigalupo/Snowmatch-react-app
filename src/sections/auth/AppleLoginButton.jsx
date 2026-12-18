@@ -19,15 +19,15 @@ export default function AppleLoginButton() {
                 maxWidth: 300,
                 mx: 'auto', // Centers the button
                 borderRadius: '50px', // Full border radius
-                color: theme => theme.palette.common.black, // Color del texto
-                borderColor: theme => theme.palette.common.black, // Borde del botón
+                color: 'text.primary',
+                borderColor: 'text.primary',
                 '&:hover': {
-                  backgroundColor: theme => theme.palette.common.black,
-                  color: theme => theme.palette.common.white, // Texto blanco en hover
-                  borderColor: theme => theme.palette.common.black, // Borde del botón
+                  backgroundColor: 'text.primary',
+                  color: 'background.paper',
+                  borderColor: 'text.primary',
                 },
               }}
-            startIcon={<AppleIcon color='black' />}
+            startIcon={<AppleIcon />}
             onClick={handleAppleLogin}
         >
             {translate('auth.continueWithApple')}

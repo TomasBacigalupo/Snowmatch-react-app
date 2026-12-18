@@ -644,7 +644,7 @@ const RegisterStepperForm = forwardRef(({ onStepChange, onNext, onBack, isSubmit
         <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
           Tu perfil ha sido configurado exitosamente. Ya puedes comenzar a recibir solicitudes de estudiantes.
         </Typography>
-        <Button variant="contained" href="/dashboard" sx={{ ':hover': { color: '#3399FF' } }}>
+        <Button variant="contained" href="/dashboard">
           Ir al Dashboard
         </Button>
       </Box>

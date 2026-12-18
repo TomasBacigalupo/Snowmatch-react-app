@@ -1,4 +1,5 @@
 import { alpha } from '@mui/material/styles';
+import { DARK_BRAND_PRIMARY } from '../utils/themeMode';
 
 // ----------------------------------------------------------------------
 
@@ -121,6 +122,8 @@ const palette = {
   dark: {
     ...COMMON,
     mode: 'dark',
+    primary: DARK_BRAND_PRIMARY,
+    divider: GREY[500_24],
     text: { primary: '#fff', secondary: GREY[500], disabled: GREY[600] },
     background: { paper: GREY[800], default: GREY[900], neutral: GREY[500_16] },
     action: { active: GREY[500], ...COMMON.action },

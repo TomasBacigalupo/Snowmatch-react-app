@@ -14,7 +14,7 @@ export default function Button(theme) {
         sizeLarge: {
           height: 48,
         },
-        // contained — quiet shadows (black primary should not glow)
+        // contained
         containedInherit: {
           color: theme.palette.grey[800],
           boxShadow: 'none',

@@ -1,5 +1,4 @@
 import PropTypes from 'prop-types';
-import { noCase } from 'change-case';
 import { useState } from 'react';
 // @mui
 import {
@@ -19,40 +18,47 @@ import {
 } from '@mui/material';
 // utils
 import { fToNow } from '../../../utils/formatTime';
-// _mock_
-import { _notifications } from '../../../_mock';
 // components
 import Iconify from '../../../components/Iconify';
 import Scrollbar from '../../../components/Scrollbar';
+import MenuPopover from '../../../components/MenuPopover';
 import { IconButtonAnimate } from '../../../components/animate';
+import { HEADER_NAV_ICON_BUTTON_SX, HEADER_NAV_ICON_SIZE } from '../../../components/headerNavIcon';
 import MobileHeader from 'src/components/MobileHeader';
 // redux
 import { useDispatch, useSelector } from '../../../redux/store';
 import { getNotifications, readNotifications } from 'src/redux/slices/notifications';
 // hooks
 import useAuth from '../../../hooks/useAuth';
+import useResponsive from '../../../hooks/useResponsive';
 import { useEffect } from 'react';
 import Logo from 'src/components/Logo';
 import useLocales from 'src/hooks/useLocales';
-import { color } from '@mui/system';
-
 
 // ----------------------------------------------------------------------
 
 export default function NotificationsPopover() {
-  const [open, setOpen] = useState(false);
+  const isDesktop = useResponsive('up', 'lg');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [popoverAnchor, setPopoverAnchor] = useState(null);
   const { translate } = useLocales();
   const { user } = useAuth();
   const dispatch = useDispatch();
   const { notifications } = useSelector(state => state.notifications);
   const totalUnread = notifications.filter((item) => item.unread === true).length;
+  const popoverOpen = Boolean(popoverAnchor);
 
-  const handleOpen = () => {
-    setOpen(true);
+  const handleOpen = (event) => {
+    if (isDesktop) {
+      setPopoverAnchor(event.currentTarget);
+      return;
+    }
+    setDrawerOpen(true);
   };
 
   const handleClose = () => {
-    setOpen(false);
+    setDrawerOpen(false);
+    setPopoverAnchor(null);
   };
 
   const handleMarkAllAsRead = () => {
@@ -63,28 +69,43 @@ export default function NotificationsPopover() {
     dispatch(getNotifications(user?.email));
   }, [dispatch, user?.email]);
 
+  useEffect(() => {
+    setDrawerOpen(false);
+    setPopoverAnchor(null);
+  }, [isDesktop]);
+
+  const renderMarkAllAsRead = () => (
+    totalUnread > 0 && (
+      <Tooltip title={translate('notifications.mark_all_read')}>
+        <IconButtonAnimate color="primary" onClick={handleMarkAllAsRead}>
+          <Iconify icon="eva:done-all-fill" width={20} height={20} />
+        </IconButtonAnimate>
+      </Tooltip>
+    )
+  );
+
   const renderEmptyState = () => (
     <Stack
       spacing={2}
       alignItems="center"
       justifyContent="center"
       sx={{
-        height: '100%',
-        py: 8,
+        height: isDesktop ? 'auto' : '100%',
+        py: isDesktop ? 5 : 8,
         px: 2
       }}
     >
       <Iconify
         icon="mdi:snowflake"
         sx={{
-          width: 80,
-          height: 80,
+          width: isDesktop ? 56 : 80,
+          height: isDesktop ? 56 : 80,
           color: 'primary.main',
           opacity: 0.3
         }}
       />
       <Box sx={{ textAlign: 'center' }}>
-        <Typography variant="h6" gutterBottom>
+        <Typography variant={isDesktop ? 'subtitle1' : 'h6'} gutterBottom>
           {translate('notifications.empty.title')}
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
@@ -94,93 +115,123 @@ export default function NotificationsPopover() {
     </Stack>
   );
 
+  const renderNotificationList = () => (
+    notifications.length > 0 ? (
+      <Scrollbar sx={{ height: isDesktop ? 360 : { xs: '100%', sm: 'auto' }, maxHeight: isDesktop ? 360 : undefined }}>
+        {totalUnread > 0 && (
+          <List
+            disablePadding
+            subheader={
+              <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
+                {translate('notifications.new_title')}
+              </ListSubheader>
+            }
+          >
+            {notifications.filter(n => n.unread).map((notification) => (
+              <NotificationItem key={notification.id} notification={notification} />
+            ))}
+          </List>
+        )}
+
+        {totalUnread < notifications.length && (
+          <List
+            disablePadding
+            subheader={
+              <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
+                {translate('notifications.old_title')}
+              </ListSubheader>
+            }
+          >
+            {notifications.filter(n => !n.unread).map((notification) => (
+              <NotificationItem key={notification.id} notification={notification} />
+            ))}
+          </List>
+        )}
+      </Scrollbar>
+    ) : (
+      renderEmptyState()
+    )
+  );
+
   return (
     <>
-      <Badge badgeContent={totalUnread} color="error">
-      <Iconify onClick={handleOpen} icon="hugeicons:notification-02" width={26} height={26} />
-      </Badge>
-
-      <SwipeableDrawer
-        anchor="right"
-        open={open}
-        onClose={handleClose}
-        onOpen={handleOpen}
-        disableSwipeToOpen={false}
-        ModalProps={{
-          keepMounted: true,
-        }}
-        PaperProps={{
-          sx: {
-            height: '100%',
-            maxHeight: '100%',
-            paddingTop: 'env(safe-area-inset-bottom)',
-            paddingBottom: 'env(safe-area-inset-bottom)',
-            width: '100vw',
-            maxWidth: '100%',
-          },
+      <IconButtonAnimate
+        onClick={handleOpen}
+        aria-label={translate('notifications.title')}
+        sx={{
+          ...HEADER_NAV_ICON_BUTTON_SX,
+          ...(popoverOpen && { bgcolor: 'action.selected' }),
         }}
       >
-        <MobileHeader
-          onBack={handleClose}
-          title={translate("notifications.title")}
-          action={
-            totalUnread > 0 && (
-              <Tooltip title={translate("notifications.mark_all_read")}>
-                <IconButtonAnimate color="primary" onClick={handleMarkAllAsRead}>
-                  <Iconify icon="eva:done-all-fill" width={20} height={20} />
-                </IconButtonAnimate>
-              </Tooltip>
-            )
-          }
-        />
+        <Badge badgeContent={totalUnread} color="error">
+          <Iconify icon="hugeicons:notification-02" width={HEADER_NAV_ICON_SIZE} height={HEADER_NAV_ICON_SIZE} />
+        </Badge>
+      </IconButtonAnimate>
 
-        <Box
-          sx={{
-            width: '100vw',
-            maxWidth: '100%',
-            height: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'auto',
+      {isDesktop ? (
+        <MenuPopover
+          open={popoverOpen}
+          anchorEl={popoverAnchor}
+          onClose={handleClose}
+          sx={{ width: 360, p: 0, mt: 1.5, ml: 0.75 }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', py: 2, px: 2.5 }}>
+            <Box sx={{ flexGrow: 1 }}>
+              <Typography variant="subtitle1">{translate('notifications.title')}</Typography>
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                {totalUnread > 0
+                  ? translate('notifications.new_notifications', { totalUnread })
+                  : translate('notifications.no_new_title')}
+              </Typography>
+            </Box>
+            {renderMarkAllAsRead()}
+          </Box>
+
+          <Divider sx={{ borderStyle: 'dashed' }} />
+
+          {renderNotificationList()}
+        </MenuPopover>
+      ) : (
+        <SwipeableDrawer
+          anchor="right"
+          open={drawerOpen}
+          onClose={handleClose}
+          onOpen={() => setDrawerOpen(true)}
+          disableSwipeToOpen={false}
+          ModalProps={{
+            keepMounted: true,
+          }}
+          PaperProps={{
+            sx: {
+              height: '100%',
+              maxHeight: '100%',
+              paddingTop: 'env(safe-area-inset-bottom)',
+              paddingBottom: 'env(safe-area-inset-bottom)',
+              width: '100vw',
+              maxWidth: '100%',
+            },
           }}
         >
-          {notifications.length > 0 ? (
-            <Scrollbar sx={{ height: { xs: '100%', sm: 'auto' } }}>
-              {totalUnread > 0 && (
-                <List
-                  disablePadding
-                  subheader={
-                    <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
-                      {translate("notifications.new_title")}
-                    </ListSubheader>
-                  }
-                >
-                  {notifications.filter(n => n.unread).map((notification) => (
-                    <NotificationItem key={notification.id} notification={notification} />
-                  ))}
-                </List>
-              )}
+          <MobileHeader
+            onBack={handleClose}
+            title={translate('notifications.title')}
+            action={renderMarkAllAsRead()}
+          />
 
-              {totalUnread < notifications.length && (
-                <List
-                  disablePadding
-                  subheader={
-                    <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
-                      {translate("notifications.old_title")}
-                    </ListSubheader>
-                  }
-                >
-                  {notifications.filter(n => !n.unread).map((notification) => (
-                    <NotificationItem key={notification.id} notification={notification} />
-                  ))}
-                </List>
-              )}
-            </Scrollbar>
-          ) : (
-            renderEmptyState()
-          )}
-        </Box>
-      </SwipeableDrawer>
+          <Box
+            sx={{
+              width: '100vw',
+              maxWidth: '100%',
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'auto',
+            }}
+          >
+            {renderNotificationList()}
+          </Box>
+        </SwipeableDrawer>
+      )}
     </>
   );
 }

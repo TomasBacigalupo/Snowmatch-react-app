@@ -11,9 +11,10 @@ import TypingIndicator from './TypingIndicator';
 ChatMessageList.propTypes = {
   conversation: PropTypes.object.isRequired,
   conversationKey: PropTypes.string,
+  monitor: PropTypes.bool,
 };
 
-export default function ChatMessageList({ conversation, conversationKey }) {
+export default function ChatMessageList({ conversation, conversationKey, monitor = false }) {
   const scrollRef = useRef(null);
   const simpleBarRef = useRef(null);
   const bottomRef = useRef(null);
@@ -57,7 +58,7 @@ export default function ChatMessageList({ conversation, conversationKey }) {
     setTimeout(scrollMessagesToBottom, 50);
   }, [conversation.messages]);
 
-  const imagesLightbox = conversation.messages
+  const imagesLightbox = (conversation.messages || [])
     .filter((messages) => messages.contentType === 'image')
     .map((messages) => messages.body);
 
@@ -73,18 +74,20 @@ export default function ChatMessageList({ conversation, conversationKey }) {
         scrollableNodeProps={{ ref: scrollRef }} 
         sx={{ p: 3, height: 1 }}
         ref={simpleBarRef}
+        data-testid={monitor ? 'admin-chat-messages' : undefined}
       >
-        {conversation?.messages?.map((message) => (
+        {(conversation?.messages || []).map((message) => (
           <ChatMessageItem
             key={message.id}
             message={message}
             conversation={conversation}
             onOpenLightbox={handleOpenLightbox}
+            monitor={monitor}
           />
         ))}
         
         {/* Typing Indicator */}
-        <TypingIndicator conversationKey={conversationKey} />
+        {!monitor && <TypingIndicator conversationKey={conversationKey} />}
         
         <div ref={bottomRef} style={{ height: '1px' }} />
       </Scrollbar>

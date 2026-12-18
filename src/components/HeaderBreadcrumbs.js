@@ -2,39 +2,33 @@ import isString from 'lodash/isString';
 import PropTypes from 'prop-types';
 // @mui
 import { Box, Typography, Link } from '@mui/material';
-//
-import Breadcrumbs from './Breadcrumbs';
 
 // ----------------------------------------------------------------------
 
 HeaderBreadcrumbs.propTypes = {
-  links: PropTypes.array,
   action: PropTypes.node,
   heading: PropTypes.string.isRequired,
   moreLink: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
   sx: PropTypes.object,
 };
 
-export default function HeaderBreadcrumbs({ links, action, heading, moreLink = '' || [], sx, ...other }) {
+export default function HeaderBreadcrumbs({ action, heading, moreLink = '', sx }) {
+  const extraLinks = isString(moreLink) ? (moreLink ? [moreLink] : []) : (moreLink || []).filter(Boolean);
+
   return (
-    <Box sx={{ mb: 5, ...sx }}>
+    <Box sx={{ mb: 3, ...sx }}>
       <Box sx={{ display: 'flex', alignItems: 'center' }}>
         <Box sx={{ flexGrow: 1 }}>
-          <Typography component="h1" variant="h4" gutterBottom>
+          <Typography component="h1" variant="h4">
             {heading}
           </Typography>
-          {links  && <Breadcrumbs links={links} {...other} />}
         </Box>
         {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
       </Box>
 
-      <Box sx={{ mt: 2 }}>
-        {isString(moreLink) ? (
-          <Link href={moreLink} target="_blank" rel="noopener" variant="body2">
-            {moreLink}
-          </Link>
-        ) : (
-          moreLink.map((href) => (
+      {extraLinks.length > 0 && (
+        <Box sx={{ mt: 2 }}>
+          {extraLinks.map((href) => (
             <Link
               noWrap
               key={href}
@@ -46,9 +40,9 @@ export default function HeaderBreadcrumbs({ links, action, heading, moreLink = '
             >
               {href}
             </Link>
-          ))
-        )}
-      </Box>
+          ))}
+        </Box>
+      )}
     </Box>
   );
 }

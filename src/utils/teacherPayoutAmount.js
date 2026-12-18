@@ -321,7 +321,7 @@ export function calcPendingMemberPayoutFromHoursByLevel(rows, levelPrices) {
     if (!Number.isFinite(level)) {
       return total;
     }
-    const levelKey = level >= 3 ? '3+' : String(level);
+    const levelKey = getTeacherLevelPriceKey(level);
     const prices = levelPrices?.[levelKey];
     if (!prices) {
       return total;

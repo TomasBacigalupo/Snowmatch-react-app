@@ -62,7 +62,7 @@ export const colorPresets = [
 
   {
     name: 'designer',
-    // Snowmatch black / slate (admin product look)
+    // Black chrome; Snowmatch blue stays on the logo
     lighter: '#f1f5f9',
     light: '#94a3b8',
     main: '#000000',
@@ -91,6 +91,6 @@ const PRESET_BY_KEY = {
 };
 
 export default function getColorPresets(presetsKey) {
-  // Match defaultSettings.themeColorPresets ('designer'), not colorPresets[0] (palette primary = green).
+  // Match defaultSettings.themeColorPresets ('designer').
   return PRESET_BY_KEY[presetsKey] ?? designerPreset;
 }

@@ -17,7 +17,6 @@ import { useDispatch, useSelector } from 'src/redux/store';
 import { getVideos } from 'src/redux/slices/video';
 import { AnalyticsCurrentSubject, AnalyticsUserProgress } from 'src/sections/@dashboard/general/analytics';
 import Markdown from 'src/components/Markdown';
-import Breadcrumbs from 'src/components/Breadcrumbs';
 import ReactPlayer from 'react-player';
 import useAuth from 'src/hooks/useAuth';
 

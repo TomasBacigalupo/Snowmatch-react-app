@@ -6,6 +6,7 @@ import { Avatar, Box, Typography } from '@mui/material';
 // components
 import Image from '../../../components/Image';
 import useAuth from 'src/hooks/useAuth';
+import { monitorSpeakerSide, participantAvatarSrc, participantDisplayName } from '../../../utils/adminUserChats';
 
 // Helper function to parse dates as UTC
 const parseUTCDate = (dateString) => {
@@ -53,43 +54,42 @@ ChatMessageItem.propTypes = {
   message: PropTypes.object.isRequired,
   conversation: PropTypes.object.isRequired,
   onOpenLightbox: PropTypes.func,
+  monitor: PropTypes.bool,
 };
 
-export default function ChatMessageItem({ message, conversation, onOpenLightbox }) {
+export default function ChatMessageItem({ message, conversation, onOpenLightbox, monitor = false }) {
   const {user} = useAuth();
-  console.log('user', {user});
-  const sender = conversation.participants.find((participant) => participant.id === message.senderId);
-  const senderDetails =
-    message.senderId == user.id
-      ? { type: 'me' }
-      : { avatar: sender?.avatar, name: sender?.name };
+  const sender = (conversation.participants || []).find((participant) => String(participant.id) === String(message.senderId));
+  const senderName = participantDisplayName(sender) !== '—' ? participantDisplayName(sender) : sender?.name;
+  const senderAvatar = participantAvatarSrc(sender);
 
-  const isMe = senderDetails.type === 'me';
+  const isMine = !monitor && message.senderId == user.id;
+  const isRight = monitor ? monitorSpeakerSide(message, conversation) === 'right' : isMine;
   const isImage = message.contentType === 'image';
-  const firstName = senderDetails.name && senderDetails.name.split(' ')[0];
+  const firstName = senderName && String(senderName).split(' ')[0];
 
   return (
     <RootStyle>
       <Box
         sx={{
           display: 'flex',
-          ...(isMe && {
+          ...(isRight && {
             ml: 'auto',
           }),
         }}
       >
-        {senderDetails.type !== 'me' && (
-          <Avatar alt={senderDetails.name} src={senderDetails.avatar} sx={{ width: 32, height: 32, mr: 2 }} />
+        {!isRight && (
+          <Avatar alt={senderName} src={senderAvatar} sx={{ width: 32, height: 32, mr: 2 }} />
         )}
 
         <div>
           <InfoStyle
             variant="caption"
             sx={{
-              ...(isMe && { justifyContent: 'flex-end' }),
+              ...(isRight && { justifyContent: 'flex-end' }),
             }}
           >
-            {!isMe && `${firstName},`}&nbsp;
+            {(!isRight || monitor) && firstName ? `${firstName}, ` : ''}
             {formatDistanceToNowStrict(parseUTCDate(message.createdAt), {
               addSuffix: true,
             })}
@@ -97,7 +97,10 @@ export default function ChatMessageItem({ message, conversation, onOpenLightbox 
 
           <ContentStyle
             sx={{
-              ...(isMe && { color: 'grey.800', bgcolor: 'black' }),
+              ...(isRight && {
+                color: 'grey.800',
+                bgcolor: monitor ? 'info.main' : 'black',
+              }),
               ...(isImage && { p: 0 }),
             }}
           >
@@ -109,10 +112,16 @@ export default function ChatMessageItem({ message, conversation, onOpenLightbox 
                 sx={{ borderRadius: 1, cursor: 'pointer', '&:hover': { opacity: 0.8 } }}
               />
             ) : (
-              <Typography variant="body2" color={isMe ? 'white' : 'black'}>{message.body}</Typography>
+              <Typography variant="body2" sx={{ color: isRight ? 'common.white' : 'text.primary' }}>
+                {message.body}
+              </Typography>
             )}
           </ContentStyle>
         </div>
+
+        {isRight && monitor && (
+          <Avatar alt={senderName} src={senderAvatar} sx={{ width: 32, height: 32, ml: 2 }} />
+        )}
       </Box>
     </RootStyle>
   );

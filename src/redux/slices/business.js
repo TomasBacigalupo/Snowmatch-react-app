@@ -325,6 +325,25 @@ export function fireTeacher(teacher) {
         } catch (error) {
             dispatch(slice.actions.hasError(error));
             dispatch(slice.actions.closeFireModal());
+            throw error;
+        }
+    };
+}
+
+export function rejectBusinessRequest(teacher) {
+    return async (dispatch, getState) => {
+        dispatch(slice.actions.startLoadingModal());
+        const businessId = getState().business.managedBusinessId;
+        try {
+            if (businessId == null) {
+                throw new Error('No managed business selected');
+            }
+            await axios.delete(`/api/admin/business/${businessId}/requests/${teacher?.id}`);
+            dispatch(slice.actions.hasSuccess('adminSchoolMembers.reject.success'));
+            reloadManagedBusinessLists(dispatch, getState);
+        } catch (error) {
+            dispatch(slice.actions.hasError(error));
+            throw error;
         }
     };
 }

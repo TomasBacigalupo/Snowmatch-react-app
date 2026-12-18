@@ -6,9 +6,12 @@ import useAuth from '../hooks/useAuth';
 import useLocales from '../hooks/useLocales';
 import { PATH_EL_COLORADO_DECK } from '../routes/paths';
 import { SNOWMATCH_BOOKING_WHATSAPP_PHONE } from '../utils/snowmatchWhatsApp';
+import { shouldShowWhatsAppFloatButton } from '../utils/whatsAppFloatButton';
 
 const WHATSAPP_URL = `https://wa.me/${SNOWMATCH_BOOKING_WHATSAPP_PHONE}`;
 const SUPPORT_URL = 'https://blog.snowmatch.pro/soporte/';
+const WHATSAPP_GREEN = '#25D366';
+const WHATSAPP_GREEN_HOVER = '#1ebe57';
 
 export default function WhatsAppFloatButton() {
   const { pathname } = useLocation();
@@ -66,6 +69,10 @@ export default function WhatsAppFloatButton() {
     );
   }
 
+  if (!shouldShowWhatsAppFloatButton(pathname)) {
+    return null;
+  }
+
   return (
     <Box sx={floatPositionSx}>
       <Tooltip title="WhatsApp">
@@ -75,15 +82,27 @@ export default function WhatsAppFloatButton() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Contact us on WhatsApp"
+          color="default"
           size="large"
           sx={{
-            bgcolor: '#25D366',
+            width: 56,
+            height: 56,
+            bgcolor: WHATSAPP_GREEN,
             color: '#fff',
-            boxShadow: 6,
-            '&:hover': { bgcolor: '#20bd5a' },
+            boxShadow: '0 8px 24px rgba(37, 211, 102, 0.45)',
+            transition: 'transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease',
+            '&:hover': {
+              bgcolor: WHATSAPP_GREEN_HOVER,
+              boxShadow: '0 12px 28px rgba(37, 211, 102, 0.55)',
+              transform: 'translateY(-2px)',
+            },
+            '&:active': {
+              transform: 'translateY(0)',
+              boxShadow: '0 6px 16px rgba(37, 211, 102, 0.4)',
+            },
           }}
         >
-          <Iconify icon="logos:whatsapp-icon" width={32} />
+          <Iconify icon="mdi:whatsapp" width={30} sx={{ color: '#fff' }} />
         </Fab>
       </Tooltip>
     </Box>

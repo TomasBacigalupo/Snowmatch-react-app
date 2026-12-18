@@ -49,7 +49,7 @@ export default function TableHeadCustom({
     <TableHead sx={sx}>
       <TableRow>
         {showCheckbox && (
-          <TableCell padding="checkbox" sx={{ width: 48 }}>
+          <TableCell padding="checkbox" sx={{ width: 52, overflow: 'visible' }}>
             <Checkbox
               indeterminate={numSelected > 0 && numSelected < rowCount}
               checked={rowCount > 0 && numSelected === rowCount}

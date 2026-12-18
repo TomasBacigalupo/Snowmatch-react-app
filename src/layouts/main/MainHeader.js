@@ -17,6 +17,7 @@ import MenuMobile from './MenuMobile';
 import navConfig from './MenuConfig';
 import AccountPopover from '../dashboard/header/AccountPopover';
 import LanguagePopover from '../dashboard/header/LanguagePopover';
+import ThemeModeToggle from '../../components/ThemeModeToggle';
 import useLocales from 'src/hooks/useLocales';
 import HoverButton from 'src/components/HoverButton';
 import Iconify from 'src/components/Iconify';
@@ -145,8 +146,9 @@ export default function MainHeader() {
               {translate('schoolPlatform.nav.signIn')}
             </Button>
 
-            <LanguagePopover />
-            <AccountPopover />
+            <ThemeModeToggle sx={{ color: 'inherit' }} />
+            <LanguagePopover sx={{ color: 'inherit' }} />
+            <AccountPopover sx={{ color: 'inherit' }} />
           </Container>
         </ToolbarStyle>
         {isOffset && <ToolbarShadowStyle />}
@@ -327,6 +329,7 @@ export default function MainHeader() {
             </HoverButton>
           )}
 
+          <ThemeModeToggle />
           <LanguagePopover />
           <AccountPopover />
         </Container>

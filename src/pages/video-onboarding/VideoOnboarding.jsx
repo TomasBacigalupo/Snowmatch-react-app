@@ -442,7 +442,7 @@ const VideoOnboarding = forwardRef(({ onStepChange, onNext, onBack, isSubmitting
         <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
           {translate('videoOnboarding.completion.message')}
         </Typography>
-        <Button variant="contained" href="/dashboard" sx={{ ':hover': { color: '#3399FF' } }}>
+        <Button variant="contained" href="/dashboard">
           {translate('videoOnboarding.completion.goToDashboard')}
         </Button>
       </Box>

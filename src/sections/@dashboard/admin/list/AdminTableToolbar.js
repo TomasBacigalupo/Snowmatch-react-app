@@ -16,8 +16,8 @@ import {
   Badge,
 } from '@mui/material';
 import {
-  ADMIN_BOOKING_RESORT_FILTER_OPTIONS,
   formatAdminBookingResortLabel,
+  getNamedAdminBookingResortFilterOptions,
 } from 'src/utils/adminBookingResortOptions';
 import { TEACHER_QUICK_CHIPS } from 'src/utils/teacherQuickChips';
 // components
@@ -65,6 +65,8 @@ AdminTableToolbar.propTypes = {
   filterTeacherId: PropTypes.string,
   filterStudentId: PropTypes.string,
   filterResort: PropTypes.string,
+  filterContacted: PropTypes.string,
+  filterHasBooking: PropTypes.string,
   filterSortBy: PropTypes.string,
   onFilterName: PropTypes.func,
   onFilterRole: PropTypes.func,
@@ -74,6 +76,8 @@ AdminTableToolbar.propTypes = {
   onFilterTeacherId: PropTypes.func,
   onFilterStudentId: PropTypes.func,
   onFilterResort: PropTypes.func,
+  onFilterContacted: PropTypes.func,
+  onFilterHasBooking: PropTypes.func,
   onFilterSortBy: PropTypes.func,
   onFilterDate: PropTypes.func,
   optionsRole: PropTypes.arrayOf(PropTypes.string),
@@ -97,6 +101,8 @@ AdminTableToolbar.propTypes = {
   showRentalDateRange: PropTypes.bool,
   filterRentalDateRange: PropTypes.array,
   onFilterRentalDateRange: PropTypes.func,
+  /** Clients list: contacted / booking selects. */
+  showClientFilters: PropTypes.bool,
 };
 
 export default function AdminTableToolbar({
@@ -108,6 +114,8 @@ export default function AdminTableToolbar({
   filterTeacherId,
   filterStudentId,
   filterResort,
+  filterContacted = '',
+  filterHasBooking = '',
   filterSortBy,
   filterDate,
   onFilterName,
@@ -118,6 +126,8 @@ export default function AdminTableToolbar({
   onFilterTeacherId,
   onFilterStudentId,
   onFilterResort,
+  onFilterContacted,
+  onFilterHasBooking,
   onFilterSortBy,
   optionsRole,
   optionsSortBy,
@@ -134,6 +144,7 @@ export default function AdminTableToolbar({
   showStudentId = true,
   showSearchAdmin = true,
   showResort = true,
+  showClientFilters = false,
   showSortBy = false,
   lockResort = null,
   onFilterDate = null,
@@ -199,15 +210,37 @@ export default function AdminTableToolbar({
           onDelete: () => onFilterTeacherId?.(''),
         });
       }
-    } else if (showResort && filterResort && !lockResort) {
-      chips.push({
-        key: 'resort',
-        label: t('adminClients.filters.resortChip', {
-          resort: formatAdminBookingResortLabel(filterResort, t),
-          defaultValue: formatAdminBookingResortLabel(filterResort, t),
-        }),
-        onDelete: () => onFilterResort?.({ target: { value: '' } }),
-      });
+    } else {
+      if (showResort && filterResort && !lockResort) {
+        chips.push({
+          key: 'resort',
+          label: t('adminClients.filters.resortChip', {
+            resort: formatAdminBookingResortLabel(filterResort, t),
+            defaultValue: formatAdminBookingResortLabel(filterResort, t),
+          }),
+          onDelete: () => onFilterResort?.({ target: { value: '' } }),
+        });
+      }
+      if (showClientFilters && filterContacted) {
+        chips.push({
+          key: 'contacted',
+          label:
+            filterContacted === 'true'
+              ? t('adminClients.filters.contacted')
+              : t('adminClients.filters.notContacted'),
+          onDelete: () => onFilterContacted?.({ target: { value: '' } }),
+        });
+      }
+      if (showClientFilters && filterHasBooking) {
+        chips.push({
+          key: 'hasBooking',
+          label:
+            filterHasBooking === 'true'
+              ? t('adminClients.filters.withBooking')
+              : t('adminClients.filters.withoutBooking'),
+          onDelete: () => onFilterHasBooking?.({ target: { value: '' } }),
+        });
+      }
     }
     return chips;
   }, [
@@ -216,7 +249,10 @@ export default function AdminTableToolbar({
     filterStudentId,
     filterTeacherId,
     filterResort,
+    filterContacted,
+    filterHasBooking,
     showResort,
+    showClientFilters,
     lockResort,
     hideInstructorFilters,
     selectedTeacher,
@@ -224,12 +260,16 @@ export default function AdminTableToolbar({
     onFilterStudentId,
     onFilterTeacherId,
     onFilterResort,
+    onFilterContacted,
+    onFilterHasBooking,
     t,
   ]);
 
   const clearExtraFilters = () => {
     if (!bookings) {
       onFilterResort?.({ target: { value: '' } });
+      onFilterContacted?.({ target: { value: '' } });
+      onFilterHasBooking?.({ target: { value: '' } });
       return;
     }
     onFilterName?.('');
@@ -271,6 +311,9 @@ export default function AdminTableToolbar({
           pb: bookings ? 0 : 2,
           px: bookings ? 0 : 3,
           alignItems: 'center',
+          width: bookings ? '100%' : undefined,
+          maxWidth: bookings ? '100%' : undefined,
+          justifyContent: bookings ? 'space-between' : undefined,
         }}
       >
         {onFilterDate && (
@@ -379,7 +422,9 @@ export default function AdminTableToolbar({
             value={lockResort || filterResort || ''}
             onChange={onFilterResort}
             disabled={Boolean(lockResort)}
+            InputLabelProps={{ shrink: true }}
             SelectProps={{
+              displayEmpty: true,
               MenuProps: { sx: { '& .MuiPaper-root': { maxHeight: 260 } } },
             }}
             sx={{ ...fieldSx, textTransform: 'capitalize' }}
@@ -389,10 +434,7 @@ export default function AdminTableToolbar({
                 {t('adminReview.filters.allResorts')}
               </MenuItem>
             )}
-            {(lockResort
-              ? ADMIN_BOOKING_RESORT_FILTER_OPTIONS.filter((option) => option.value === lockResort)
-              : ADMIN_BOOKING_RESORT_FILTER_OPTIONS
-            ).map((option) => (
+            {getNamedAdminBookingResortFilterOptions(lockResort).map((option) => (
               <MenuItem
                 key={option.value}
                 value={option.value}
@@ -402,6 +444,60 @@ export default function AdminTableToolbar({
               </MenuItem>
             ))}
           </TextField>
+        )}
+
+        {showClientFilters && (
+          <>
+            <TextField
+              fullWidth
+              select
+              size="small"
+              label={t('adminClients.filters.contact')}
+              value={filterContacted || ''}
+              onChange={onFilterContacted}
+              InputLabelProps={{ shrink: true }}
+              SelectProps={{
+                displayEmpty: true,
+                MenuProps: { sx: { '& .MuiPaper-root': { maxHeight: 260 } } },
+              }}
+              sx={fieldSx}
+            >
+              <MenuItem value="" sx={{ ...menuItemSx, color: 'text.secondary' }}>
+                {t('adminClients.filters.allContact')}
+              </MenuItem>
+              <MenuItem value="true" sx={menuItemSx}>
+                {t('adminClients.filters.contacted')}
+              </MenuItem>
+              <MenuItem value="false" sx={menuItemSx}>
+                {t('adminClients.filters.notContacted')}
+              </MenuItem>
+            </TextField>
+
+            <TextField
+              fullWidth
+              select
+              size="small"
+              label={t('adminClients.filters.bookings')}
+              value={filterHasBooking || ''}
+              onChange={onFilterHasBooking}
+              InputLabelProps={{ shrink: true }}
+              SelectProps={{
+                displayEmpty: true,
+                MenuProps: { sx: { '& .MuiPaper-root': { maxHeight: 260 } } },
+              }}
+              sx={fieldSx}
+            >
+              <MenuItem value="" sx={{ ...menuItemSx, color: 'text.secondary' }}>
+                {t('adminClients.filters.allBookings')}
+              </MenuItem>
+              <MenuItem value="true" sx={menuItemSx}>
+                {t('adminClients.filters.withBooking')}
+              </MenuItem>
+              <MenuItem value="false" sx={menuItemSx}>
+                {t('adminClients.filters.withoutBooking')}
+              </MenuItem>
+            </TextField>
+          </>
         )}
 
         {!bookings && showName && (

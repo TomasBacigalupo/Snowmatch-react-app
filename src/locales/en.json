@@ -1,4 +1,8 @@
 {
+    "themeMode": {
+        "switchToDark": "Switch to dark mode",
+        "switchToLight": "Switch to light mode"
+    },
     "mainHeader": {
         "nuestroEquipo": "Our team"
     },
@@ -718,6 +722,7 @@
         "today": "Today",
         "lesson bookings": "Lesson bookings",
         "equipment bookings": "Equipment rentals",
+        "lesson reviews": "Reviews",
         "school_teachers": "School teachers",
         "pending_teachers": "Pending teachers",
         "my_teachers": "My teachers",
@@ -743,7 +748,7 @@
         "firstHalf": "Days 1–15",
         "secondHalf": "Days 16–end",
         "fullSeason": "Full season",
-        "chartTitle": "Total lesson hours",
+        "chartTitle": "Lesson hours by month",
         "chartSubtitle": "Assigned {{assigned}} h · Required {{required}} h",
         "chartCategory": "Selected dates",
         "months": {
@@ -777,26 +782,75 @@
     },
     "adminSchoolMembers": {
         "title": "School Members",
-        "heading": "Manage school members",
+        "heading": "School members",
         "breadcrumbDashboard": "Dashboard",
         "breadcrumbAdmin": "Admin",
         "breadcrumbPage": "School members",
         "teachersFound": "teachers found",
         "searchPlaceholder": "Search by name or email",
+        "allResorts": "All resorts",
+        "allLevels": "All levels",
+        "level": "Level",
+        "resort": "Resort",
+        "authorizedYes": "Authorized",
+        "authorizedNo": "Pending",
+        "dense": "Dense",
+        "emptyMembers": "There are no instructors on the school roster yet.",
+        "emptyPending": "There are no pending requests.",
+        "emptyFiltered": "No instructors match those filters.",
+        "summary": {
+            "total": "Instructors",
+            "pending": "Pending",
+            "authorized": "Authorized",
+            "unauthorized": "Unauthorized"
+        },
         "tabs": {
             "members": "Current members",
             "pending": "Pending requests"
         },
+        "table": {
+            "instructor": "Instructor",
+            "resorts": "Resorts",
+            "level": "Level",
+            "phone": "Phone",
+            "authorized": "Authorized"
+        },
+        "menu": {
+            "viewDetails": "View details",
+            "events": "Calendar",
+            "wapp": "WhatsApp",
+            "approve": "Approve",
+            "reject": "Reject",
+            "remove": "Remove from school"
+        },
         "addMember": {
-            "button": "Add member",
-            "title": "Add school member",
-            "description": "Search for a platform user with role TEACHER and add them to the school.",
-            "searchLabel": "Teacher",
+            "button": "Add instructor",
+            "title": "Add instructor to the school",
+            "description": "Search for an instructor and add them to the school roster.",
+            "searchLabel": "Instructor",
             "searchPlaceholder": "Search by name or email",
             "noTeachers": "No teachers found",
             "cancel": "Cancel",
             "confirm": "Add to school",
             "success": "Teacher added to the school"
+        },
+        "remove": {
+            "title": "Remove {{name}} from the school?",
+            "message": "{{name}} will leave the school roster. You can add them again later.",
+            "confirm": "Remove from school",
+            "success": "Instructor removed from the school"
+        },
+        "approve": {
+            "title": "Approve {{name}}?",
+            "message": "{{name}} will join the school roster.",
+            "confirm": "Approve",
+            "success": "Request approved"
+        },
+        "reject": {
+            "title": "Reject {{name}}'s request?",
+            "message": "{{name}}'s request will be removed and they will not join the school.",
+            "confirm": "Reject",
+            "success": "Request rejected"
         }
     },
     "adminReview": {
@@ -882,6 +936,38 @@
             "save": "Save",
             "uploadImageError": "Could not upload image: {{message}}",
             "saveError": "Could not save changes"
+        },
+        "summary": {
+            "total": "Instructors",
+            "newLast30Days": "New (30 days)",
+            "pending": "Pending",
+            "authorized": "Authorized",
+            "withLessons": "With lessons",
+            "topResorts": "Top resorts: {{list}}",
+            "byLevel": "Levels: {{list}}",
+            "level": "L{{level}}",
+            "levelUnknown": "No level",
+            "declinedHint": "{{count}} declined",
+            "availableHint": "{{count}} available",
+            "noneResort": "No resort",
+            "chartTitle": "First lessons by month",
+            "chartSeries": "First lessons",
+            "chartTooltip": "{{count}} first lessons",
+            "loadError": "Could not load instructor metrics."
+        },
+        "months": {
+            "1": "Jan",
+            "2": "Feb",
+            "3": "Mar",
+            "4": "Apr",
+            "5": "May",
+            "6": "Jun",
+            "7": "Jul",
+            "8": "Aug",
+            "9": "Sep",
+            "10": "Oct",
+            "11": "Nov",
+            "12": "Dec"
         }
     },
     "adminUserChats": {
@@ -889,9 +975,24 @@
         "descriptionAll": "All user chat threads, newest first (read-only).",
         "descriptionResort": "User chat threads at {{resort}}, newest first (read-only).",
         "empty": "No conversations found.",
+        "hideBookings": "Hide bookings",
+        "loadError": "Could not load conversations.",
         "loadMore": "Load more",
         "loading": "Loading…",
+        "noMessages": "No messages",
         "photoPreview": "Photo",
+        "readOnly": "Monitoring view. Messages cannot be sent from here.",
+        "retry": "Retry",
+        "searchEmpty": "No conversations match this search.",
+        "searchPlaceholder": "Search by name, email, message, or ID",
+        "selectConversation": "Select a conversation to view the thread.",
+        "showBookings": "Show bookings",
+        "showingCount": "{{shown}} of {{total}}",
+        "roles": {
+            "instructor": "Instructor",
+            "other": "User",
+            "student": "Student"
+        },
         "table": {
             "activity": "Activity",
             "id": "ID",
@@ -904,6 +1005,20 @@
             "student": "Student",
             "empty": "No bookings between these users.",
             "participantsLoading": "Loading participants…"
+        },
+        "teacher": {
+            "viewDetails": "View instructor profile"
+        }
+    },
+    "adminTeacherCertificates": {
+        "title": "Certificates",
+        "empty": "This instructor has not uploaded certificates yet.",
+        "loadError": "Could not load certificates.",
+        "states": {
+            "pending": "In review",
+            "verified": "Verified",
+            "rejected": "Rejected",
+            "unknown": "No status"
         }
     },
     "adminUserCalendars": {
@@ -1213,6 +1328,7 @@
         "dashboard": "Dashboard",
         "admin": "Admin",
         "resort": "Ski resort",
+        "association": "Association",
         "save": "Save",
         "saving": "Saving…",
         "saveSuccess": "Rates saved.",
@@ -1261,8 +1377,8 @@
         },
         "showStats": "Show stats",
         "tabs": {
-            "bookings": "Bookings",
-            "openBookings": "Open bookings"
+            "bookings": "Assigned",
+            "openBookings": "Pending"
         },
         "filters": {
             "date": "Date",
@@ -1512,7 +1628,7 @@
         "empty": {
             "title": "Here you can view and manage booking requests that occur at your ski resort"
         },
-        "mobilePendingHint": "Open bookings: open this page on desktop to assign or cancel.",
+        "mobilePendingHint": "Pending: open this page on desktop to assign or cancel.",
         "declineDialog": {
             "title": "Are you sure you want to decline?"
         },
@@ -1599,6 +1715,13 @@
             "addStudentConfirm": "Add to roster",
             "assignTeacher": "Assign instructor",
             "namedOfHeadcount": "{{named}} of {{total}} with details",
+            "capacityTotal": "{{count}} students",
+            "capacityTotalOne": "1 student",
+            "decreaseAdults": "Decrease adults",
+            "increaseAdults": "Increase adults",
+            "decreaseChildren": "Decrease children",
+            "increaseChildren": "Increase children",
+            "headcountBelowNamed": "Capacity cannot be below the {{named}} students with details.",
             "headcountSaved": "Student count updated.",
             "headcountError": "Could not update student count.",
             "save": "Save",
@@ -1931,6 +2054,7 @@
                 "createANewClient": "Create a new Client",
                 "editClient": "Edit Client",
                 "level": "Level",
+                "FIRST_TIME": "First time",
                 "NEVER_EVER": "Never ever",
                 "BEGINNER": "Beginner",
                 "INTERMEDIATE": "Intermediate",
@@ -3892,6 +4016,31 @@
             }
         }
     },
+    "adminReviews": {
+        "pageTitle": "Admin Reviews: List",
+        "heading": "Reviews",
+        "description": "All student ratings of instructors, newest first.",
+        "searchPlaceholder": "Search by student, instructor, email, or comment",
+        "empty": "There are no reviews yet.",
+        "searchEmpty": "No reviews match these filters.",
+        "loadError": "Could not load reviews.",
+        "filters": {
+            "stars": "Stars",
+            "allStars": "All",
+            "starsValue": "{{count}} stars",
+            "resort": "Resort",
+            "allResorts": "All resorts"
+        },
+        "table": {
+            "date": "Date",
+            "stars": "Stars",
+            "comment": "Comment",
+            "student": "Student",
+            "instructor": "Instructor",
+            "booking": "Booking",
+            "resort": "Resort"
+        }
+    },
     "adminClients": {
         "pageTitle": "Admin Clients: List",
         "heading": "Clients list",
@@ -3902,7 +4051,15 @@
         "deleteTooltip": "Delete",
         "filters": {
             "clearResort": "Clear",
-            "resortChip": "Resort: {{resort}}"
+            "resortChip": "Resort: {{resort}}",
+            "contact": "Contact",
+            "allContact": "All",
+            "contacted": "Contacted",
+            "notContacted": "Not contacted",
+            "bookings": "Bookings",
+            "allBookings": "All",
+            "withBooking": "With booking",
+            "withoutBooking": "No booking"
         },
         "table": {
             "id": "Id",
@@ -3910,6 +4067,7 @@
             "phone": "Phone",
             "email": "Email",
             "credits": "Credits",
+            "level": "Level",
             "contacted": "Contacted"
         },
         "summary": {

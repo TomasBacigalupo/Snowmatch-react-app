@@ -136,7 +136,7 @@ export default function AccountSocialLinks({ myProfile }) {
           />
 
 
-          <LoadingButton type="submit" variant="contained" loading={isSubmitting} sx={{':hover':{color:'#3399FF'}}}>
+          <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
             {translate("accountSocialLinks.saveChanges")}
           </LoadingButton>
         </Stack>

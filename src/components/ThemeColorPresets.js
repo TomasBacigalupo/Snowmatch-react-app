@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { alpha, ThemeProvider, createTheme, useTheme } from '@mui/material/styles';
 // hooks
 import useSettings from '../hooks/useSettings';
+import { resolvePrimaryColor } from '../utils/themeMode';
 //
 import componentsOverride from '../theme/overrides';
 
@@ -15,22 +16,23 @@ ThemeColorPresets.propTypes = {
 
 export default function ThemeColorPresets({ children }) {
   const defaultTheme = useTheme();
-  const { setColor } = useSettings();
+  const { setColor, themeMode } = useSettings();
 
-  const themeOptions = useMemo(
-    () => ({
+  const themeOptions = useMemo(() => {
+    const primary = resolvePrimaryColor(setColor, themeMode || defaultTheme.palette.mode);
+
+    return {
       ...defaultTheme,
       palette: {
         ...defaultTheme.palette,
-        primary: setColor,
+        primary,
       },
       customShadows: {
         ...defaultTheme.customShadows,
-        primary: `0 8px 16px 0 ${alpha(setColor.main, 0.24)}`,
+        primary: `0 8px 16px 0 ${alpha(primary.main, 0.24)}`,
       },
-    }),
-    [setColor, defaultTheme]
-  );
+    };
+  }, [setColor, themeMode, defaultTheme]);
 
   const theme = createTheme(themeOptions);
   theme.components = componentsOverride(theme);

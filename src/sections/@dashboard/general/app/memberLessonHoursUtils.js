@@ -1,6 +1,14 @@
 export const DEFAULT_YEAR = 2026;
 export const DEFAULT_RESORT = 'CERRO_CATEDRAL';
 export const TOP_TEACHERS_CHART_LIMIT = 12;
+export const SNOWMATCH_BLUE = '#3399FF';
+
+export function getLessonHoursSeriesColors(theme) {
+  return {
+    assigned: theme.palette.primary.main,
+    required: SNOWMATCH_BLUE,
+  };
+}
 
 /** Calendar months in the Southern ski season (1-indexed): June–October. */
 export const SEASON_MONTHS = [6, 7, 8, 9, 10];
@@ -208,4 +216,69 @@ export function computeBookingsHoursTotals(bookings = []) {
     }),
     { assigned: 0, required: 0, total: 0 }
   );
+}
+
+function toDate(value) {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** Inclusive `YYYY-MM` keys between two dates. */
+export function listYearMonthsBetween(start, end) {
+  const from = toDate(start);
+  const to = toDate(end);
+  if (!from || !to) return [];
+
+  let year = from.getFullYear();
+  let month = from.getMonth();
+  const endYear = to.getFullYear();
+  const endMonth = to.getMonth();
+  if (year > endYear || (year === endYear && month > endMonth)) return [];
+
+  const months = [];
+  while (year < endYear || (year === endYear && month <= endMonth)) {
+    months.push(`${year}-${String(month + 1).padStart(2, '0')}`);
+    month += 1;
+    if (month > 11) {
+      month = 0;
+      year += 1;
+    }
+  }
+  return months;
+}
+
+const SEASON_MONTH_I18N_KEYS = {
+  6: 'jun',
+  7: 'jul',
+  8: 'aug',
+  9: 'sep',
+  10: 'oct',
+};
+
+export function formatYearMonthShortLabel(yearMonth, t) {
+  const monthNumber = Number(String(yearMonth || '').slice(5, 7));
+  const key = SEASON_MONTH_I18N_KEYS[monthNumber];
+  if (key && typeof t === 'function') {
+    return t(`adminSchoolMemberLessons.months.${key}`);
+  }
+  return yearMonth || '';
+}
+
+/** Sum filtered teachers' monthly assigned/required hours onto the range's month axis. */
+export function aggregateMemberLessonHoursByMonth(teachers = [], monthKeys = []) {
+  const byMonth = new Map(
+    monthKeys.map((month) => [month, { month, assigned: 0, required: 0 }])
+  );
+
+  teachers.forEach((row) => {
+    (Array.isArray(row?.months) ? row.months : []).forEach((bucket) => {
+      const current = byMonth.get(bucket?.month);
+      if (!current) return;
+      current.assigned += Number(bucket.assignedHours || 0);
+      current.required += Number(bucket.requiredHours || 0);
+    });
+  });
+
+  return monthKeys.map((month) => byMonth.get(month));
 }

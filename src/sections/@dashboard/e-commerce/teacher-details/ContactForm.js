@@ -207,7 +207,7 @@ export default function ContactForm({ teacher, onCancel, cellphone }) {
         {translate("conversation.cancel")}
         </Button>
 
-        <LoadingButton type="submit" variant="contained" loading={isSubmitting} sx={{':hover':{color:'#3399FF'}}}>
+        <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
         {translate("conversation.contact")}
         </LoadingButton>
       </DialogActions>

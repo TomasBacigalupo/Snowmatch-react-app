@@ -182,6 +182,7 @@ export const PATH_DASHBOARD = {
     bookings: path(ROOTS_DASHBOARD, '/admin/bookings'),
     bookingNew: path(ROOTS_DASHBOARD, '/admin/bookings/new'),
     bookingsEquipos: path(ROOTS_DASHBOARD, '/admin/bookings/equipos'),
+    bookingsReviews: path(ROOTS_DASHBOARD, '/admin/bookings/reviews'),
     financial: path(ROOTS_DASHBOARD, '/admin/financial'),
     financialDetail: (category) => path(ROOTS_DASHBOARD, `/admin/financial/${category}`),
     payouts: path(ROOTS_DASHBOARD, '/admin/payouts'),

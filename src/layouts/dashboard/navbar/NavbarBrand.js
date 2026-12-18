@@ -14,7 +14,72 @@ import {
   isResortAdminNavLoading,
 } from '../../../utils/resortAdminBranding';
 
-// ----------------------------------------------------------------------
+// snowmatch.png is 2000x800 with the blue wordmark in bbox (227, 289, 1774, 511)
+const WORDMARK = {
+  src: '/logo/snowmatch.png',
+  imageWidth: 2000,
+  imageHeight: 800,
+  contentX: 227,
+  contentY: 289,
+  contentWidth: 1547,
+  contentHeight: 222,
+};
+
+// SNOWMATCH_5.png is 801x800 with the blue mark in bbox (108, 276, 691, 526)
+const MARK = {
+  src: '/logo/SNOWMATCH_5.png',
+  imageWidth: 801,
+  imageHeight: 800,
+  contentX: 108,
+  contentY: 276,
+  contentWidth: 583,
+  contentHeight: 250,
+};
+
+function CroppedLogo({ asset, width, height, alt }) {
+  return (
+    <Box
+      sx={{
+        py: 1,
+        display: 'flex',
+        alignItems: 'center',
+        flexShrink: 0,
+      }}
+    >
+      <Box
+        sx={{
+          width,
+          height,
+          overflow: 'hidden',
+          position: 'relative',
+          flexShrink: 0,
+        }}
+      >
+        <Box
+          component="img"
+          src={asset.src}
+          alt={alt}
+          sx={{
+            position: 'absolute',
+            width: `${(asset.imageWidth / asset.contentWidth) * 100}%`,
+            height: `${(asset.imageHeight / asset.contentHeight) * 100}%`,
+            left: `${(-asset.contentX / asset.contentWidth) * 100}%`,
+            top: `${(-asset.contentY / asset.contentHeight) * 100}%`,
+            maxWidth: 'none',
+            display: 'block',
+          }}
+        />
+      </Box>
+    </Box>
+  );
+}
+
+CroppedLogo.propTypes = {
+  asset: PropTypes.object.isRequired,
+  width: PropTypes.number.isRequired,
+  height: PropTypes.number.isRequired,
+  alt: PropTypes.string.isRequired,
+};
 
 NavbarBrand.propTypes = {
   isCollapse: PropTypes.bool,
@@ -39,7 +104,8 @@ export default function NavbarBrand({ isCollapse }) {
       component={RouterLink}
       to={PATH_DASHBOARD.root}
       sx={{
-        display: 'block',
+        display: 'flex',
+        justifyContent: 'center',
         width: 1,
         minWidth: 0,
         ...(isCollapse && { width: 'auto' }),
@@ -48,64 +114,46 @@ export default function NavbarBrand({ isCollapse }) {
       <Stack
         direction="row"
         alignItems="center"
+        justifyContent="center"
         spacing={1}
         sx={{
           minWidth: 0,
-          ...(isCollapse && { justifyContent: 'center' }),
         }}
       >
-        <Box
-          component="img"
-          src="/logo/logo_single.svg"
-          alt="Snowmatch"
-          sx={{
-            width: 28,
-            height: 28,
-            flexShrink: 0,
-            display: 'block',
-          }}
-        />
+        {isCollapse ? (
+          <CroppedLogo asset={MARK} width={28} height={14} alt="Snowmatch" />
+        ) : (
+          <CroppedLogo
+            asset={WORDMARK}
+            width={showSchool ? 112 : 156}
+            height={showSchool ? 16 : 22}
+            alt="Snowmatch"
+          />
+        )}
 
-        {!isCollapse && (
+        {!isCollapse && showSchool && (
           <>
+            <Divider
+              orientation="vertical"
+              flexItem
+              sx={{
+                borderColor: 'grey.400',
+                my: 0.5,
+              }}
+            />
             <Typography
               variant="subtitle1"
               noWrap
               sx={{
-                fontWeight: 700,
+                fontWeight: 500,
                 color: 'text.primary',
-                letterSpacing: '-0.02em',
+                letterSpacing: '-0.01em',
                 lineHeight: 1.2,
+                minWidth: 0,
               }}
             >
-              snowmatch
+              {resortLabel}
             </Typography>
-
-            {showSchool && (
-              <>
-                <Divider
-                  orientation="vertical"
-                  flexItem
-                  sx={{
-                    borderColor: 'grey.400',
-                    my: 0.5,
-                  }}
-                />
-                <Typography
-                  variant="subtitle1"
-                  noWrap
-                  sx={{
-                    fontWeight: 500,
-                    color: '#1B5E20',
-                    letterSpacing: '-0.01em',
-                    lineHeight: 1.2,
-                    minWidth: 0,
-                  }}
-                >
-                  {resortLabel}
-                </Typography>
-              </>
-            )}
           </>
         )}
       </Stack>

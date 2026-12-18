@@ -273,19 +273,19 @@ export default function InstructorCertificateDetailsDrawer({
           </Box>
         )}
 
-        {submission ? (
+        {submission && (onVerify || onReject) ? (
           <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ pt: 2, mt: 'auto' }}>
-            {submission.state !== 'REJECTED' ? (
-              <Button color="error" disabled={reviewing} onClick={() => onReject?.(submission)}>
+            {onReject && submission.state !== 'REJECTED' ? (
+              <Button color="error" disabled={reviewing} onClick={() => onReject(submission)}>
                 Rechazar
               </Button>
             ) : null}
-            {submission.state !== 'VERIFIED' ? (
+            {onVerify && submission.state !== 'VERIFIED' ? (
               <Button
                 color="success"
                 variant="contained"
                 disabled={reviewing}
-                onClick={() => onVerify?.(submission)}
+                onClick={() => onVerify(submission)}
               >
                 Verificar
               </Button>

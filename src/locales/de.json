@@ -1,7 +1,65 @@
 {
+    "menu": {
+        "lesson reviews": "Bewertungen"
+    },
+    "themeMode": {
+        "switchToDark": "Zum dunklen Modus wechseln",
+        "switchToLight": "Zum hellen Modus wechseln"
+    },
     "demo": {
         "title": "German",
         "introduction": "Lorem Ipsum ist einfach Dummy-Text der Druck- und Satzindustrie. Lorem Ipsum ist seit dem 16. Jahrhundert der Standard-Dummy-Text der Branche, als ein unbekannter Drucker eine Galeere vom Typ nahm und sie zu einem Musterbuch verschlüsselte. Es hat nicht nur fünf Jahrhunderte überlebt, sondern auch den Sprung in den elektronischen Satz, der im Wesentlichen unverändert geblieben ist. Es wurde in den 1960er Jahren mit der Veröffentlichung von Letraset-Blättern mit Lorem Ipsum-Passagen und in jüngerer Zeit mit Desktop-Publishing-Software wie Aldus PageMaker einschließlich Versionen von Lorem Ipsum populär gemacht."
+    },
+    "adminUserChats": {
+        "backToList": "Zurück zur Liste",
+        "descriptionAll": "Alle Chat-Verläufe zwischen Nutzern, neueste zuerst (nur Lesen).",
+        "descriptionResort": "Chat-Verläufe zwischen Nutzern in {{resort}}, neueste zuerst (nur Lesen).",
+        "empty": "Keine Unterhaltungen gefunden.",
+        "hideBookings": "Buchungen ausblenden",
+        "loadError": "Unterhaltungen konnten nicht geladen werden.",
+        "loadMore": "Mehr laden",
+        "loading": "Laden…",
+        "noMessages": "Keine Nachrichten",
+        "photoPreview": "Foto",
+        "readOnly": "Monitoring-Ansicht. Von hier können keine Nachrichten gesendet werden.",
+        "retry": "Erneut versuchen",
+        "searchEmpty": "Keine Unterhaltung entspricht dieser Suche.",
+        "searchPlaceholder": "Suche nach Name, E-Mail, Nachricht oder ID",
+        "selectConversation": "Wähle eine Unterhaltung, um den Verlauf zu sehen.",
+        "showBookings": "Buchungen anzeigen",
+        "showingCount": "{{shown}} von {{total}}",
+        "roles": {
+            "instructor": "Lehrer",
+            "other": "Nutzer",
+            "student": "Schüler"
+        },
+        "table": {
+            "activity": "Aktivität",
+            "id": "ID",
+            "lastMessage": "Letzte Nachricht",
+            "participants": "Teilnehmer"
+        },
+        "bookings": {
+            "title": "Gemeinsame Buchungen",
+            "instructor": "Lehrer",
+            "student": "Schüler",
+            "empty": "Keine Buchungen zwischen diesen Nutzern.",
+            "participantsLoading": "Teilnehmer werden geladen…"
+        },
+        "teacher": {
+            "viewDetails": "Lehrerprofil ansehen"
+        }
+    },
+    "adminTeacherCertificates": {
+        "title": "Zertifikate",
+        "empty": "Dieser Lehrer hat noch keine Zertifikate hochgeladen.",
+        "loadError": "Zertifikate konnten nicht geladen werden.",
+        "states": {
+            "pending": "In Prüfung",
+            "verified": "Bestätigt",
+            "rejected": "Abgelehnt",
+            "unknown": "Kein Status"
+        }
     },
     "adminTeacherPayRates": {
         "pageTitle": "Lehrer-Zahlungstarife",
@@ -9,12 +67,38 @@
         "dashboard": "Dashboard",
         "admin": "Admin",
         "resort": "Skigebiet",
+        "association": "Verband",
         "save": "Speichern",
         "saving": "Speichern…",
         "saveSuccess": "Tarife gespeichert.",
         "saveError": "Tarife konnten nicht gespeichert werden.",
         "loadError": "Tarife konnten nicht geladen werden.",
         "invalidAmounts": "Prüfe, dass alle Beträge gültige Zahlen sind (≥ 0)."
+    },
+    "adminReviews": {
+        "pageTitle": "Admin Bewertungen: Liste",
+        "heading": "Bewertungen",
+        "description": "Alle Schülerbewertungen von Lehrern, neueste zuerst.",
+        "searchPlaceholder": "Suche nach Schüler, Lehrer, E-Mail oder Kommentar",
+        "empty": "Es gibt noch keine Bewertungen.",
+        "searchEmpty": "Keine Bewertungen entsprechen diesen Filtern.",
+        "loadError": "Bewertungen konnten nicht geladen werden.",
+        "filters": {
+            "stars": "Sterne",
+            "allStars": "Alle",
+            "starsValue": "{{count}} Sterne",
+            "resort": "Resort",
+            "allResorts": "Alle Resorts"
+        },
+        "table": {
+            "date": "Datum",
+            "stars": "Sterne",
+            "comment": "Kommentar",
+            "student": "Schüler",
+            "instructor": "Lehrer",
+            "booking": "Buchung",
+            "resort": "Resort"
+        }
     },
     "adminClients": {
         "pageTitle": "Admin Kunden: Liste",
@@ -26,7 +110,15 @@
         "deleteTooltip": "Löschen",
         "filters": {
             "clearResort": "Löschen",
-            "resortChip": "Resort: {{resort}}"
+            "resortChip": "Resort: {{resort}}",
+            "contact": "Kontakt",
+            "allContact": "Alle",
+            "contacted": "Kontaktiert",
+            "notContacted": "Nicht kontaktiert",
+            "bookings": "Buchungen",
+            "allBookings": "Alle",
+            "withBooking": "Mit Buchung",
+            "withoutBooking": "Ohne Buchung"
         },
         "table": {
             "id": "Id",
@@ -34,6 +126,7 @@
             "phone": "Telefon",
             "email": "Email",
             "credits": "Credits",
+            "level": "Niveau",
             "contacted": "Kontaktiert"
         },
         "summary": {

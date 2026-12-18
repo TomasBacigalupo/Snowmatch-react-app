@@ -4,9 +4,11 @@ import axios from '../../utils/axios';
 const initialState = {
   isLoading: false,
   submissionsLoading: false,
+  summaryLoading: false,
   error: null,
   requirements: [],
   submissions: [],
+  summary: null,
 };
 
 export const fetchResortCertificateRequirements = createAsyncThunk(
@@ -48,6 +50,22 @@ export const updateResortCertificateRequirement = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(
         typeof error === 'string' ? error : error?.message || 'Error updating requirement'
+      );
+    }
+  }
+);
+
+export const fetchResortCertificateSummary = createAsyncThunk(
+  'resortCertificates/fetchSummary',
+  async ({ resort } = {}, { rejectWithValue }) => {
+    try {
+      const response = await axios.get('/api/admin/resort-certificates/summary', {
+        params: { resort },
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        typeof error === 'string' ? error : error?.message || 'Error loading certificate KPIs'
       );
     }
   }
@@ -121,6 +139,18 @@ const slice = createSlice({
       })
       .addCase(fetchResortCertificateRequirements.rejected, (state, action) => {
         state.isLoading = false;
+        state.error = action.payload || 'Error';
+      })
+      .addCase(fetchResortCertificateSummary.pending, (state) => {
+        state.summaryLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchResortCertificateSummary.fulfilled, (state, action) => {
+        state.summaryLoading = false;
+        state.summary = action.payload || null;
+      })
+      .addCase(fetchResortCertificateSummary.rejected, (state, action) => {
+        state.summaryLoading = false;
         state.error = action.payload || 'Error';
       })
       .addCase(fetchInstructorCertificateSubmissions.pending, (state) => {

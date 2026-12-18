@@ -8,6 +8,7 @@ import { Box, Card, Typography, Stack, Select, MenuItem, FormControl, InputLabel
 import { fNumber } from '../../../../utils/formatNumber';
 // components
 import Iconify from '../../../../components/Iconify';
+import { SNOWMATCH_BLUE } from './memberLessonHoursUtils';
 
 // ----------------------------------------------------------------------
 
@@ -18,8 +19,8 @@ const IconWrapperStyle = styled('div')(({ theme }) => ({
   borderRadius: '50%',
   alignItems: 'center',
   justifyContent: 'center',
-  color: theme.palette.success.main,
-  backgroundColor: alpha(theme.palette.success.main, 0.16),
+  color: theme.palette.primary.main,
+  backgroundColor: alpha(theme.palette.primary.main, 0.08),
 }));
 
 // ----------------------------------------------------------------------
@@ -103,7 +104,7 @@ export default function BookedHoursChart({ events = [], isLoading = false }) {
       sparkline: { enabled: false },
       toolbar: { show: false },
     },
-    colors: [theme.palette.primary.main, theme.palette.secondary.main],
+    colors: [SNOWMATCH_BLUE, theme.palette.primary.main],
     plotOptions: { 
       bar: { 
         columnWidth: '60%', 
@@ -214,7 +215,7 @@ export default function BookedHoursChart({ events = [], isLoading = false }) {
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             Referidas
           </Typography>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600, color: theme.palette.primary.main }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600, color: SNOWMATCH_BLUE }}>
             {fNumber(chartData.totalReferred)}h
           </Typography>
         </Box>
@@ -222,7 +223,7 @@ export default function BookedHoursChart({ events = [], isLoading = false }) {
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             Asignadas
           </Typography>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600, color: theme.palette.secondary.main }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600, color: theme.palette.primary.main }}>
             {fNumber(chartData.totalAssigned)}h
           </Typography>
         </Box>

@@ -7,9 +7,10 @@ import { TableRow, TableCell } from '@mui/material';
 TableEmptyRows.propTypes = {
   emptyRows: PropTypes.number,
   height: PropTypes.number,
+  colSpan: PropTypes.number,
 };
 
-export default function TableEmptyRows({ emptyRows, height }) {
+export default function TableEmptyRows({ emptyRows, height, colSpan = 9 }) {
   if (!emptyRows) {
     return null;
   }
@@ -22,7 +23,7 @@ export default function TableEmptyRows({ emptyRows, height }) {
         }),
       }}
     >
-      <TableCell colSpan={9} />
+      <TableCell colSpan={colSpan} />
     </TableRow>
   );
 }

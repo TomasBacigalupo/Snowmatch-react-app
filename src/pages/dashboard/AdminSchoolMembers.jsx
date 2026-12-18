@@ -1,46 +1,70 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import {
   Autocomplete,
+  Box,
   Button,
+  Card,
   Container,
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
+  FormControl,
+  FormControlLabel,
   InputAdornment,
+  InputLabel,
+  MenuItem,
+  Select,
+  Skeleton,
   Stack,
+  Switch,
   Tab,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TablePagination,
+  TableRow,
   Tabs,
   TextField,
   Typography,
 } from '@mui/material';
 import { LoadingButton } from '@mui/lab';
 import { useSnackbar } from 'notistack';
-import Iconify from '../../components/Iconify';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import Iconify from '../../components/Iconify';
 import Page from '../../components/Page';
-import HeaderBreadcrumbs from '../../components/HeaderBreadcrumbs';
 import LoadingScreen from '../../components/LoadingScreen';
+import Scrollbar from '../../components/Scrollbar';
+import Hidden from '../../components/LegacyHidden';
 import { DialogAnimate } from '../../components/animate';
-import { FormProvider } from '../../components/hook-form';
-import useSettings from '../../hooks/useSettings';
+import { TableHeadCustom, TableNoData } from '../../components/table';
 import useAuth from '../../hooks/useAuth';
+import useTable from '../../hooks/useTable';
 import { PATH_DASHBOARD } from '../../routes/paths';
 import { useDispatch, useSelector } from '../../redux/store';
 import {
-  filterTeachers,
+  fireTeacher,
   getAdminBusinessMembers,
   getAdminBusinessPending,
   hireTeacher,
+  rejectBusinessRequest,
   setManagedBusinessId,
 } from '../../redux/slices/business';
 import { getTeachers } from '../../redux/slices/admin';
+import TeacherDetailsDrawer from '../../sections/@dashboard/admin/list/TeacherDetailsDrawer';
+import SchoolMembersSummary from '../../sections/@dashboard/admin/list/SchoolMembersSummary';
+import SchoolMemberTableRow from '../../sections/@dashboard/admin/list/SchoolMemberTableRow';
+import SchoolMemberTableCard from '../../sections/@dashboard/admin/list/SchoolMemberTableCard';
+import { formatAdminBookingResortLabel } from '../../utils/adminBookingResortOptions';
 import {
-  PendingTeacherList,
-  ShopFilterSidebar,
-  TeacherTagFiltered,
-} from '../../sections/@dashboard/e-commerce/shop';
+  collectSchoolMemberLevels,
+  collectSchoolMemberResorts,
+  countSchoolMemberKpis,
+  filterSchoolMembers,
+  getSchoolMemberDisplayName,
+} from '../../utils/schoolMembers';
 
 const SCHOOL_BUSINESS_ID = 13;
 
@@ -50,156 +74,117 @@ const getTeacherLabel = (teacher) => {
   return teacher.email ? `${name} (${teacher.email})` : name;
 };
 
-const DEFAULT_FILTERS = {
-  rating: '',
-  gender: [],
-  category: [],
-  discipline: [],
-  language: [],
-  from: undefined,
-  to: undefined,
-  resort: '',
-};
-
-function checkOverlap(event, filter) {
-  const filterFrom = new Date(filter.from.getFullYear(), filter.from.getMonth(), filter.from.getDate());
-  const filterTo = new Date(filter.to.getFullYear(), filter.to.getMonth(), filter.to.getDate());
-  const temp1 = event.start.split('-');
-  const eventFrom = new Date(temp1[0], temp1[1], temp1[2].split('T')[0]);
-  eventFrom.setMonth(eventFrom.getMonth() - 1);
-  const temp2 = event.end.split('-');
-  const eventTo = new Date(temp2[0], temp2[1], temp2[2].split('T')[0]);
-  eventTo.setMonth(eventTo.getMonth() - 1);
-
-  if (filterFrom >= eventFrom && filterTo <= eventTo) {
-    return true;
-  }
-  return false;
-}
-
-function applyFilter(teachers, sortBy, filters) {
-  const safeFilters = filters || DEFAULT_FILTERS;
-
-  if (safeFilters.from && safeFilters.to) {
-    teachers = teachers.filter((teacher) => !teacher.events?.some((event) => checkOverlap(event, safeFilters)));
-  }
-
-  if (safeFilters.gender.length > 0) {
-    teachers = teachers.filter((teacher) =>
-      safeFilters.gender.includes(teacher.gender === 'M' ? 'Male' : teacher.gender === 'F' ? 'Female' : '')
-    );
-  }
-
-  if (safeFilters.category.length > 0) {
-    teachers = teachers.filter((teacher) =>
-      teacher.disciplines?.some((discipline) => safeFilters.category.includes(discipline))
-    );
-  }
-
-  if (safeFilters.language.length > 0) {
-    teachers = teachers.filter((teacher) =>
-      teacher.speaks?.some((language) => safeFilters.language.includes(language))
-    );
-  }
-
-  if (safeFilters.resort) {
-    teachers = teachers.filter((teacher) => teacher.resorts?.includes(safeFilters.resort));
-  }
-
-  if (safeFilters.rating) {
-    teachers = teachers.filter((teacher) => {
-      const convertRating = (value) => {
-        if (value === 'up4Star') return 4;
-        if (value === 'up3Star') return 3;
-        if (value === 'up2Star') return 2;
-        return 1;
-      };
-      return teacher.stars >= convertRating(safeFilters.rating);
-    });
-  }
-
-  return teachers;
+function errorMessage(error) {
+  if (!error) return '';
+  if (typeof error === 'string') return error;
+  return String(error?.message || error);
 }
 
 export default function AdminSchoolMembers() {
   const { t } = useTranslation();
-  const { themeStretch } = useSettings();
   const { isAdmin, isInitialized } = useAuth();
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
-  const [tab, setTab] = useState('members');
-  const [openFilter, setOpenFilter] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const { members, pending, sortBy, filters, isLoading } = useSelector((state) => state.business);
+  const { members, pending, isLoading } = useSelector((state) => state.business);
   const { teachers: teacherSearchResults, isLoading: isSearchingTeachers } = useSelector((state) => state.admin);
-  const safeFilters = filters || DEFAULT_FILTERS;
-  const isPending = tab === 'pending';
-  const sourceTeachers = isPending ? pending : members;
+
+  const {
+    dense,
+    page,
+    rowsPerPage,
+    setPage,
+    onChangeDense,
+    onChangeRowsPerPage,
+  } = useTable({ defaultRowsPerPage: 10, defaultOrderBy: 'name' });
+
+  const [tab, setTab] = useState('members');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterResort, setFilterResort] = useState('');
+  const [filterLevel, setFilterLevel] = useState('');
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [selectedTeacher, setSelectedTeacher] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [teacherSearch, setTeacherSearch] = useState('');
-  const [selectedTeacher, setSelectedTeacher] = useState(null);
+  const [teacherToAdd, setTeacherToAdd] = useState(null);
   const [isAdding, setIsAdding] = useState(false);
-  const filteredTeachers = useMemo(() => {
-    let result = applyFilter(sourceTeachers, sortBy, safeFilters);
-    if (searchQuery.trim()) {
-      const query = searchQuery.trim().toLowerCase();
-      result = result.filter((teacher) => {
-        const fullName = `${teacher.name || ''} ${teacher.lastname || ''}`.toLowerCase();
-        return fullName.includes(query) || teacher.email?.toLowerCase().includes(query);
-      });
-    }
-    return result;
-  }, [sourceTeachers, sortBy, safeFilters, searchQuery]);
+  const [confirmAction, setConfirmAction] = useState(null);
+  const [isConfirming, setIsConfirming] = useState(false);
 
-  const defaultValues = useMemo(
-    () => ({
-      rating: safeFilters.rating,
-      gender: safeFilters.gender,
-      category: safeFilters.category,
-      discipline: safeFilters.discipline,
-      language: safeFilters.language,
-      from: safeFilters.from,
-      to: safeFilters.to,
-      resort: safeFilters.resort,
-    }),
-    [safeFilters]
+  const isPending = tab === 'pending';
+  const sourceTeachers = isPending ? pending : members;
+
+  const filteredTeachers = useMemo(
+    () =>
+      filterSchoolMembers(sourceTeachers, {
+        search: searchQuery,
+        resort: filterResort,
+        level: filterLevel,
+      }),
+    [sourceTeachers, searchQuery, filterResort, filterLevel]
   );
 
-  const methods = useForm({ defaultValues });
-  const { reset, watch, setValue } = methods;
-  const values = watch();
+  const pagedTeachers = useMemo(() => {
+    const start = page * rowsPerPage;
+    return filteredTeachers.slice(start, start + rowsPerPage);
+  }, [filteredTeachers, page, rowsPerPage]);
 
-  const isDefault =
-    !searchQuery.trim() &&
-    !values.rating &&
-    (values.gender?.length ?? 0) === 0 &&
-    (values.category?.length ?? 0) === 0 &&
-    (values.discipline?.length ?? 0) === 0 &&
-    (values.language?.length ?? 0) === 0 &&
-    (!values.from || !values.to) &&
-    !values.resort;
+  const kpis = useMemo(() => countSchoolMemberKpis(members, pending), [members, pending]);
+  const resortOptions = useMemo(
+    () => collectSchoolMemberResorts([...(members || []), ...(pending || [])]),
+    [members, pending]
+  );
+  const levelOptions = useMemo(
+    () => collectSchoolMemberLevels([...(members || []), ...(pending || [])]),
+    [members, pending]
+  );
+
+  const tableHead = useMemo(
+    () => [
+      { id: 'instructor', label: t('adminSchoolMembers.table.instructor'), align: 'left' },
+      { id: 'resorts', label: t('adminSchoolMembers.table.resorts'), align: 'left' },
+      { id: 'level', label: t('adminSchoolMembers.table.level'), align: 'left' },
+      { id: 'phone', label: t('adminSchoolMembers.table.phone'), align: 'left' },
+      { id: 'authorized', label: t('adminSchoolMembers.table.authorized'), align: 'center' },
+    ],
+    [t]
+  );
+
+  const memberIds = useMemo(() => new Set((members || []).map((member) => member.id)), [members]);
+  const addableTeachers = useMemo(
+    () => (teacherSearchResults || []).filter((teacher) => !memberIds.has(teacher.id)),
+    [teacherSearchResults, memberIds]
+  );
+
+  const showSkeleton = !hasLoaded || (isLoading && !(sourceTeachers || []).length);
+  const hasFilters = Boolean(searchQuery.trim() || filterResort || filterLevel);
+  const isNotFound = !showSkeleton && filteredTeachers.length === 0;
+  const emptyTitle = hasFilters
+    ? t('adminSchoolMembers.emptyFiltered')
+    : isPending
+      ? t('adminSchoolMembers.emptyPending')
+      : t('adminSchoolMembers.emptyMembers');
+
+  const loadLists = async () => {
+    await Promise.all([
+      dispatch(getAdminBusinessMembers(SCHOOL_BUSINESS_ID)),
+      dispatch(getAdminBusinessPending(SCHOOL_BUSINESS_ID)),
+    ]);
+    setHasLoaded(true);
+  };
 
   useEffect(() => {
     if (!isInitialized || !isAdmin) return undefined;
 
     dispatch(setManagedBusinessId(SCHOOL_BUSINESS_ID));
-    dispatch(getAdminBusinessMembers(SCHOOL_BUSINESS_ID));
-    dispatch(getAdminBusinessPending(SCHOOL_BUSINESS_ID));
+    loadLists();
 
     return () => {
       dispatch(setManagedBusinessId(null));
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, isAdmin, isInitialized]);
-
-  // Subscribe to form changes instead of depending on watch()'s new object every render,
-  // which re-dispatched filterTeachers in a loop and made the add-teacher modal blink.
-  useEffect(() => {
-    const subscription = watch((formValues) => {
-      dispatch(filterTeachers(formValues));
-    });
-    return () => subscription.unsubscribe();
-  }, [dispatch, watch]);
 
   useEffect(() => {
     if (!addDialogOpen) return undefined;
@@ -209,11 +194,9 @@ export default function AdminSchoolMembers() {
     return () => clearTimeout(timer);
   }, [addDialogOpen, teacherSearch, dispatch]);
 
-  const memberIds = useMemo(() => new Set((members || []).map((member) => member.id)), [members]);
-  const addableTeachers = useMemo(
-    () => (teacherSearchResults || []).filter((teacher) => !memberIds.has(teacher.id)),
-    [teacherSearchResults, memberIds]
-  );
+  useEffect(() => {
+    setPage(0);
+  }, [tab, searchQuery, filterResort, filterLevel, setPage]);
 
   if (!isInitialized) {
     return <LoadingScreen isDashboard />;
@@ -223,49 +206,30 @@ export default function AdminSchoolMembers() {
     return <Navigate to="/access-denied" replace />;
   }
 
-  const handleOpenFilter = () => setOpenFilter(true);
-  const handleCloseFilter = () => setOpenFilter(false);
-
-  const handleResetFilter = () => {
-    reset();
-    setValue('from', undefined);
-    setValue('to', undefined);
-    handleCloseFilter();
+  const handleContactWapp = (teacher) => {
+    window.open(
+      `https://wa.me/${teacher?.countryCode || ''}${teacher?.cellphone || ''}?text=Hola ${teacher?.name || ''}, `,
+      '_blank'
+    );
   };
 
-  const handleRemoveRating = () => setValue('rating', '');
-  const handleRemoveCategory = (value) => {
-    setValue(
-      'category',
-      safeFilters.category.filter((item) => item !== value)
-    );
+  const handleRowClick = (row) => {
+    if (drawerOpen && selectedTeacher?.id === row.id) {
+      setDrawerOpen(false);
+      setSelectedTeacher(null);
+      return;
+    }
+    setSelectedTeacher(row);
+    setDrawerOpen(true);
   };
-  const handleRemoveGender = (value) => {
-    setValue(
-      'gender',
-      safeFilters.gender.filter((item) => item !== value)
-    );
+
+  const handleCloseDrawer = () => {
+    setDrawerOpen(false);
+    setSelectedTeacher(null);
   };
-  const handleRemoveDiscipline = (value) => {
-    setValue(
-      'discipline',
-      safeFilters.discipline.filter((item) => item !== value)
-    );
-  };
-  const handleRemoveLanguage = (value) => {
-    setValue(
-      'language',
-      safeFilters.language.filter((item) => item !== value)
-    );
-  };
-  const handleRemoveRange = () => {
-    setValue('from', undefined);
-    setValue('to', undefined);
-  };
-  const handleRemoveResort = () => setValue('resort', '');
 
   const handleOpenAddDialog = () => {
-    setSelectedTeacher(null);
+    setTeacherToAdd(null);
     setTeacherSearch('');
     setAddDialogOpen(true);
   };
@@ -273,114 +237,296 @@ export default function AdminSchoolMembers() {
   const handleCloseAddDialog = () => {
     if (isAdding) return;
     setAddDialogOpen(false);
-    setSelectedTeacher(null);
+    setTeacherToAdd(null);
     setTeacherSearch('');
   };
 
   const handleAddMember = async () => {
-    if (!selectedTeacher?.id) return;
+    if (!teacherToAdd?.id) return;
     setIsAdding(true);
     try {
-      await dispatch(hireTeacher(selectedTeacher));
+      await dispatch(hireTeacher(teacherToAdd));
       enqueueSnackbar(t('adminSchoolMembers.addMember.success'));
       setAddDialogOpen(false);
-      setSelectedTeacher(null);
+      setTeacherToAdd(null);
       setTeacherSearch('');
-      dispatch(getAdminBusinessMembers(SCHOOL_BUSINESS_ID));
     } catch (error) {
-      enqueueSnackbar(String(error?.message || error), { variant: 'error' });
+      enqueueSnackbar(errorMessage(error), { variant: 'error' });
     } finally {
       setIsAdding(false);
     }
   };
 
+  const openConfirm = (type, teacher) => {
+    setConfirmAction({ type, teacher });
+  };
+
+  const closeConfirm = () => {
+    if (isConfirming) return;
+    setConfirmAction(null);
+  };
+
+  const handleConfirmAction = async () => {
+    if (!confirmAction?.teacher) return;
+    const { type, teacher } = confirmAction;
+    setIsConfirming(true);
+    try {
+      if (type === 'remove') {
+        await dispatch(fireTeacher(teacher));
+        enqueueSnackbar(t('adminSchoolMembers.remove.success'));
+      } else if (type === 'approve') {
+        await dispatch(hireTeacher(teacher));
+        enqueueSnackbar(t('adminSchoolMembers.approve.success'));
+      } else if (type === 'reject') {
+        await dispatch(rejectBusinessRequest(teacher));
+        enqueueSnackbar(t('adminSchoolMembers.reject.success'));
+      }
+      setConfirmAction(null);
+      if (selectedTeacher?.id === teacher.id) {
+        handleCloseDrawer();
+      }
+    } catch (error) {
+      enqueueSnackbar(errorMessage(error), { variant: 'error' });
+    } finally {
+      setIsConfirming(false);
+    }
+  };
+
+  const confirmCopy = confirmAction
+    ? {
+        title: t(`adminSchoolMembers.${confirmAction.type}.title`, {
+          name: getSchoolMemberDisplayName(confirmAction.teacher),
+        }),
+        message: t(`adminSchoolMembers.${confirmAction.type}.message`, {
+          name: getSchoolMemberDisplayName(confirmAction.teacher),
+        }),
+        confirm: t(`adminSchoolMembers.${confirmAction.type}.confirm`),
+      }
+    : null;
+
+  const renderTableSkeleton = () =>
+    Array.from({ length: Math.min(rowsPerPage, 10) }).map((_, index) => (
+      <TableRow key={`skeleton-${index}`}>
+        {tableHead.map((headCell) => (
+          <TableCell key={headCell.id} align={headCell.align}>
+            <Skeleton animation="wave" width="80%" height={dense ? 20 : 24} />
+          </TableCell>
+        ))}
+        <TableCell />
+      </TableRow>
+    ));
+
   return (
     <Page title={t('adminSchoolMembers.title')}>
-      <Container maxWidth={themeStretch ? false : 'lg'}>
-        <HeaderBreadcrumbs
-          heading={t('adminSchoolMembers.heading')}
-          links={[
-            { name: t('adminSchoolMembers.breadcrumbDashboard'), href: PATH_DASHBOARD.root },
-            { name: t('adminSchoolMembers.breadcrumbAdmin'), href: PATH_DASHBOARD.admin.root },
-            { name: t('adminSchoolMembers.breadcrumbPage') },
-          ]}
-          action={
-            <Button
-              variant="contained"
-              startIcon={<Iconify icon="eva:plus-fill" />}
-              onClick={handleOpenAddDialog}
-            >
-              {t('adminSchoolMembers.addMember.button')}
-            </Button>
-          }
-        />
-
-        <Tabs value={tab} onChange={(e, value) => setTab(value)} sx={{ mb: 3 }}>
-          <Tab value="members" label={t('adminSchoolMembers.tabs.members')} />
-          <Tab value="pending" label={t('adminSchoolMembers.tabs.pending')} />
-        </Tabs>
-
+      <Container maxWidth={false}>
         <Stack
-          spacing={2}
           direction={{ xs: 'column', sm: 'row' }}
-          alignItems={{ sm: 'center' }}
+          alignItems={{ xs: 'stretch', sm: 'center' }}
           justifyContent="space-between"
+          spacing={1.5}
+          sx={{ mb: 1.5 }}
+        >
+          <Typography component="h1" variant="h5" sx={{ fontWeight: 700, lineHeight: 1.3 }}>
+            {t('adminSchoolMembers.heading')}
+          </Typography>
+          <Button
+            variant="contained"
+            size="small"
+            startIcon={<Iconify icon="eva:plus-fill" />}
+            onClick={handleOpenAddDialog}
+          >
+            {t('adminSchoolMembers.addMember.button')}
+          </Button>
+        </Stack>
+
+        <SchoolMembersSummary kpis={kpis} loading={!hasLoaded} />
+
+        <Tabs
+          value={tab}
+          onChange={(_, value) => setTab(value)}
+          variant="scrollable"
+          allowScrollButtonsMobile
           sx={{ mb: 2 }}
         >
-          <TextField
-            fullWidth
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder={t('adminSchoolMembers.searchPlaceholder')}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Iconify icon="eva:search-fill" sx={{ color: 'text.disabled' }} />
-                </InputAdornment>
-              ),
-            }}
+          <Tab
+            value="members"
+            label={`${t('adminSchoolMembers.tabs.members')} (${kpis.total})`}
           />
+          <Tab
+            value="pending"
+            label={`${t('adminSchoolMembers.tabs.pending')} (${kpis.pending})`}
+          />
+        </Tabs>
 
-          <Stack direction="row" spacing={1} flexShrink={0} sx={{ my: 1 }}>
-            <FormProvider methods={methods}>
-              <ShopFilterSidebar
-                onResetAll={handleResetFilter}
-                isOpen={openFilter}
-                onOpen={handleOpenFilter}
-                onClose={handleCloseFilter}
-              />
-            </FormProvider>
+        <Card
+          sx={{
+            border: (theme) => `1px solid ${theme.palette.divider}`,
+            boxShadow: 'none',
+            overflow: 'hidden',
+          }}
+        >
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            spacing={1.5}
+            sx={{ px: { xs: 2, sm: 2.5 }, pt: 2, pb: 1.5 }}
+          >
+            <TextField
+              fullWidth
+              size="small"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder={t('adminSchoolMembers.searchPlaceholder')}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Iconify icon="eva:search-fill" sx={{ color: 'text.disabled' }} />
+                  </InputAdornment>
+                ),
+              }}
+            />
+            <FormControl size="small" sx={{ minWidth: { xs: '100%', md: 200 } }}>
+              <InputLabel>{t('adminSchoolMembers.resort')}</InputLabel>
+              <Select
+                label={t('adminSchoolMembers.resort')}
+                value={filterResort}
+                onChange={(event) => setFilterResort(event.target.value)}
+              >
+                <MenuItem value="">{t('adminSchoolMembers.allResorts')}</MenuItem>
+                {resortOptions.map((resort) => (
+                  <MenuItem key={resort} value={resort}>
+                    {formatAdminBookingResortLabel(resort, t)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl size="small" sx={{ minWidth: { xs: '100%', md: 160 } }}>
+              <InputLabel>{t('adminSchoolMembers.level')}</InputLabel>
+              <Select
+                label={t('adminSchoolMembers.level')}
+                value={filterLevel}
+                onChange={(event) => setFilterLevel(event.target.value)}
+              >
+                <MenuItem value="">{t('adminSchoolMembers.allLevels')}</MenuItem>
+                {levelOptions.map((level) => (
+                  <MenuItem key={level} value={String(level)}>
+                    {level}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
           </Stack>
-        </Stack>
 
-        <Stack sx={{ mb: 3 }}>
-          {!isDefault && (
-            <>
-              <Typography variant="body2" gutterBottom>
-                <strong>{filteredTeachers.length}</strong>
-                &nbsp;{t('adminSchoolMembers.teachersFound')}
-              </Typography>
+          <Divider />
 
-              <TeacherTagFiltered
-                filters={safeFilters}
-                isShowReset={!isDefault && !openFilter}
-                onRemoveRating={handleRemoveRating}
-                onRemoveGender={handleRemoveGender}
-                onRemoveCategory={handleRemoveCategory}
-                onRemoveDiscipline={handleRemoveDiscipline}
-                onRemoveLanguage={handleRemoveLanguage}
-                onRemoveRange={handleRemoveRange}
-                onRemoveResort={handleRemoveResort}
-                onResetAll={handleResetFilter}
-              />
-            </>
-          )}
-        </Stack>
+          <Scrollbar>
+            <Hidden smDown>
+              <TableContainer sx={{ minWidth: 800, position: 'relative' }}>
+                <Table size={dense ? 'small' : 'medium'}>
+                  <TableHeadCustom
+                    headLabel={tableHead}
+                    appendTrailingActionsLabel
+                    sx={{
+                      bgcolor: 'background.neutral',
+                      '& .MuiTableCell-head': {
+                        bgcolor: 'background.neutral',
+                        verticalAlign: 'middle',
+                      },
+                    }}
+                  />
+                  <TableBody>
+                    {showSkeleton
+                      ? renderTableSkeleton()
+                      : pagedTeachers.map((row) => (
+                          <SchoolMemberTableRow
+                            key={row.id}
+                            row={row}
+                            selected={drawerOpen && selectedTeacher?.id === row.id}
+                            isPending={isPending}
+                            onClick={() => handleRowClick(row)}
+                            onEvents={() => navigate(PATH_DASHBOARD.admin.events(row.id))}
+                            onWapp={() => handleContactWapp(row)}
+                            onApprove={() => openConfirm('approve', row)}
+                            onReject={() => openConfirm('reject', row)}
+                            onRemove={() => openConfirm('remove', row)}
+                          />
+                        ))}
+                    {!showSkeleton && (
+                      <TableNoData isNotFound={isNotFound} title={emptyTitle} hideImage colSpan={6} />
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Hidden>
 
-        <PendingTeacherList
-          teachers={filteredTeachers}
-          loading={!filteredTeachers.length || isLoading}
-          isPending={isPending}
+            <Hidden smUp>
+              <Box sx={{ px: 1.5, py: 1 }}>
+                {showSkeleton
+                  ? Array.from({ length: Math.min(rowsPerPage, 5) }).map((_, index) => (
+                      <Card key={`card-skeleton-${index}`} sx={{ width: '100%', my: 0.5, p: 2, boxShadow: 'none' }}>
+                        <Skeleton animation="wave" variant="text" width="60%" height={28} />
+                        <Skeleton animation="wave" variant="text" width="40%" />
+                        <Skeleton animation="wave" variant="text" width="50%" />
+                      </Card>
+                    ))
+                  : pagedTeachers.map((row) => (
+                      <SchoolMemberTableCard
+                        key={row.id}
+                        row={row}
+                        selected={drawerOpen && selectedTeacher?.id === row.id}
+                        isPending={isPending}
+                        onClick={() => handleRowClick(row)}
+                        onApprove={() => openConfirm('approve', row)}
+                        onReject={() => openConfirm('reject', row)}
+                        onRemove={() => openConfirm('remove', row)}
+                      />
+                    ))}
+                {!showSkeleton && isNotFound && (
+                  <Typography variant="body2" color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
+                    {emptyTitle}
+                  </Typography>
+                )}
+              </Box>
+            </Hidden>
+          </Scrollbar>
+
+          <Box sx={{ position: 'relative' }}>
+            <TablePagination
+              rowsPerPageOptions={[5, 10, 25, 50]}
+              component="div"
+              count={filteredTeachers.length}
+              rowsPerPage={rowsPerPage}
+              page={page}
+              onPageChange={(_, newPage) => setPage(newPage)}
+              onRowsPerPageChange={(event) => {
+                onChangeRowsPerPage(event);
+                setPage(0);
+              }}
+            />
+            <FormControlLabel
+              control={<Switch checked={dense} onChange={onChangeDense} />}
+              label={t('adminSchoolMembers.dense')}
+              sx={{ px: 3, py: 1.5, top: 0, position: { md: 'absolute' } }}
+            />
+          </Box>
+        </Card>
+
+        <TeacherDetailsDrawer
+          open={drawerOpen}
+          onClose={handleCloseDrawer}
+          teacher={selectedTeacher}
+          onWapp={() => handleContactWapp(selectedTeacher)}
+          onEvents={() => selectedTeacher?.id && navigate(PATH_DASHBOARD.admin.events(selectedTeacher.id))}
+          onConfirm={isPending ? () => openConfirm('approve', selectedTeacher) : undefined}
+          onDecline={
+            selectedTeacher
+              ? () => openConfirm(isPending ? 'reject' : 'remove', selectedTeacher)
+              : undefined
+          }
+          confirmLabel={t('adminSchoolMembers.menu.approve')}
+          declineLabel={
+            isPending ? t('adminSchoolMembers.menu.reject') : t('adminSchoolMembers.menu.remove')
+          }
+          confirmIcon="eva:checkmark-circle-2-fill"
         />
 
         <DialogAnimate open={addDialogOpen} onClose={handleCloseAddDialog}>
@@ -391,8 +537,8 @@ export default function AdminSchoolMembers() {
             </Typography>
             <Autocomplete
               options={addableTeachers}
-              value={selectedTeacher}
-              onChange={(_, value) => setSelectedTeacher(value)}
+              value={teacherToAdd}
+              onChange={(_, value) => setTeacherToAdd(value)}
               onInputChange={(_, value, reason) => {
                 if (reason === 'input' || reason === 'clear') {
                   setTeacherSearch(value);
@@ -421,9 +567,31 @@ export default function AdminSchoolMembers() {
               variant="contained"
               onClick={handleAddMember}
               loading={isAdding}
-              disabled={!selectedTeacher?.id}
+              disabled={!teacherToAdd?.id}
             >
               {t('adminSchoolMembers.addMember.confirm')}
+            </LoadingButton>
+          </DialogActions>
+        </DialogAnimate>
+
+        <DialogAnimate open={Boolean(confirmAction)} onClose={closeConfirm}>
+          <DialogTitle>{confirmCopy?.title}</DialogTitle>
+          <DialogContent>
+            <Typography variant="body2" color="text.secondary">
+              {confirmCopy?.message}
+            </Typography>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={closeConfirm} disabled={isConfirming}>
+              {t('adminSchoolMembers.addMember.cancel')}
+            </Button>
+            <LoadingButton
+              variant="contained"
+              color={confirmAction?.type === 'approve' ? 'primary' : 'error'}
+              onClick={handleConfirmAction}
+              loading={isConfirming}
+            >
+              {confirmCopy?.confirm}
             </LoadingButton>
           </DialogActions>
         </DialogAnimate>

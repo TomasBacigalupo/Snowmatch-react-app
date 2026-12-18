@@ -5,11 +5,11 @@ import {
   Card,
   CardHeader,
   Chip,
-  CircularProgress,
+  Skeleton,
   Container,
   Divider,
-  Grid,
   InputAdornment,
+  MenuItem,
   Stack,
   Table,
   TableBody,
@@ -40,9 +40,27 @@ import { PATH_DASHBOARD } from '../../routes/paths';
 import { useDispatch, useSelector } from '../../redux/store';
 import { getSchoolMemberLessonStats } from '../../redux/slices/admin';
 import TeacherAgendaDrawer from '../../sections/@dashboard/admin/list/TeacherAgendaDrawer';
+import {
+  aggregateMemberLessonHoursByMonth,
+  formatYearMonthShortLabel,
+  listYearMonthsBetween,
+} from '../../sections/@dashboard/general/app/memberLessonHoursUtils';
 
 const SCHOOL_BUSINESS_ID = 13;
 const SEASON_MONTHS = [5, 6, 7, 8, 9]; // Jun–Oct
+
+const fieldSx = {
+  minWidth: { xs: '100%', sm: 140 },
+  maxWidth: { sm: 200 },
+  flex: { sm: '1 1 140px' },
+};
+
+const menuItemSx = {
+  mx: 1,
+  my: 0.5,
+  borderRadius: 0.75,
+  typography: 'body2',
+};
 
 function getDefaultSeasonRange() {
   const now = new Date();
@@ -113,7 +131,7 @@ function getHalfMonthRange(year, month, half) {
   };
 }
 
-function LessonTotalsChart({ assigned, required, labels }) {
+function LessonTotalsChart({ categories, assigned, required, labels }) {
   const theme = useTheme();
 
   const chartOptions = merge(BaseOptionChart(), {
@@ -121,7 +139,7 @@ function LessonTotalsChart({ assigned, required, labels }) {
     colors: [theme.palette.primary.main, theme.palette.warning.main],
     plotOptions: {
       bar: {
-        columnWidth: '45%',
+        columnWidth: categories.length > 1 ? '55%' : '45%',
         borderRadius: 4,
       },
     },
@@ -131,7 +149,7 @@ function LessonTotalsChart({ assigned, required, labels }) {
       colors: ['transparent'],
     },
     xaxis: {
-      categories: [labels.total],
+      categories,
     },
     yaxis: {
       labels: {
@@ -150,8 +168,8 @@ function LessonTotalsChart({ assigned, required, labels }) {
   });
 
   const series = [
-    { name: labels.assigned, data: [Number(assigned) || 0] },
-    { name: labels.required, data: [Number(required) || 0] },
+    { name: labels.assigned, data: assigned.map((value) => Number(value) || 0) },
+    { name: labels.required, data: required.map((value) => Number(value) || 0) },
   ];
 
   return <ReactApexChart type="bar" series={series} options={chartOptions} height={280} />;
@@ -169,7 +187,7 @@ export default function AdminSchoolMemberLessons() {
   const [dateRange, setDateRange] = useState([defaultRange.start, defaultRange.end]);
   const [selectedTeacher, setSelectedTeacher] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [levelFilter, setLevelFilter] = useState([]);
+  const [levelFilter, setLevelFilter] = useState('');
   const [personSearch, setPersonSearch] = useState('');
   const theme = useTheme();
 
@@ -198,7 +216,7 @@ export default function AdminSchoolMemberLessons() {
   const filteredStats = useMemo(() => {
     const term = personSearch.trim().toLowerCase();
     return (memberLessonStats || []).filter((row) => {
-      if (levelFilter.length && !levelFilter.includes(Number(row.level))) return false;
+      if (levelFilter !== '' && Number(row.level) !== Number(levelFilter)) return false;
       if (term) {
         const haystack = `${row.name || ''} ${row.lastName || ''} ${row.email || ''}`.toLowerCase();
         if (!haystack.includes(term)) return false;
@@ -224,11 +242,20 @@ export default function AdminSchoolMemberLessons() {
     [filteredStats]
   );
 
-  const toggleLevel = (level) => {
-    setLevelFilter((prev) =>
-      prev.includes(level) ? prev.filter((l) => l !== level) : [...prev, level]
-    );
-  };
+  const chartMonthKeys = useMemo(
+    () => listYearMonthsBetween(dateRange[0], dateRange[1]),
+    [dateRange]
+  );
+
+  const monthlyHours = useMemo(
+    () => aggregateMemberLessonHoursByMonth(filteredStats, chartMonthKeys),
+    [filteredStats, chartMonthKeys]
+  );
+
+  const chartCategories = useMemo(
+    () => chartMonthKeys.map((month) => formatYearMonthShortLabel(month, t)),
+    [chartMonthKeys, t]
+  );
 
   useEffect(() => {
     if (!isInitialized || !isAdmin || !from || !to) return;
@@ -283,9 +310,7 @@ export default function AdminSchoolMemberLessons() {
         />
 
         <Stack spacing={3}>
-          <Grid container spacing={3} alignItems="flex-start">
-            <Grid item xs={12}>
-              <Card>
+          <Card>
             <CardHeader
               title={t('adminSchoolMemberLessons.chartTitle')}
               subheader={t('adminSchoolMemberLessons.chartSubtitle', {
@@ -295,160 +320,153 @@ export default function AdminSchoolMemberLessons() {
             />
             <Box sx={{ px: 2, pb: 2 }} dir="ltr">
               {isLoadingMemberLessonStats ? (
-                <Stack alignItems="center" sx={{ py: 6 }}>
-                  <CircularProgress />
-                </Stack>
+                <Skeleton variant="rounded" height={280} />
               ) : (
                 <LessonTotalsChart
-                  assigned={totals.assigned}
-                  required={totals.required}
+                  categories={chartCategories}
+                  assigned={monthlyHours.map((row) => row?.assigned || 0)}
+                  required={monthlyHours.map((row) => row?.required || 0)}
                   labels={{
-                    total: t('adminSchoolMemberLessons.chartCategory'),
                     assigned: t('adminSchoolMemberLessons.columns.assignedHours'),
                     required: t('adminSchoolMemberLessons.columns.requiredHours'),
                   }}
                 />
               )}
             </Box>
-              </Card>
-            </Grid>
+          </Card>
 
-            <Grid item xs={12} md={4} lg={3}>
-              <Card sx={{ p: 3 }}>
-                <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2 }}>
-                  {t('adminSchoolMemberLessons.dateRangeHint')}
-                </Typography>
-            <LocalizationProvider dateAdapter={AdapterDateFns}>
-              <DateRangePicker
-                localeText={{
-                  start: t('adminSchoolMemberLessons.startDate'),
-                  end: t('adminSchoolMemberLessons.endDate'),
-                }}
-                value={dateRange}
-                onChange={(newValue) => setDateRange(newValue)}
-                slotProps={{ textField: { fullWidth: true } }}
-              />
-            </LocalizationProvider>
-
-            <Stack spacing={1.5} sx={{ mt: 3 }}>
-              <Typography variant="subtitle2">
-                {t('adminSchoolMemberLessons.quickFilters')}
-              </Typography>
-
-              <Stack spacing={1}>
-                <Typography variant="caption" color="text.secondary">
-                  {t('adminSchoolMemberLessons.firstHalf')}
-                </Typography>
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  {SEASON_MONTHS.map((month, index) => (
-                    <Chip
-                      key={`first-${month}`}
-                      label={monthLabels[index]}
-                      color={isHalfMonthSelected(month, 'first') ? 'primary' : 'default'}
-                      variant={isHalfMonthSelected(month, 'first') ? 'filled' : 'outlined'}
-                      onClick={() => selectHalfMonth(month, 'first')}
-                      clickable
-                    />
-                  ))}
-                </Stack>
-              </Stack>
-
-              <Stack spacing={1}>
-                <Typography variant="caption" color="text.secondary">
-                  {t('adminSchoolMemberLessons.secondHalf')}
-                </Typography>
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  {SEASON_MONTHS.map((month, index) => (
-                    <Chip
-                      key={`second-${month}`}
-                      label={monthLabels[index]}
-                      color={isHalfMonthSelected(month, 'second') ? 'primary' : 'default'}
-                      variant={isHalfMonthSelected(month, 'second') ? 'filled' : 'outlined'}
-                      onClick={() => selectHalfMonth(month, 'second')}
-                      clickable
-                    />
-                  ))}
-                </Stack>
-              </Stack>
-
-              <Box>
-                <Chip
-                  label={t('adminSchoolMemberLessons.fullSeason')}
-                  color={isFullSeasonSelected ? 'primary' : 'default'}
-                  variant={isFullSeasonSelected ? 'filled' : 'outlined'}
-                  onClick={selectFullSeason}
-                  clickable
-                />
-              </Box>
-            </Stack>
-
-            <Divider sx={{ my: 3 }} />
-
-            <Stack spacing={1.5}>
-              <Typography variant="subtitle2">
-                {t('adminSchoolMemberLessons.filters.title')}
-              </Typography>
-
-              <TextField
-                size="small"
-                value={personSearch}
-                onChange={(e) => setPersonSearch(e.target.value)}
-                placeholder={t('adminSchoolMemberLessons.filters.search')}
-                sx={{ maxWidth: 360 }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Iconify icon="eva:search-fill" sx={{ color: 'text.disabled' }} />
-                    </InputAdornment>
-                  ),
-                }}
-              />
-
-              <Stack spacing={1}>
-                <Typography variant="caption" color="text.secondary">
-                  {t('adminSchoolMemberLessons.filters.level')}
-                </Typography>
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  <Chip
-                    label={t('adminSchoolMemberLessons.filters.allLevels')}
-                    color={levelFilter.length === 0 ? 'primary' : 'default'}
-                    variant={levelFilter.length === 0 ? 'filled' : 'outlined'}
-                    onClick={() => setLevelFilter([])}
-                    clickable
-                  />
-                  {availableLevels.map((level) => {
-                    const active = levelFilter.includes(level);
-                    const color = getLevelColor(level, theme);
-                    return (
-                      <Chip
-                        key={`level-${level}`}
-                        label={level}
-                        variant={active ? 'filled' : 'outlined'}
-                        onClick={() => toggleLevel(level)}
-                        clickable
-                        sx={
-                          active
-                            ? {
-                                bgcolor: color,
-                                color: theme.palette.common.white,
-                                '&:hover': { bgcolor: color },
-                              }
-                            : undefined
-                        }
+          <Card
+            sx={{
+              border: (th) => `1px solid ${th.palette.divider}`,
+              boxShadow: 'none',
+              overflow: 'hidden',
+            }}
+          >
+            <Box sx={{ px: { xs: 2, sm: 2.5 }, pt: 2, pb: 1.5 }}>
+              <Stack spacing={1.25}>
+                <Stack
+                  spacing={1.25}
+                  direction="row"
+                  useFlexGap
+                  flexWrap="wrap"
+                  sx={{ alignItems: 'center' }}
+                >
+                  <Box sx={{ flex: { sm: '1 1 280px' }, minWidth: { xs: '100%', sm: 240 }, maxWidth: { md: 360 } }}>
+                    <LocalizationProvider dateAdapter={AdapterDateFns}>
+                      <DateRangePicker
+                        localeText={{
+                          start: t('adminSchoolMemberLessons.startDate'),
+                          end: t('adminSchoolMemberLessons.endDate'),
+                        }}
+                        value={dateRange}
+                        onChange={(newValue) => setDateRange(newValue)}
+                        slotProps={{
+                          textField: { fullWidth: true, size: 'small' },
+                        }}
                       />
-                    );
-                  })}
+                    </LocalizationProvider>
+                  </Box>
+
+                  <TextField
+                    fullWidth
+                    size="small"
+                    value={personSearch}
+                    onChange={(e) => setPersonSearch(e.target.value)}
+                    placeholder={t('adminSchoolMemberLessons.filters.search')}
+                    sx={{ flex: { sm: '1 1 200px' }, minWidth: { sm: 180 }, maxWidth: { md: 320 } }}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <Iconify icon="eva:search-fill" sx={{ color: 'text.disabled', width: 18, height: 18 }} />
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+
+                  <TextField
+                    fullWidth
+                    select
+                    size="small"
+                    label={t('adminSchoolMemberLessons.filters.level')}
+                    value={levelFilter === '' ? '' : String(levelFilter)}
+                    onChange={(e) => setLevelFilter(e.target.value)}
+                    SelectProps={{
+                      MenuProps: { sx: { '& .MuiPaper-root': { maxHeight: 260 } } },
+                    }}
+                    sx={fieldSx}
+                  >
+                    <MenuItem value="" sx={{ ...menuItemSx, color: 'text.secondary' }}>
+                      {t('adminSchoolMemberLessons.filters.allLevels')}
+                    </MenuItem>
+                    {availableLevels.map((level) => (
+                      <MenuItem key={`level-${level}`} value={String(level)} sx={menuItemSx}>
+                        {level}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Stack>
+
+                <Stack spacing={1}>
+                  <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+                    {t('adminSchoolMemberLessons.quickFilters')}
+                  </Typography>
+                  <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
+                    <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
+                      {t('adminSchoolMemberLessons.firstHalf')}
+                    </Typography>
+                    {SEASON_MONTHS.map((month, index) => {
+                      const selected = isHalfMonthSelected(month, 'first');
+                      return (
+                        <Chip
+                          key={`first-${month}`}
+                          size="small"
+                          label={monthLabels[index]}
+                          color={selected ? 'primary' : 'default'}
+                          variant={selected ? 'filled' : 'outlined'}
+                          onClick={() => selectHalfMonth(month, 'first')}
+                          clickable
+                        />
+                      );
+                    })}
+                  </Stack>
+                  <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
+                    <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
+                      {t('adminSchoolMemberLessons.secondHalf')}
+                    </Typography>
+                    {SEASON_MONTHS.map((month, index) => {
+                      const selected = isHalfMonthSelected(month, 'second');
+                      return (
+                        <Chip
+                          key={`second-${month}`}
+                          size="small"
+                          label={monthLabels[index]}
+                          color={selected ? 'primary' : 'default'}
+                          variant={selected ? 'filled' : 'outlined'}
+                          onClick={() => selectHalfMonth(month, 'second')}
+                          clickable
+                        />
+                      );
+                    })}
+                    <Chip
+                      size="small"
+                      label={t('adminSchoolMemberLessons.fullSeason')}
+                      color={isFullSeasonSelected ? 'primary' : 'default'}
+                      variant={isFullSeasonSelected ? 'filled' : 'outlined'}
+                      onClick={selectFullSeason}
+                      clickable
+                    />
+                  </Stack>
                 </Stack>
               </Stack>
-                </Stack>
-              </Card>
-            </Grid>
+            </Box>
 
-            <Grid item xs={12} md={8} lg={9}>
-              <Card>
-                {isLoadingMemberLessonStats ? (
-              <Stack alignItems="center" sx={{ py: 6 }}>
-                <CircularProgress />
+            <Divider />
+
+            {isLoadingMemberLessonStats ? (
+              <Stack spacing={1} sx={{ px: 2, py: 2 }}>
+                {[...Array(6)].map((_, index) => (
+                  <Skeleton key={index} variant="rounded" height={48} />
+                ))}
               </Stack>
             ) : (
               <TableContainer>
@@ -551,9 +569,7 @@ export default function AdminSchoolMemberLessons() {
                 </Table>
               </TableContainer>
             )}
-              </Card>
-            </Grid>
-          </Grid>
+          </Card>
 
           {error && (
             <Alert severity="error">

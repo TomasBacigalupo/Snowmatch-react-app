@@ -103,7 +103,7 @@ export default function ResetPassword() {
                       type="submit"
                       variant="contained"
                       //loading={isSubmitting}
-                      sx={{ ':hover': { color: '#3399FF' } }}>
+                     >
                       Reset Password
                     </LoadingButton>
                   </Stack>

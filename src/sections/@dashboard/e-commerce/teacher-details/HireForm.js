@@ -166,7 +166,7 @@ const HireForm = ({ teacher, onCancel}) => {
                         {translate("conversation.cancel")}
                     </Button>
 
-                    <LoadingButton type="submit" variant="contained" loading={isSubmitting} sx={{ ':hover': { color: '#3399FF' } }}>
+                    <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
                     {translate("checkout.book_lesson")}
                     </LoadingButton>
                 </DialogActions>

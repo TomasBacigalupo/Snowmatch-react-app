@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import PropTypes from 'prop-types';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 // @mui
-import { Box, Divider, Stack } from '@mui/material';
+import { Box, Divider, Skeleton, Stack, Typography } from '@mui/material';
 // redux
 import { useDispatch, useSelector } from '../../../redux/store';
 import {
@@ -13,6 +15,7 @@ import {
   getAdminParticipants,
   markConversationAsRead,
   resetActiveConversation,
+  resetParticipants,
   sendMessage,
   resetUnreadCount,
 } from '../../../redux/slices/chat';
@@ -31,32 +34,41 @@ import ChatHeaderCompose from './ChatHeaderCompose';
 
 // ----------------------------------------------------------------------
 
-const conversationSelector = (state) => {
-  const { conversations, activeConversationId } = state.chat;
-  const conversation = activeConversationId ? conversations.byId[activeConversationId] : null;
-  if (conversation) {
-    return conversation;
-  }
-  const initState = {
-    id: '',
-    messages: [],
-    participants: [],
-    unreadCount: 0,
-    type: '',
-  };
-  return initState;
+const emptyConversation = {
+  id: '',
+  messages: [],
+  participants: [],
+  unreadCount: 0,
+  type: '',
 };
 
-export default function ChatWindow() {
+const conversationSelector = (state, conversationId) => {
+  const { conversations, activeConversationId } = state.chat;
+  const lookupId = conversationId || activeConversationId;
+  const conversation = lookupId
+    ? conversations.byId[lookupId] || conversations.byId[String(lookupId)]
+    : null;
+  return conversation || emptyConversation;
+};
+
+ChatWindow.propTypes = {
+  monitor: PropTypes.bool,
+  selectedTeacherId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  onSelectTeacher: PropTypes.func,
+};
+
+export default function ChatWindow({ monitor = false, selectedTeacherId, onSelectTeacher }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { conversationId } = useParams();
+  const { t } = useTranslation();
   const { isResortAdmin } = useAuth();
-  const { contacts, recipients, participants, activeConversationId } = useSelector((state) => state.chat);
-  const conversation = useSelector((state) => conversationSelector(state));
+  const { contacts, recipients, participants, activeConversationId, isLoading } = useSelector((state) => state.chat);
+  const conversation = useSelector((state) => conversationSelector(state, conversationId));
+  const [monitorLoading, setMonitorLoading] = useState(Boolean(monitor && conversationId));
 
-  const isAdminUserChatMonitor = pathname.includes('/admin/user-chats');
+  const isAdminUserChatMonitor = monitor || pathname.includes('/admin/user-chats');
 
   const mode = conversationId ? 'DETAIL' : 'COMPOSE';
   const displayParticipants = isAdminUserChatMonitor
@@ -67,12 +79,19 @@ export default function ChatWindow() {
     const getDetails = async () => {
       if (isAdminUserChatMonitor) {
         const adminChatOpts = { resortAdmin: isResortAdmin };
-        await dispatch(getAdminParticipants(conversationId, adminChatOpts));
+        setMonitorLoading(true);
+        dispatch(resetActiveConversation());
+        dispatch(resetParticipants());
         try {
-          await dispatch(getAdminConversation(conversationId, adminChatOpts));
+          await Promise.all([
+            dispatch(getAdminParticipants(conversationId, adminChatOpts)),
+            dispatch(getAdminConversation(conversationId, adminChatOpts)),
+          ]);
         } catch (error) {
           console.error(error);
-          navigate(PATH_DASHBOARD.admin.userChats);
+          navigate({ pathname: PATH_DASHBOARD.admin.userChats, search });
+        } finally {
+          setMonitorLoading(false);
         }
         return;
       }
@@ -111,8 +130,8 @@ export default function ChatWindow() {
     }
   }, [dispatch, activeConversationId, isAdminUserChatMonitor]);
 
-  const handleAddRecipients = (recipients) => {
-    dispatch(addRecipients(recipients));
+  const handleAddRecipients = (nextRecipients) => {
+    dispatch(addRecipients(nextRecipients));
   };
 
   const handleSendMessage = async (value) => {
@@ -141,7 +160,12 @@ export default function ChatWindow() {
   return (
     <Stack sx={{ flexGrow: 1, minWidth: '1px',}}>
       {mode === 'DETAIL' ? (
-        <ChatHeaderDetail participants={displayParticipants} />
+        <ChatHeaderDetail
+          participants={displayParticipants}
+          monitor={isAdminUserChatMonitor}
+          selectedTeacherId={selectedTeacherId}
+          onSelectTeacher={onSelectTeacher}
+        />
       ) : (
         <ChatHeaderCompose
           recipients={recipients}
@@ -153,19 +177,47 @@ export default function ChatWindow() {
       <Divider />
 
       <Box sx={{ flexGrow: 1, display: 'flex', overflow: 'hidden' }}>
-        <Stack sx={{ flexGrow: 1 }}>
-          <ChatMessageList conversation={conversation} conversationKey={conversationId} />
+        <Stack sx={{ flexGrow: 1, minWidth: 0 }}>
+          {isAdminUserChatMonitor &&
+          (monitorLoading || isLoading) &&
+          !(conversation.messages || []).length ? (
+            <Stack spacing={2} sx={{ p: 3, flexGrow: 1 }} data-testid="admin-chat-thread-skeleton">
+              <Skeleton variant="rounded" width="60%" height={56} />
+              <Skeleton variant="rounded" width="50%" height={56} sx={{ alignSelf: 'flex-end' }} />
+              <Skeleton variant="rounded" width="70%" height={56} />
+            </Stack>
+          ) : (
+            <ChatMessageList
+              conversation={conversation}
+              conversationKey={conversationId}
+              monitor={isAdminUserChatMonitor}
+            />
+          )}
 
-          <Divider />
-
-          <ChatMessageInput
-            conversationId={conversationId}
-            onSend={handleSendMessage}
-            disabled={pathname === PATH_DASHBOARD.chat.new || isAdminUserChatMonitor}
-          />
+          {isAdminUserChatMonitor ? (
+            <>
+              <Divider />
+              <Box sx={{ px: 2, py: 1.25, bgcolor: 'background.neutral' }}>
+                <Typography variant="caption" color="text.secondary">
+                  {t('adminUserChats.readOnly')}
+                </Typography>
+              </Box>
+            </>
+          ) : (
+            <>
+              <Divider />
+              <ChatMessageInput
+                conversationId={conversationId}
+                onSend={handleSendMessage}
+                disabled={pathname === PATH_DASHBOARD.chat.new}
+              />
+            </>
+          )}
         </Stack>
 
-        {mode === 'DETAIL' && <ChatRoom conversation={conversation} participants={displayParticipants} />}
+        {mode === 'DETAIL' && !isAdminUserChatMonitor && (
+          <ChatRoom conversation={conversation} participants={displayParticipants} />
+        )}
       </Box>
     </Stack>
   );

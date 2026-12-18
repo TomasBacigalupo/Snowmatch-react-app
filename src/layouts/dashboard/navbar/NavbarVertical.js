@@ -24,12 +24,9 @@ import CollapseButton from './CollapseButton';
 import useAuth from 'src/hooks/useAuth';
 import { isCerroBayoResortAdmin, isResortAdminNavLoading } from '../../../utils/resortAdminBranding';
 import { PATH_DASHBOARD } from '../../../routes/paths';
-import SvgIconStyle from '../../../components/SvgIconStyle';
-import SchoolIcon from '@mui/icons-material/School';
-import CastForEducationIcon from '@mui/icons-material/CastForEducation';
-import PeopleIcon from '@mui/icons-material/People';
 import { useSelector } from 'react-redux';
 import navConfigGuestCatedral from './NavConfigCatedral';
+import NAV_ICONS from './navIcons';
 // ----------------------------------------------------------------------
 
 const RootStyle = styled('div')(({ theme }) => ({
@@ -47,7 +44,6 @@ const ADMIN_HIDDEN_NAV_TITLES = new Set([
   'overview',
   'videoCoach',
   'SnowMatch',
-  'clinicas',
   'calendar',
   'school',
   'chat',
@@ -61,32 +57,13 @@ const filterNavForAdmin = (navSections) =>
     }))
     .filter((section) => section.items.length > 0);
 
-const getIcon = (name) => <SvgIconStyle src={`/icons/${name}.svg`} sx={{ width: 1, height: 1 }} />;
-
-const ICONS = {
-  blog: getIcon('ic_blog'),
-  cart: getIcon('ic_cart'),
-  chat: getIcon('ic_chat'),
-  mail: getIcon('ic_mail'),
-  user: getIcon('ic_user'),
-  kanban: getIcon('ic_kanban'),
-  banking: getIcon('ic_banking'),
-  booking: getIcon('ic_booking'),
-  invoice: getIcon('ic_invoice'),
-  calendar: getIcon('ic_calendar'),
-  ecommerce: getIcon('ic_ecommerce'),
-  analytics: getIcon('ic_analytics'),
-  dashboard: getIcon('ic_dashboard'),
-  match: getIcon('ic_match')
-};
-
 const ADMIN_NAV_ITEMS = [
-  { title: 'overview', path: PATH_DASHBOARD.general.app, icon: ICONS.dashboard },
-  { title: 'today', path: PATH_DASHBOARD.admin.today, icon: ICONS.calendar },
+  { title: 'overview', path: PATH_DASHBOARD.general.app, icon: NAV_ICONS.dashboard },
+  { title: 'today', path: PATH_DASHBOARD.admin.today, icon: NAV_ICONS.calendar },
   {
     title: 'usuarios',
     path: PATH_DASHBOARD.admin.review,
-    icon: ICONS.user,
+    icon: NAV_ICONS.user,
     children: [
       { title: 'review teachers', path: PATH_DASHBOARD.admin.review },
       { title: 'review clients', path: PATH_DASHBOARD.admin.reviewClients },
@@ -97,26 +74,26 @@ const ADMIN_NAV_ITEMS = [
   {
     title: 'reservas',
     path: PATH_DASHBOARD.admin.bookings,
-    icon: ICONS.booking,
+    icon: NAV_ICONS.booking,
     children: [
       { title: 'lesson bookings', path: PATH_DASHBOARD.admin.bookings },
       { title: 'equipment bookings', path: PATH_DASHBOARD.admin.bookingsEquipos },
+      { title: 'lesson reviews', path: PATH_DASHBOARD.admin.bookingsReviews },
     ],
   },
   {
     title: 'productos',
     path: PATH_DASHBOARD.admin.rental,
-    icon: ICONS.ecommerce,
+    icon: NAV_ICONS.ecommerce,
     children: [
       { title: 'rental products', path: PATH_DASHBOARD.admin.rental },
       { title: 'group lessons by resort', path: PATH_DASHBOARD.admin.groupLessonResorts },
-      { title: 'clinics', path: PATH_DASHBOARD.admin.clinics },
     ],
   },
   {
     title: 'proveedores',
     path: PATH_DASHBOARD.admin.agencies,
-    icon: ICONS.user,
+    icon: NAV_ICONS.user,
     children: [
       { title: 'agencies', path: PATH_DASHBOARD.admin.agencies },
       { title: 'rental providers', path: PATH_DASHBOARD.admin.rentalProviders },
@@ -125,18 +102,18 @@ const ADMIN_NAV_ITEMS = [
   {
     title: 'escuela',
     path: PATH_DASHBOARD.admin.schoolMembers,
-    icon: <SchoolIcon />,
+    icon: NAV_ICONS.school,
     children: [
       { title: 'school member lessons', path: PATH_DASHBOARD.admin.schoolMemberLessons },
       { title: 'school members', path: PATH_DASHBOARD.admin.schoolMembers },
       { title: 'user calendars', path: PATH_DASHBOARD.admin.userCalendars },
     ],
   },
-  { title: 'broadcast lesson', path: PATH_DASHBOARD.admin.broadcastLesson, icon: ICONS.mail },
+  { title: 'broadcast lesson', path: PATH_DASHBOARD.admin.broadcastLesson, icon: NAV_ICONS.mail },
   {
     title: 'finanzas',
     path: PATH_DASHBOARD.admin.financial,
-    icon: ICONS.banking,
+    icon: NAV_ICONS.banking,
     children: [
       { title: 'payouts', path: PATH_DASHBOARD.admin.payouts },
       { title: 'teacher pay rates', path: PATH_DASHBOARD.admin.teacherPayRates },
@@ -144,19 +121,19 @@ const ADMIN_NAV_ITEMS = [
       { title: 'financial dashboard', path: PATH_DASHBOARD.admin.financial },
     ],
   },
-  { title: 'resort admins', path: PATH_DASHBOARD.admin.resortAdmins, icon: ICONS.user },
+  { title: 'resort admins', path: PATH_DASHBOARD.admin.resortAdmins, icon: NAV_ICONS.user },
 ];
 
 const RESORT_ADMIN_NAV_ITEMS = [
-  { title: 'dashboard', path: PATH_DASHBOARD.admin.dashboard, icon: ICONS.analytics },
-  { title: 'review teachers', path: PATH_DASHBOARD.admin.review, icon: <CastForEducationIcon /> },
-  { title: 'user calendars', path: PATH_DASHBOARD.admin.userCalendars, icon: ICONS.calendar },
-  { title: 'clients', path: PATH_DASHBOARD.admin.reviewClients, icon: <PeopleIcon /> },
-  { title: 'lesson bookings', path: PATH_DASHBOARD.admin.bookings, icon: ICONS.booking },
-  { title: 'user chats', path: PATH_DASHBOARD.admin.userChats, icon: ICONS.chat },
-  { title: 'rental products', path: PATH_DASHBOARD.admin.rental, icon: ICONS.ecommerce },
-  { title: 'group lessons by resort', path: PATH_DASHBOARD.admin.groupLessonResorts, icon: ICONS.calendar },
-  { title: 'pricing', path: PATH_DASHBOARD.admin.pricing, icon: ICONS.invoice },
+  { title: 'dashboard', path: PATH_DASHBOARD.admin.dashboard, icon: NAV_ICONS.analytics },
+  { title: 'review teachers', path: PATH_DASHBOARD.admin.review, icon: NAV_ICONS.reviewTeachers },
+  { title: 'user calendars', path: PATH_DASHBOARD.admin.userCalendars, icon: NAV_ICONS.calendar },
+  { title: 'clients', path: PATH_DASHBOARD.admin.reviewClients, icon: NAV_ICONS.people },
+  { title: 'lesson bookings', path: PATH_DASHBOARD.admin.bookings, icon: NAV_ICONS.booking },
+  { title: 'user chats', path: PATH_DASHBOARD.admin.userChats, icon: NAV_ICONS.chat },
+  { title: 'rental products', path: PATH_DASHBOARD.admin.rental, icon: NAV_ICONS.ecommerce },
+  { title: 'group lessons by resort', path: PATH_DASHBOARD.admin.groupLessonResorts, icon: NAV_ICONS.calendar },
+  { title: 'pricing', path: PATH_DASHBOARD.admin.pricing, icon: NAV_ICONS.invoice },
 ];
 
 NavbarVertical.propTypes = {
@@ -229,9 +206,9 @@ export default function NavbarVertical({ isOpenSidebar, onCloseSidebar, isGuest,
           pb: 2,
           px: 2.5,
           flexShrink: 0,
+          justifyContent: 'center',
           ...(isCollapse && {
             px: 0,
-            justifyContent: 'center',
           }),
         }}
       >
@@ -239,7 +216,9 @@ export default function NavbarVertical({ isOpenSidebar, onCloseSidebar, isGuest,
           sx={{
             flex: 1,
             minWidth: 0,
-            ...(isCollapse && { flex: 'unset', display: 'flex', justifyContent: 'center' }),
+            display: 'flex',
+            justifyContent: 'center',
+            ...(isCollapse && { flex: 'unset' }),
           }}
         >
           <NavbarBrand isCollapse={isCollapse} />

@@ -125,7 +125,7 @@ const RegisterSchema = Yup.object().shape({
                         ),
                     }}
                 />
-                <LoadingButton fullWidth size="large" type="submit" variant="contained" loading={isSubmitting} sx={{ ':hover': { color: '#3399FF' } }}>
+                <LoadingButton fullWidth size="large" type="submit" variant="contained" loading={isSubmitting}>
                    {translate('registerForm.register')}
                 </LoadingButton>
             </Stack>

@@ -27,7 +27,9 @@ import {
 import {
   apiRatesFromLevelPrices,
   buildDefaultLevelHourPrices,
+  DEFAULT_TEACHER_PAY_ASSOCIATION,
   levelPricesFromApiRates,
+  TEACHER_PAY_ASSOCIATIONS,
 } from '../../utils/teacherHourPricePresets';
 
 /** Must match `ALL_RESORTS` in snowmatch-api `src/lib/resorts.ts` (admin subset). */
@@ -58,12 +60,13 @@ export default function AdminTeacherPayRates() {
   const { isLoading, isSaving, error, rates } = useSelector((state) => state.teacherPayRates);
 
   const [resort, setResort] = useState('CERRO_CATEDRAL');
+  const [association, setAssociation] = useState(DEFAULT_TEACHER_PAY_ASSOCIATION);
   const [levelPrices, setLevelPrices] = useState(() => buildDefaultLevelHourPrices());
   const [snack, setSnack] = useState({ open: false, severity: 'success', message: '' });
 
   useEffect(() => {
-    dispatch(fetchTeacherPayRates({ resort }));
-  }, [dispatch, resort]);
+    dispatch(fetchTeacherPayRates({ resort, association }));
+  }, [dispatch, resort, association]);
 
   useEffect(() => {
     setLevelPrices(levelPricesFromApiRates(rates));
@@ -93,6 +96,7 @@ export default function AdminTeacherPayRates() {
       await dispatch(
         saveTeacherPayRates({
           resort,
+          association,
           rates: payloadRates,
         })
       ).unwrap();
@@ -125,29 +129,49 @@ export default function AdminTeacherPayRates() {
         <Stack spacing={3}>
           <Card sx={{ p: 3 }}>
             <Stack spacing={3}>
-              <FormControl size="small" sx={{ maxWidth: 320 }}>
-                <InputLabel id="teacher-pay-rates-resort-label">
-                  {t('adminTeacherPayRates.resort')}
-                </InputLabel>
-                <Select
-                  labelId="teacher-pay-rates-resort-label"
-                  label={t('adminTeacherPayRates.resort')}
-                  value={resort}
-                  onChange={(e) => setResort(e.target.value)}
-                >
-                  {RESORT_OPTIONS.map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+                <FormControl size="small" sx={{ maxWidth: 320, minWidth: 220 }}>
+                  <InputLabel id="teacher-pay-rates-resort-label">
+                    {t('adminTeacherPayRates.resort')}
+                  </InputLabel>
+                  <Select
+                    labelId="teacher-pay-rates-resort-label"
+                    label={t('adminTeacherPayRates.resort')}
+                    value={resort}
+                    onChange={(e) => setResort(e.target.value)}
+                  >
+                    {RESORT_OPTIONS.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+
+                <FormControl size="small" sx={{ maxWidth: 320, minWidth: 220 }}>
+                  <InputLabel id="teacher-pay-rates-association-label">
+                    {t('adminTeacherPayRates.association')}
+                  </InputLabel>
+                  <Select
+                    labelId="teacher-pay-rates-association-label"
+                    label={t('adminTeacherPayRates.association')}
+                    value={association}
+                    onChange={(e) => setAssociation(e.target.value)}
+                  >
+                    {TEACHER_PAY_ASSOCIATIONS.map((option) => (
+                      <MenuItem key={option} value={option}>
+                        {option}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Stack>
 
               {isLoading ? (
                 <Stack spacing={1.5}>
                   <Skeleton variant="text" width={280} height={32} />
                   <Skeleton variant="text" width="90%" />
-                  {[0, 1, 2, 3].map((i) => (
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
                     <Stack key={i} direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                       <Skeleton variant="rounded" width={56} height={40} />
                       <Skeleton variant="rounded" width={200} height={40} />

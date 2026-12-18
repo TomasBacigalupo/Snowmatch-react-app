@@ -11,7 +11,7 @@ export const ListItemStyle = styled(Button, {
 })(({ activeRoot, activeSub, subItem, open, theme }) => {
   const activeRootStyle = {
     color: theme.palette.text.primary,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: theme.palette.mode === 'light' ? '#f1f5f9' : theme.palette.action.selected,
     boxShadow: 'none',
   };
 

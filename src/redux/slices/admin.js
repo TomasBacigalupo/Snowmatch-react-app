@@ -379,10 +379,12 @@ export const {
 
 // ----------------------------------------------------------------------
 
-export function getTeachers(page, role, name, level, size = 25, resort = '', sortBy = 'id') {
+export function getTeachers(page, role, name, level, size = 25, resort = '', sortBy = 'id', extraFilters = {}) {
   return async () => {
     dispatch(slice.actions.startLoading());
     try {
+      const contacted = extraFilters?.contacted;
+      const hasBooking = extraFilters?.hasBooking;
       const params = new URLSearchParams({
         page: page ?? 0,
         role: role ?? '',
@@ -391,6 +393,8 @@ export function getTeachers(page, role, name, level, size = 25, resort = '', sor
         size,
         sortBy: sortBy ?? 'id',
         ...(resort ? { resort } : {}),
+        ...(contacted === 'true' || contacted === 'false' ? { contacted } : {}),
+        ...(hasBooking === 'true' || hasBooking === 'false' ? { hasBooking } : {}),
       });
       const response = await axios.get(`/api/admin/filter?${params.toString()}`);
       dispatch(slice.actions.getTeachersSuccess(response.data));

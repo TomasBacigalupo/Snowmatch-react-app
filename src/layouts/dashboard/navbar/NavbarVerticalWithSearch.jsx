@@ -24,12 +24,9 @@ import NavbarAccount from './NavbarAccount';
 import CollapseButton from './CollapseButton';
 import useAuth from 'src/hooks/useAuth';
 import { PATH_DASHBOARD } from '../../../routes/paths';
-import SvgIconStyle from '../../../components/SvgIconStyle';
-import SchoolIcon from '@mui/icons-material/School';
-import CastForEducationIcon from '@mui/icons-material/CastForEducation';
-import PeopleIcon from '@mui/icons-material/People';
 import { useSelector } from 'react-redux';
 import navConfigGuestCatedral from './NavConfigCatedral';
+import NAV_ICONS from './navIcons';
 
 // ----------------------------------------------------------------------
 
@@ -51,24 +48,7 @@ const NavbarStyle = styled(Box)(({ theme, isoffset }) => ({
 
 // ----------------------------------------------------------------------
 
-const getIcon = (name) => <SvgIconStyle src={`/icons/${name}.svg`} sx={{ width: 1, height: 1 }} />;
-
-const ICONS = {
-  blog: getIcon('ic_blog'),
-  cart: getIcon('ic_cart'),
-  chat: getIcon('ic_chat'),
-  mail: getIcon('ic_mail'),
-  user: getIcon('ic_user'),
-  kanban: getIcon('ic_kanban'),
-  banking: getIcon('ic_banking'),
-  booking: getIcon('ic_booking'),
-  invoice: getIcon('ic_invoice'),
-  calendar: getIcon('ic_calendar'),
-  ecommerce: getIcon('ic_ecommerce'),
-  analytics: getIcon('ic_analytics'),
-  dashboard: getIcon('ic_dashboard'),
-  match: getIcon('ic_match')
-};
+const ICONS = NAV_ICONS;
 
 NavbarVerticalWithSearch.propTypes = {
   isOpenSidebar: PropTypes.bool,
@@ -152,7 +132,6 @@ export default function NavbarVerticalWithSearch({ isOpenSidebar, onCloseSidebar
               { title: 'rental products', path: PATH_DASHBOARD.admin.rental },
               { title: 'rental providers', path: PATH_DASHBOARD.admin.rentalProviders },
               { title: 'group lessons by resort', path: PATH_DASHBOARD.admin.groupLessonResorts },
-              { title: 'clinics', path: PATH_DASHBOARD.admin.clinics },
               { title: 'resort admins', path: PATH_DASHBOARD.admin.resortAdmins },
               { title: 'user calendars', path: PATH_DASHBOARD.admin.userCalendars },
             ],
@@ -161,9 +140,9 @@ export default function NavbarVerticalWithSearch({ isOpenSidebar, onCloseSidebar
     if (user?.user?.role === 'RESORT_ADMIN') {
         navConfig.push({
           items: [
-            { title: 'review teachers', path: PATH_DASHBOARD.admin.review, icon: <CastForEducationIcon /> },
+            { title: 'review teachers', path: PATH_DASHBOARD.admin.review, icon: ICONS.reviewTeachers },
             { title: 'user calendars', path: PATH_DASHBOARD.admin.userCalendars, icon: ICONS.calendar },
-            { title: 'clients', path: PATH_DASHBOARD.admin.reviewClients, icon: <PeopleIcon /> },
+            { title: 'clients', path: PATH_DASHBOARD.admin.reviewClients, icon: ICONS.people },
             { title: 'lesson bookings', path: PATH_DASHBOARD.admin.bookings, icon: ICONS.booking },
             { title: 'user chats', path: PATH_DASHBOARD.admin.userChats, icon: ICONS.chat },
             { title: 'rental products', path: PATH_DASHBOARD.admin.rental, icon: ICONS.ecommerce },

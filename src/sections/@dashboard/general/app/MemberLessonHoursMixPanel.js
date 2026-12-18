@@ -14,7 +14,7 @@ import {
 import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { BaseOptionChart } from '../../../../components/chart';
-import { computeHoursByLevel, formatHours } from './memberLessonHoursUtils';
+import { computeHoursByLevel, formatHours, getLessonHoursSeriesColors } from './memberLessonHoursUtils';
 
 MemberLessonHoursMixPanel.propTypes = {
   teachers: PropTypes.array,
@@ -41,13 +41,14 @@ export default function MemberLessonHoursMixPanel({
   const assigned = Number(totals.assigned || 0);
   const required = Number(totals.required || 0);
   const hasMix = assigned + required > 0;
+  const seriesColors = getLessonHoursSeriesColors(theme);
 
   const chartOptions = merge(BaseOptionChart(), {
     labels: [
       t('generalApp.memberLessonHours.assigned'),
       t('generalApp.memberLessonHours.required'),
     ],
-    colors: [theme.palette.primary.main, theme.palette.warning.main],
+    colors: [seriesColors.assigned, seriesColors.required],
     legend: {
       position: 'bottom',
       horizontalAlign: 'center',

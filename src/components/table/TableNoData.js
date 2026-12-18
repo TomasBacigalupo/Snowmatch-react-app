@@ -10,18 +10,20 @@ TableNoData.propTypes = {
   isNotFound: PropTypes.bool,
   title: PropTypes.string,
   hideImage: PropTypes.bool,
+  colSpan: PropTypes.number,
 };
 
 export default function TableNoData({
   isNotFound,
   title = "You don't have Clients. Go and create!",
   hideImage = false,
+  colSpan = 9,
 }) {
   return (
     <>
       {isNotFound ? (
         <TableRow>
-          <TableCell colSpan={9}>
+          <TableCell colSpan={colSpan}>
             <EmptyContent
               title={title}
               img={hideImage ? false : undefined}
@@ -44,7 +46,7 @@ export default function TableNoData({
         </TableRow>
       ) : (
         <TableRow>
-          <TableCell colSpan={9} sx={{ p: 0 }} />
+          <TableCell colSpan={colSpan} sx={{ p: 0 }} />
         </TableRow>
       )}
     </>

@@ -36,7 +36,7 @@ export default function PendingTeacherList({ teachers, loading, isPending = fals
   };
 
   const handleFireTeacher = () => {
-    dispatch(fireTeacher(selectedTeacher))
+    dispatch(fireTeacher(selectedTeacher)).catch(() => {})
   };
 
   const handleCloseHireModal = () => {

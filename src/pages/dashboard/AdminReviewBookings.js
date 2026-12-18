@@ -235,11 +235,11 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
     () => [
       { id: 'student', label: t('adminBookings.table.student'), align: 'left' },
       { id: 'teacher', label: t('adminBookings.table.teacher'), align: 'left' },
-      { id: 'dates', label: t('adminBookings.table.dates'), align: 'left', width: 210 },
-      { id: 'price', label: t('adminBookings.table.price'), align: 'left', width: 120 },
-      { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left', width: 188 },
-      { id: 'invoiceCreated', label: t('adminBookings.table.invoiceCreated'), align: 'center', width: 168 },
-      { id: 'actions', label: t('adminBookings.table.actions'), align: 'right', width: 120 },
+      { id: 'dates', label: t('adminBookings.table.dates'), align: 'left', width: 188 },
+      { id: 'price', label: t('adminBookings.table.price'), align: 'left', width: 100 },
+      { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left', width: 128 },
+      { id: 'invoiceCreated', label: t('adminBookings.table.invoiceCreated'), align: 'center', width: 148 },
+      { id: 'actions', label: t('adminBookings.table.actions'), align: 'right', width: 112 },
     ],
     [t]
   );
@@ -263,10 +263,10 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
     () => [
       { id: 'student', label: t('adminBookings.table.student'), align: 'left' },
       { id: 'teacher', label: t('adminBookings.table.teacher'), align: 'left' },
-      { id: 'dates', label: t('adminBookings.table.dates'), align: 'left', width: 210 },
-      { id: 'price', label: t('adminBookings.table.price'), align: 'left', width: 120 },
-      { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left', width: 188 },
-      { id: 'actions', label: t('adminBookings.table.actions'), align: 'right', width: 280 },
+      { id: 'dates', label: t('adminBookings.table.dates'), align: 'left', width: 188 },
+      { id: 'price', label: t('adminBookings.table.price'), align: 'left', width: 100 },
+      { id: 'paymentStatus', label: t('adminBookings.table.paymentStatus'), align: 'left', width: 128 },
+      { id: 'actions', label: t('adminBookings.table.actions'), align: 'right', width: 220 },
     ],
     [t]
   );
@@ -289,7 +289,11 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
     onChangeDense,
     onChangePage,
     onChangeRowsPerPage,
-  } = useTable({ defaultOrderBy: 'id', defaultOrder: 'desc' });
+  } = useTable({
+    defaultOrderBy: 'id',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: bookingListKind === 'lesson' ? 5 : 25,
+  });
 
   const { user, isResortAdmin } = useAuth();
   const lockedResort = isResortAdmin ? user?.managedResort : null;
@@ -935,6 +939,7 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
   const tableHeadLabel = bookingListKind === 'gear' ? tableHeadGear : tableHead;
 
   const activeTableHead = activeListTab === 0 ? tableHeadLabel : tableHeadIntent;
+  const tableColumnCount = activeTableHead.length + (activeListTab === 0 ? 1 : 0);
   const showTableSkeleton =
     isLoadingBookings ||
     isLoadingRentalLines ||
@@ -999,7 +1004,7 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
 
   return (
     <Page title={pageTitle}>
-      <Container maxWidth={false}>
+      <Container maxWidth={false} sx={{ width: '100%', maxWidth: '100%' }}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           alignItems={{ xs: 'stretch', sm: 'center' }}
@@ -1067,6 +1072,8 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
 
         <Card
           sx={{
+            width: '100%',
+            maxWidth: '100%',
             border: (theme) => `1px solid ${theme.palette.divider}`,
             boxShadow: 'none',
             overflow: 'hidden',
@@ -1118,10 +1125,15 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
             />
           )}
           <Divider />
-          <Scrollbar>
-            <Hidden smDown>
+          <Scrollbar sx={{ width: '100%', maxWidth: '100%' }}>
+            <Hidden smDown sx={{ width: '100%', maxWidth: '100%' }}>
               <TableContainer
-                sx={{ position: 'relative', minWidth: bookingListKind === 'lesson' ? 1080 : 1200 }}
+                sx={{
+                  position: 'relative',
+                  width: '100%',
+                  maxWidth: '100%',
+                  overflowX: 'hidden',
+                }}
               >
                 {selected.length > 0 && activeListTab === 0 && (
                   <TableSelectedActions
@@ -1146,11 +1158,15 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
 
                 <Table
                   size={dense ? 'small' : 'medium'}
-                  sx={
-                    bookingListKind === 'lesson'
-                      ? { tableLayout: 'fixed', width: '100%', minWidth: 1080 }
-                      : { minWidth: 1200 }
-                  }
+                  sx={{
+                    width: '100%',
+                    maxWidth: '100%',
+                    tableLayout: 'fixed',
+                    '& .MuiTableCell-paddingCheckbox': {
+                      width: 52,
+                      overflow: 'visible',
+                    },
+                  }}
                 >
                   <TableHeadCustom
                     order={order}
@@ -1168,9 +1184,9 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
                       )
                     }
                     sx={{
-                      bgcolor: '#f8fafc',
+                      bgcolor: 'background.neutral',
                       '& .MuiTableCell-head': {
-                        bgcolor: '#f8fafc',
+                        bgcolor: 'background.neutral',
                         verticalAlign: 'middle',
                       },
                       '& .MuiTableCell-head:not(.MuiTableCell-paddingCheckbox)': {
@@ -1225,9 +1241,12 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
                           />
                         ))}
 
-                    {!showTableSkeleton && <TableEmptyRows height={denseHeight} emptyRows={0} />}
+                    {!showTableSkeleton && (
+                      <TableEmptyRows height={denseHeight} emptyRows={0} colSpan={tableColumnCount} />
+                    )}
 
                     <TableNoData
+                      colSpan={tableColumnCount}
                       isNotFound={
                         !showTableSkeleton &&
                         (activeListTab === 0 ? isNotFound : !(bookingIntents && bookingIntents.length))
@@ -1239,7 +1258,7 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
                 </Table>
               </TableContainer>
             </Hidden>
-            <Hidden smUp>
+            <Hidden smUp sx={{ width: '100%', maxWidth: '100%' }}>
               {showTableSkeleton
                 ? Array.from({ length: Math.min(rowsPerPage, 5) }).map((_, index) => (
                     <Card key={`card-skeleton-${index}`} sx={{ width: '100%', my: 0.5, p: 2 }}>
@@ -1330,7 +1349,22 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
 
           </Scrollbar>
 
-          <Box sx={{ position: 'relative' }}>
+          <Box
+            sx={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 1,
+              flexWrap: 'wrap',
+              borderTop: (theme) => `solid 1px ${theme.palette.divider}`,
+            }}
+          >
+            <FormControlLabel
+              control={<Switch checked={dense} onChange={onChangeDense} />}
+              label={t('adminBookings.dense')}
+              sx={{ px: 3, py: 1.5, m: 0 }}
+            />
             <TablePagination
               rowsPerPageOptions={[5, 10, 25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000]}
               component="div"
@@ -1339,12 +1373,7 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
               page={page}
               onPageChange={onChangePage2}
               onRowsPerPageChange={handleChangeRowsPerPage}
-            />
-
-            <FormControlLabel
-              control={<Switch checked={dense} onChange={onChangeDense} />}
-              label={t('adminBookings.dense')}
-              sx={{ px: 3, py: 1.5, top: 0, position: { md: 'absolute' } }}
+              sx={{ flex: 1, borderTop: 0 }}
             />
           </Box>
         </Card>

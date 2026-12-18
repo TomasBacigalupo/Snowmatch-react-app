@@ -498,6 +498,7 @@ export default function Router() {
                     { index: true, element: <AdminReviewBookings /> },
                     { path: 'new', element: <AdminCreateBooking /> },
                     { path: 'equipos', element: <AdminGearBookings /> },
+                    { path: 'reviews', element: <AdminReviews /> },
                   ],
                 },
                 { path: 'broadcast', element: <AdminBroadcastLesson /> },
@@ -694,6 +695,7 @@ const AdminReviewClients = Loadable(lazy(() => import('../pages/dashboard/AdminR
 const AdminReviewBookings = Loadable(lazy(() => import('../pages/dashboard/AdminReviewBookings')));
 const AdminCreateBooking = Loadable(lazy(() => import('../pages/dashboard/AdminCreateBooking')));
 const AdminGearBookings = Loadable(lazy(() => import('../pages/dashboard/AdminGearBookings')));
+const AdminReviews = Loadable(lazy(() => import('../pages/dashboard/AdminReviews')));
 const AdminUserChats = Loadable(lazy(() => import('../pages/dashboard/AdminUserChats')));
 const AdminBroadcastLesson = Loadable(lazy(() => import('../pages/dashboard/AdminBroadcastLesson')));
 const AdminFinancialDashboard = Loadable(lazy(() => import('../pages/dashboard/AdminFinancialDashboard')));

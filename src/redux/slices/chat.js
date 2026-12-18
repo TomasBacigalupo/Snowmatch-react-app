@@ -186,6 +186,15 @@ const slice = createSlice({
       state.isLoading = false;
     },
 
+    // GET ADMIN PARTICIPANTS — do not clear conversation loading
+    getAdminParticipantsSuccess(state, action) {
+      state.participants = action.payload;
+    },
+
+    resetParticipants(state) {
+      state.participants = [];
+    },
+
     // RESET ACTIVE CONVERSATION
     resetActiveConversation(state) {
       state.activeConversationId = null;
@@ -283,6 +292,7 @@ export const {
   addRecipients, 
   onSendMessage, 
   resetActiveConversation,
+  resetParticipants,
   setTypingIndicator,
   setUserOnline,
   setUserOffline,
@@ -361,7 +371,7 @@ export function getAdminParticipants(conversationId, { resortAdmin = false } = {
       const response = await axios.get(`${base}/participants`, {
         params: { conversationId },
       });
-      dispatch(slice.actions.getParticipantsSuccess(response.data.participants));
+      dispatch(slice.actions.getAdminParticipantsSuccess(response.data.participants));
     } catch (error) {
       dispatch(slice.actions.hasError(error));
     }

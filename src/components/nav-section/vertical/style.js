@@ -18,11 +18,11 @@ export const ListItemStyle = styled(ListItemButton, {
   marginBottom: theme.spacing(0.5),
   color: theme.palette.text.secondary,
   borderRadius: theme.shape.borderRadius,
-  // activeRoot — slate on soft grey so black primary does not wash the nav
+  // activeRoot
   ...(activeRoot && {
     ...theme.typography.subtitle2,
     color: theme.palette.text.primary,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: theme.palette.mode === 'light' ? '#f1f5f9' : theme.palette.action.selected,
   }),
   // activeSub
   ...(activeSub && {
@@ -48,11 +48,12 @@ export const ListItemTextStyle = styled(ListItemText, {
   }),
 }));
 
-export const ListItemIconStyle = styled(ListItemIcon)({
+export const ListItemIconStyle = styled(ListItemIcon)(({ theme }) => ({
   width: ICON.NAVBAR_ITEM,
   height: ICON.NAVBAR_ITEM,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
+  color: theme.palette.mode === 'light' ? theme.palette.common.black : theme.palette.text.primary,
   '& svg': { width: '100%', height: '100%' },
-});
+}));

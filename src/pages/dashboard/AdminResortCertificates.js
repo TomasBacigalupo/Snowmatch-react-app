@@ -34,11 +34,13 @@ import HeaderBreadcrumbs from '../../components/HeaderBreadcrumbs';
 import { PATH_DASHBOARD } from '../../routes/paths';
 import useSettings from '../../hooks/useSettings';
 import InstructorCertificateDetailsDrawer from '../../sections/@dashboard/admin/list/InstructorCertificateDetailsDrawer';
+import { fNumber } from '../../utils/formatNumber';
 import {
   clearError,
   createResortCertificateRequirement,
   fetchInstructorCertificateSubmissions,
   fetchResortCertificateRequirements,
+  fetchResortCertificateSummary,
   reviewInstructorCertificate,
   updateResortCertificateRequirement,
 } from '../../redux/slices/resortCertificates';
@@ -94,6 +96,88 @@ function stateColor(state) {
 }
 
 const SKELETON_ROW_COUNT = 4;
+
+function CertificateKpiCell({ title, value }) {
+  return (
+    <Stack spacing={0.15} sx={{ minWidth: 0, flex: 1, py: 0.25 }}>
+      <Typography
+        variant="caption"
+        sx={{ color: 'text.secondary', fontWeight: 600, lineHeight: 1.2 }}
+        noWrap
+      >
+        {title}
+      </Typography>
+      <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.2 }} noWrap>
+        {value}
+      </Typography>
+    </Stack>
+  );
+}
+
+function ResortCertificateKpis({ summary, loading }) {
+  const items = [
+    { key: 'totalTeachers', title: 'Profesores', value: fNumber(summary?.totalTeachers || 0) },
+    {
+      key: 'teachersWithNoCertificates',
+      title: 'Sin certificados',
+      value: fNumber(summary?.teachersWithNoCertificates || 0),
+    },
+    {
+      key: 'pendingCertificates',
+      title: 'Pendientes',
+      value: fNumber(summary?.pendingCertificates || 0),
+    },
+  ];
+
+  return (
+    <Card
+      sx={{
+        px: { xs: 1.5, sm: 2 },
+        py: 1.25,
+        mb: 3,
+        border: (th) => `1px solid ${th.palette.divider}`,
+        boxShadow: 'none',
+        borderRadius: 1.5,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'grid',
+          gap: { xs: 1.25, sm: 0 },
+          gridTemplateColumns: {
+            xs: 'repeat(1, minmax(0, 1fr))',
+            sm: 'repeat(3, minmax(0, 1fr))',
+          },
+        }}
+      >
+        {items.map((item, index) => (
+          <Box
+            key={item.key}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              minWidth: 0,
+              px: { xs: 0, sm: index === 0 ? 0 : 2 },
+              borderLeft: {
+                xs: 'none',
+                sm: index === 0 ? 'none' : (th) => `1px solid ${th.palette.divider}`,
+              },
+            }}
+          >
+            {loading ? (
+              <Stack spacing={0.5} sx={{ width: '100%' }}>
+                <Skeleton width="60%" height={14} />
+                <Skeleton width="40%" height={24} />
+              </Stack>
+            ) : (
+              <CertificateKpiCell title={item.title} value={item.value} />
+            )}
+          </Box>
+        ))}
+      </Box>
+    </Card>
+  );
+}
 
 function RequirementsTableSkeleton() {
   return Array.from({ length: SKELETON_ROW_COUNT }).map((_, index) => (
@@ -155,9 +239,8 @@ function SubmissionsTableSkeleton() {
 export default function AdminResortCertificates() {
   const { themeStretch } = useSettings();
   const dispatch = useDispatch();
-  const { requirements, submissions, isLoading, submissionsLoading, error } = useSelector(
-    (state) => state.resortCertificates
-  );
+  const { requirements, submissions, summary, isLoading, submissionsLoading, summaryLoading, error } =
+    useSelector((state) => state.resortCertificates);
 
   const [resortFilter, setResortFilter] = useState('CERRO_CATEDRAL');
   const [stateFilter, setStateFilter] = useState('NEEDS_VERIFICATION');
@@ -183,8 +266,18 @@ export default function AdminResortCertificates() {
     );
   };
 
+  const loadSummary = () => {
+    if (!resortFilter) return;
+    dispatch(fetchResortCertificateSummary({ resort: resortFilter }));
+  };
+
   useEffect(() => {
     loadRequirements();
+    loadSummary();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resortFilter]);
+
+  useEffect(() => {
     loadSubmissions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resortFilter, stateFilter]);
@@ -245,6 +338,7 @@ export default function AdminResortCertificates() {
       }
       setDialogOpen(false);
       loadRequirements();
+      loadSummary();
     } catch (e) {
       setSnackbar({ open: true, message: String(e), severity: 'error' });
     } finally {
@@ -258,6 +352,7 @@ export default function AdminResortCertificates() {
         updateResortCertificateRequirement({ id: row.id, active: !row.active })
       ).unwrap();
       loadRequirements();
+      loadSummary();
     } catch (e) {
       setSnackbar({ open: true, message: String(e), severity: 'error' });
     }
@@ -302,6 +397,7 @@ export default function AdminResortCertificates() {
       applyReviewToSelected(updated);
       setSnackbar({ open: true, message: 'Certificado verificado', severity: 'success' });
       loadSubmissions();
+      loadSummary();
     } catch (e) {
       setSnackbar({ open: true, message: String(e), severity: 'error' });
     } finally {
@@ -327,6 +423,7 @@ export default function AdminResortCertificates() {
       setRejectDialog({ open: false, id: null, reason: '' });
       setSnackbar({ open: true, message: 'Certificado rechazado', severity: 'success' });
       loadSubmissions();
+      loadSummary();
     } catch (e) {
       setSnackbar({ open: true, message: String(e), severity: 'error' });
     } finally {
@@ -335,10 +432,10 @@ export default function AdminResortCertificates() {
   };
 
   return (
-    <Page title="Certificados por resort">
+    <Page title="Certificados">
       <Container maxWidth={themeStretch ? false : 'lg'}>
         <HeaderBreadcrumbs
-          heading="Certificados por resort"
+          heading="Certificados"
           links={[
             { name: 'Dashboard', href: PATH_DASHBOARD.root },
             { name: 'Admin', href: PATH_DASHBOARD.admin.root },
@@ -382,6 +479,8 @@ export default function AdminResortCertificates() {
             </Select>
           </FormControl>
         </Stack>
+
+        <ResortCertificateKpis summary={summary} loading={summaryLoading} />
 
         <Card sx={{ p: 2, mb: 3 }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>

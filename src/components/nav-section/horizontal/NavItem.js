@@ -111,6 +111,7 @@ function NavItemContent({ icon, title, children, subItem }) {
             mr: 1,
             width: ICON.NAVBAR_ITEM_HORIZONTAL,
             height: ICON.NAVBAR_ITEM_HORIZONTAL,
+            color: (theme) => (theme.palette.mode === 'light' ? theme.palette.common.black : theme.palette.text.primary),
             '& svg': { width: '100%', height: '100%' },
           }}
         >

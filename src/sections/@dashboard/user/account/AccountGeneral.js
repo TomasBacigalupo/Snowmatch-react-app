@@ -374,7 +374,7 @@ export default function AccountGeneral() {
                 label={translate("general.form.description")} />
             </Stack>
             <Stack spacing={3} alignItems="flex-end" sx={{ mt: 3 }}>
-              <LoadingButton type="submit" variant="contained" loading={isSubmitting} sx={{ ':hover': { color: '#3399FF' } }}>
+              <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
                 {translate("general.form.saveChanges")}
               </LoadingButton>
             </Stack>

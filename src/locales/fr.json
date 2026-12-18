@@ -1,6 +1,13 @@
 {
+    "menu": {
+        "lesson reviews": "Avis"
+    },
     "mainHeader": {
         "nuestroEquipo": "Notre équipe"
+    },
+    "themeMode": {
+        "switchToDark": "Passer en mode sombre",
+        "switchToLight": "Passer en mode clair"
     },
     "premiumVideoPlans": {
         "paymentMethodTitle": "Finaliser votre achat",
@@ -1540,18 +1547,95 @@
             }
         }
     },
+    "adminUserChats": {
+        "backToList": "Retour à la liste",
+        "descriptionAll": "Tous les fils de discussion entre utilisateurs, du plus récent au plus ancien (lecture seule).",
+        "descriptionResort": "Fils de discussion entre utilisateurs à {{resort}}, du plus récent au plus ancien (lecture seule).",
+        "empty": "Aucune conversation trouvée.",
+        "hideBookings": "Masquer les réservations",
+        "loadError": "Impossible de charger les conversations.",
+        "loadMore": "Charger plus",
+        "loading": "Chargement…",
+        "noMessages": "Aucun message",
+        "photoPreview": "Photo",
+        "readOnly": "Vue de suivi. Les messages ne peuvent pas être envoyés d’ici.",
+        "retry": "Réessayer",
+        "searchEmpty": "Aucune conversation ne correspond à cette recherche.",
+        "searchPlaceholder": "Rechercher par nom, e-mail, message ou ID",
+        "selectConversation": "Sélectionnez une conversation pour voir le fil.",
+        "showBookings": "Voir les réservations",
+        "showingCount": "{{shown}} sur {{total}}",
+        "roles": {
+            "instructor": "Moniteur",
+            "other": "Utilisateur",
+            "student": "Élève"
+        },
+        "table": {
+            "activity": "Activité",
+            "id": "ID",
+            "lastMessage": "Dernier message",
+            "participants": "Participants"
+        },
+        "bookings": {
+            "title": "Réservations partagées",
+            "instructor": "Moniteur",
+            "student": "Élève",
+            "empty": "Aucune réservation entre ces utilisateurs.",
+            "participantsLoading": "Chargement des participants…"
+        },
+        "teacher": {
+            "viewDetails": "Voir la fiche du moniteur"
+        }
+    },
+    "adminTeacherCertificates": {
+        "title": "Certificats",
+        "empty": "Ce moniteur n’a pas encore envoyé de certificats.",
+        "loadError": "Impossible de charger les certificats.",
+        "states": {
+            "pending": "En revue",
+            "verified": "Vérifié",
+            "rejected": "Refusé",
+            "unknown": "Sans statut"
+        }
+    },
     "adminTeacherPayRates": {
         "pageTitle": "Tarifs de paiement des moniteurs",
         "heading": "Tarifs de paiement des moniteurs",
         "dashboard": "Tableau de bord",
         "admin": "Admin",
         "resort": "Station",
+        "association": "Association",
         "save": "Enregistrer",
         "saving": "Enregistrement…",
         "saveSuccess": "Tarifs enregistrés.",
         "saveError": "Impossible d’enregistrer les tarifs.",
         "loadError": "Impossible de charger les tarifs.",
         "invalidAmounts": "Vérifiez que chaque montant est un nombre valide (≥ 0)."
+    },
+    "adminReviews": {
+        "pageTitle": "Admin Avis : Liste",
+        "heading": "Avis",
+        "description": "Toutes les notes des élèves aux moniteurs, de la plus récente à la plus ancienne.",
+        "searchPlaceholder": "Rechercher par élève, moniteur, e-mail ou commentaire",
+        "empty": "Aucun avis pour le moment.",
+        "searchEmpty": "Aucun avis ne correspond à ces filtres.",
+        "loadError": "Impossible de charger les avis.",
+        "filters": {
+            "stars": "Étoiles",
+            "allStars": "Toutes",
+            "starsValue": "{{count}} étoiles",
+            "resort": "Station",
+            "allResorts": "Toutes les stations"
+        },
+        "table": {
+            "date": "Date",
+            "stars": "Étoiles",
+            "comment": "Commentaire",
+            "student": "Élève",
+            "instructor": "Moniteur",
+            "booking": "Réservation",
+            "resort": "Station"
+        }
     },
     "adminClients": {
         "pageTitle": "Admin Clients: Liste",
@@ -1563,7 +1647,15 @@
         "deleteTooltip": "Supprimer",
         "filters": {
             "clearResort": "Effacer",
-            "resortChip": "Station: {{resort}}"
+            "resortChip": "Station: {{resort}}",
+            "contact": "Contact",
+            "allContact": "Tous",
+            "contacted": "Contactés",
+            "notContacted": "Non contactés",
+            "bookings": "Réservations",
+            "allBookings": "Toutes",
+            "withBooking": "Avec réservation",
+            "withoutBooking": "Sans réservation"
         },
         "table": {
             "id": "Id",
@@ -1571,6 +1663,7 @@
             "phone": "Téléphone",
             "email": "Email",
             "credits": "Crédits",
+            "level": "Niveau",
             "contacted": "Contacté"
         },
         "summary": {

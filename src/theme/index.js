@@ -11,6 +11,7 @@ import typography from './typography';
 import breakpoints from './breakpoints';
 import componentsOverride from './overrides';
 import shadows, { customShadows } from './shadows';
+import { resolveThemeMode } from '../utils/themeMode';
 
 // ----------------------------------------------------------------------
 
@@ -19,19 +20,20 @@ ThemeProvider.propTypes = {
 };
 
 export default function ThemeProvider({ children }) {
-  const { themeDirection } = useSettings();
+  const { themeDirection, themeMode } = useSettings();
+  const mode = resolveThemeMode(themeMode);
 
   const themeOptions = useMemo(
     () => ({
-      palette: palette.light,
+      palette: palette[mode],
       typography,
       breakpoints,
       shape: { borderRadius: 8 },
       direction: themeDirection,
-      shadows: shadows.light,
-      customShadows: customShadows.light,
+      shadows: shadows[mode],
+      customShadows: customShadows[mode],
     }),
-    [themeDirection]
+    [themeDirection, mode]
   );
 
   const theme = createTheme(themeOptions);

@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------
 
-export default function CssBaseline() {
+export default function CssBaseline(theme) {
   return {
     MuiCssBaseline: {
       styleOverrides: {
@@ -13,7 +13,7 @@ export default function CssBaseline() {
           width: '100%',
           height: '100%',
           WebkitOverflowScrolling: 'touch',
-          colorScheme: 'light',
+          colorScheme: theme.palette.mode,
         },
         body: {
           width: '100%',

@@ -1,20 +1,23 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import axios from '../../utils/axios';
 
+const DEFAULT_ASSOCIATION = 'AADIDESS';
+
 const initialState = {
   isLoading: false,
   isSaving: false,
   error: null,
   resort: null,
+  association: DEFAULT_ASSOCIATION,
   bookingType: 'default',
   rates: [],
 };
 
 export const fetchTeacherPayRates = createAsyncThunk(
   'teacherPayRates/fetch',
-  async ({ resort, bookingType } = {}, { rejectWithValue }) => {
+  async ({ resort, association, bookingType } = {}, { rejectWithValue }) => {
     try {
-      const params = { resort };
+      const params = { resort, association: association || DEFAULT_ASSOCIATION };
       if (bookingType) params.bookingType = bookingType;
       const response = await axios.get('/api/admin/teacher-pay-rates', { params });
       return response.data;
@@ -28,10 +31,11 @@ export const fetchTeacherPayRates = createAsyncThunk(
 
 export const saveTeacherPayRates = createAsyncThunk(
   'teacherPayRates/save',
-  async ({ resort, rates, bookingType, currency }, { rejectWithValue }) => {
+  async ({ resort, association, rates, bookingType, currency }, { rejectWithValue }) => {
     try {
       const response = await axios.put('/api/admin/teacher-pay-rates', {
         resort,
+        association: association || DEFAULT_ASSOCIATION,
         rates,
         bookingType,
         currency,
@@ -62,6 +66,7 @@ const slice = createSlice({
       .addCase(fetchTeacherPayRates.fulfilled, (state, action) => {
         state.isLoading = false;
         state.resort = action.payload?.resort ?? null;
+        state.association = action.payload?.association || DEFAULT_ASSOCIATION;
         state.bookingType = action.payload?.bookingType || 'default';
         state.rates = Array.isArray(action.payload?.rates) ? action.payload.rates : [];
       })
@@ -76,6 +81,7 @@ const slice = createSlice({
       .addCase(saveTeacherPayRates.fulfilled, (state, action) => {
         state.isSaving = false;
         state.resort = action.payload?.resort ?? state.resort;
+        state.association = action.payload?.association || state.association;
         state.bookingType = action.payload?.bookingType || state.bookingType;
         state.rates = Array.isArray(action.payload?.rates) ? action.payload.rates : state.rates;
       })

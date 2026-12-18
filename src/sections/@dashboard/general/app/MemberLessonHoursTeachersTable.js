@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { PATH_DASHBOARD } from '../../../../routes/paths';
 import {
   formatHours,
+  getLessonHoursSeriesColors,
   getRowHours,
   getTeacherDisplayName,
   sortTeachersByTotalDesc,
@@ -29,6 +30,7 @@ import {
 
 function HoursMixBar({ assigned, required, total }) {
   const theme = useTheme();
+  const seriesColors = getLessonHoursSeriesColors(theme);
   if (!total) {
     return (
       <Box
@@ -57,8 +59,8 @@ function HoursMixBar({ assigned, required, total }) {
         minWidth: 72,
       }}
     >
-      <Box sx={{ width: `${assignedPct}%`, bgcolor: theme.palette.primary.main }} />
-      <Box sx={{ width: `${requiredPct}%`, bgcolor: theme.palette.warning.main }} />
+      <Box sx={{ width: `${assignedPct}%`, bgcolor: seriesColors.assigned }} />
+      <Box sx={{ width: `${requiredPct}%`, bgcolor: seriesColors.required }} />
     </Box>
   );
 }

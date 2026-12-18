@@ -246,7 +246,7 @@ export default function MemberLessonHoursTeacherBookingsDrawer({
                   const kindLabel = isAssigned
                     ? t('generalApp.memberLessonHours.drawer.assigned')
                     : t('generalApp.memberLessonHours.drawer.required');
-                  const kindColor = isAssigned ? 'primary' : 'warning';
+                  const kindColor = isAssigned ? 'primary' : 'default';
 
                   return (
                     <Box

@@ -23,6 +23,16 @@ export const ADMIN_BOOKING_RESORT_OPTIONS = [
 ];
 
 /**
+ * Named resort options for toolbars that already render their own "all resorts" item.
+ * Skips the empty-value entry, which has a translation key instead of `label`.
+ */
+export function getNamedAdminBookingResortFilterOptions(lockResort) {
+  const named = ADMIN_BOOKING_RESORT_FILTER_OPTIONS.filter((option) => Boolean(option.value));
+  if (!lockResort) return named;
+  return named.filter((option) => option.value === lockResort);
+}
+
+/**
  * API / enum resort id → display label (e.g. CERRO_CATEDRAL → Cerro Catedral).
  * Unknown ids fall back to title-cased words from underscores.
  */

@@ -64,7 +64,11 @@ export function NavListRoot({ list }) {
           }}
         >
           {(list.children || []).map((item) => (
-            <NavListSub key={item.title} list={item} />
+            <NavListSub
+              key={item.title}
+              list={item}
+              siblingPaths={(list.children || []).map((child) => child.path).filter(Boolean)}
+            />
           ))}
         </PaperStyle>
       </>
@@ -81,14 +85,15 @@ NavListSub.propTypes = {
     children: PropTypes.array,
     path: PropTypes.string,
   }),
+  siblingPaths: PropTypes.arrayOf(PropTypes.string),
 };
 
-function NavListSub({ list }) {
+function NavListSub({ list, siblingPaths = [] }) {
   const menuRef = useRef(null);
 
   const { pathname } = useLocation();
 
-  const active = getActive(list.path, pathname);
+  const active = getActive(list.path, pathname, siblingPaths);
 
   const [open, setOpen] = useState(false);
 
@@ -125,7 +130,11 @@ function NavListSub({ list }) {
           }}
         >
           {(list.children || []).map((item) => (
-            <NavListSub key={item.title} list={item} />
+            <NavListSub
+              key={item.title}
+              list={item}
+              siblingPaths={(list.children || []).map((child) => child.path).filter(Boolean)}
+            />
           ))}
         </PaperStyle>
       </>

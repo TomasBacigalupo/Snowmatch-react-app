@@ -1,6 +1,7 @@
 import { paramCase } from 'change-case';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
 // @mui
 import {
@@ -32,6 +33,7 @@ import HeaderBreadcrumbs from '../../components/HeaderBreadcrumbs';
 import { TableEmptyRows, TableHeadCustom, TableNoData } from '../../components/table';
 // sections
 import { AdminTableToolbar, AdminTableRow } from '../../sections/@dashboard/admin/list';
+import TeacherReviewSummary from '../../sections/@dashboard/admin/list/TeacherReviewSummary';
 import TeacherDetailsDrawer from 'src/sections/@dashboard/admin/list/TeacherDetailsDrawer';
 import { useDispatch, useSelector } from '../../redux/store';
 import { getTeachers, getResortAdminTeachers, openModal, closeModal } from '../../redux/slices/admin';
@@ -39,6 +41,7 @@ import useAuth from '../../hooks/useAuth';
 import { DialogAnimate } from '../../components/animate';
 import DeclineForm from '../../sections/@dashboard/admin/DeclineForm';
 import AdminTableCard from 'src/sections/@dashboard/admin/list/AdminTableCard';
+import axios from '../../utils/axios';
 
 const SORT_BY_OPTIONS = ['priority', 'id'];
 const ROLE_OPTIONS = ['TEACHER', 'STUDENT'];
@@ -48,6 +51,7 @@ const COMPACT_HIDDEN_COLUMNS = new Set(['resort', 'level', 'priority']);
 
 export default function AdminReview() {
   const { t } = useTranslation();
+  const { enqueueSnackbar } = useSnackbar();
   const isDesktop = useResponsive('up', 'md');
 
   const fullTableHead = useMemo(
@@ -79,6 +83,7 @@ export default function AdminReview() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { isResortAdmin, user } = useAuth();
+  const isFullAdmin = user?.role === 'ADMIN';
   const lockedResort = isResortAdmin ? user?.managedResort : null;
   const { teachers, isOpenModal, selectedEmail, isLoading } = useSelector((state) => state.admin);
 
@@ -91,6 +96,8 @@ export default function AdminReview() {
   const [filterSortBy, setFilterSortBy] = useState(isResortAdmin ? 'priority' : 'id');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState(null);
+  const [summary, setSummary] = useState(null);
+  const [isLoadingSummary, setIsLoadingSummary] = useState(false);
 
   const debounceRef = useRef(null);
 
@@ -138,8 +145,24 @@ export default function AdminReview() {
     dispatch(openModal(email));
   };
 
+  const fetchSummary = async () => {
+    if (!isFullAdmin) return;
+    setIsLoadingSummary(true);
+    try {
+      const response = await axios.get('/api/admin/teachers/summary');
+      setSummary(response.data || null);
+    } catch (error) {
+      enqueueSnackbar(t('adminReview.summary.loadError'), { variant: 'error' });
+      setSummary(null);
+    } finally {
+      setIsLoadingSummary(false);
+    }
+  };
+
   const handleDeclineCloseModal = () => {
     dispatch(closeModal());
+    fetchSummary();
+    fetchTeachers(page, rowsPerPage);
   };
 
   const handleEditRow = (id) => {
@@ -232,6 +255,11 @@ export default function AdminReview() {
     setPage(0);
   }, [filterRole, filterName, filterLevel, filterResort, filterSortBy, isResortAdmin]);
 
+  useEffect(() => {
+    fetchSummary();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFullAdmin]);
+
   const drawerActions = selectedTeacher
     ? {
         onWapp: () =>
@@ -257,6 +285,10 @@ export default function AdminReview() {
             { name: t('adminReview.breadcrumb.review') },
           ]}
         />
+
+        {isFullAdmin && (
+          <TeacherReviewSummary summary={summary} loading={isLoadingSummary} />
+        )}
 
         <Box
           sx={{

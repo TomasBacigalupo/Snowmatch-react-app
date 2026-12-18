@@ -627,7 +627,7 @@ export default function CalendarForm({ event, range, onCancel, clients, members,
           {translate('calendar.form.cancel')}
         </Button>
 
-        <LoadingButton disabled={disabled || isDateError} type="submit" variant="contained" loading={isSubmitting} sx={{ ':hover': { color: '#3399FF' } }}>
+        <LoadingButton disabled={disabled || isDateError} type="submit" variant="contained" loading={isSubmitting}>
           {isCreating ? translate('calendar.form.add') : translate('calendar.form.edit')}
         </LoadingButton>
       </DialogActions>

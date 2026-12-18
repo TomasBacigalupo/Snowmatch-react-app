@@ -4,6 +4,25 @@ import { Box, Card, IconButton, Skeleton, Stack, Typography } from '@mui/materia
 import { alpha, useTheme } from '@mui/material/styles';
 import Iconify from '../../../../components/Iconify';
 
+const CARD_SX = {
+  mb: 2,
+  px: { xs: 1.5, sm: 2 },
+  py: 1.25,
+  border: (th) => `1px solid ${th.palette.divider}`,
+  boxShadow: 'none',
+  borderRadius: 1.5,
+};
+
+const GRID_SX = {
+  display: 'grid',
+  minWidth: 0,
+  gap: { xs: 1.25, sm: 0 },
+  gridTemplateColumns: {
+    xs: 'repeat(2, minmax(0, 1fr))',
+    sm: 'repeat(5, minmax(0, 1fr))',
+  },
+};
+
 function formatCurrencyAmount(amount, currency = 'ARS') {
   try {
     return new Intl.NumberFormat('es-AR', {
@@ -20,14 +39,15 @@ function formatCurrencyAmount(amount, currency = 'ARS') {
   }
 }
 
-function formatCurrencyList(rows) {
+function formatCurrencyLines(rows) {
   if (!Array.isArray(rows) || rows.length === 0) {
-    return formatCurrencyAmount(0, 'ARS');
+    return [formatCurrencyAmount(0, 'ARS')];
   }
-  return rows.map((row) => formatCurrencyAmount(row.amount, row.currency || 'ARS')).join(' · ');
+  return rows.map((row) => formatCurrencyAmount(row.amount, row.currency || 'ARS'));
 }
 
 function MetricCell({ title, value, color, isMoney, showMoney, onToggleMoney }) {
+  const moneyLines = Array.isArray(value) ? value : [value];
   return (
     <Stack spacing={0.15} sx={{ minWidth: 0, flex: 1, py: 0.25 }}>
       <Typography
@@ -38,17 +58,33 @@ function MetricCell({ title, value, color, isMoney, showMoney, onToggleMoney }) 
         {title}
       </Typography>
       {isMoney ? (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, minWidth: 0 }}>
-          <Typography
-            variant="subtitle1"
-            sx={{ fontWeight: 700, lineHeight: 1.2, color: 'text.primary' }}
-            noWrap
-          >
-            {showMoney ? value : '••••••••'}
-          </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.25, minWidth: 0 }}>
+          {showMoney ? (
+            <Stack spacing={0} sx={{ minWidth: 0 }}>
+              {moneyLines.map((line) => (
+                <Typography
+                  key={line}
+                  variant="subtitle1"
+                  sx={{ fontWeight: 700, lineHeight: 1.2, color: 'text.primary' }}
+                  noWrap
+                >
+                  {line}
+                </Typography>
+              ))}
+            </Stack>
+          ) : (
+            <Typography
+              variant="subtitle1"
+              sx={{ fontWeight: 700, lineHeight: 1.2, color: 'text.primary' }}
+              noWrap
+            >
+              ••••••••
+            </Typography>
+          )}
           <IconButton
             size="small"
             onClick={onToggleMoney}
+            aria-label={showMoney ? 'Ocultar montos' : 'Mostrar montos'}
             sx={{
               p: 0.35,
               color,
@@ -72,7 +108,7 @@ function MetricCell({ title, value, color, isMoney, showMoney, onToggleMoney }) 
 
 MetricCell.propTypes = {
   title: PropTypes.string,
-  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.array]),
   color: PropTypes.string,
   isMoney: PropTypes.bool,
   showMoney: PropTypes.bool,
@@ -124,54 +160,58 @@ export default function AgencyBookingsSummary({ summary, loading = false }) {
       {
         key: 'revenue',
         title: 'Ingresos',
-        value: formatCurrencyList(data.revenueByCurrency),
+        value: formatCurrencyLines(data.revenueByCurrency),
         color: theme.palette.info.main,
         isMoney: true,
       },
       {
         key: 'debt',
         title: 'Deuda',
-        value: formatCurrencyList(data.unpaidByCurrency),
+        value: formatCurrencyLines(data.unpaidByCurrency),
         color: theme.palette.error.main,
         isMoney: true,
       },
     ];
   }, [summary, theme]);
 
-  return (
-    <Card
-      sx={{
-        mb: 2,
-        px: { xs: 2, sm: 2.5 },
-        py: 1.5,
-        border: (t) => `1px solid ${t.palette.divider}`,
-        boxShadow: 'none',
-      }}
-    >
-      {loading && !summary ? (
-        <Stack direction="row" spacing={2}>
-          {Array.from({ length: 5 }).map((_, index) => (
-            <Skeleton key={`kpi-skel-${index}`} variant="text" width="18%" height={40} />
-          ))}
-        </Stack>
-      ) : (
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={{ xs: 1.25, sm: 2 }}
-          divider={
-            <Box
-              sx={{
-                display: { xs: 'none', sm: 'block' },
-                width: 1,
-                alignSelf: 'stretch',
-                bgcolor: 'divider',
-              }}
-            />
-          }
+  if (loading && !summary) {
+    return (
+      <Card sx={CARD_SX}>
+        <Box
+          sx={{
+            ...GRID_SX,
+            gap: 1.25,
+          }}
         >
-          {metrics.map((metric) => (
+          {Array.from({ length: 5 }).map((_, index) => (
+            <Stack key={`kpi-skel-${index}`} spacing={0.5}>
+              <Skeleton width="60%" height={14} />
+              <Skeleton width="40%" height={24} />
+            </Stack>
+          ))}
+        </Box>
+      </Card>
+    );
+  }
+
+  return (
+    <Card sx={CARD_SX}>
+      <Box sx={GRID_SX}>
+        {metrics.map((metric, index) => (
+          <Box
+            key={metric.key}
+            sx={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              minWidth: 0,
+              px: { xs: 0, sm: index === 0 ? 0 : 2 },
+              borderLeft: {
+                xs: 'none',
+                sm: index === 0 ? 'none' : (th) => `1px solid ${th.palette.divider}`,
+              },
+            }}
+          >
             <MetricCell
-              key={metric.key}
               title={metric.title}
               value={metric.value}
               color={metric.color}
@@ -179,9 +219,9 @@ export default function AgencyBookingsSummary({ summary, loading = false }) {
               showMoney={showMoney}
               onToggleMoney={() => setShowMoney((prev) => !prev)}
             />
-          ))}
-        </Stack>
-      )}
+          </Box>
+        ))}
+      </Box>
     </Card>
   );
 }

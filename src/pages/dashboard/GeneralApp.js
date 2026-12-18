@@ -259,7 +259,7 @@ export default function GeneralApp() {
               isLoading={isCountLoading}
               title={translate('generalApp.totalRatedVideos')}
               total={commentedCount}
-              chartColor={theme.palette.chart.blue[0]}
+              chartColor={theme.palette.primary.main}
               unit="hrs"
               videos={true}
               sx={{ height: '100px', p: 2.5 }}
@@ -270,7 +270,7 @@ export default function GeneralApp() {
             <AppWidgetSummary
               title={translate('generalApp.totalBookedHours')}
               total={totalHours}
-              chartColor={theme.palette.chart.violet[0]}
+              chartColor={theme.palette.primary.main}
               icon="mdi:video-check"
               sx={{ height: '100px', p: 2.5 }}
             />

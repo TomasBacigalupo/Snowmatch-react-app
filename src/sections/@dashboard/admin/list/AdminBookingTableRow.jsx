@@ -243,7 +243,7 @@ export default function AdminBookingTableRow({
     );
 
     const selectCell = onSelectRow ? (
-        <TableCell padding="checkbox" onClick={(e) => e.stopPropagation()}>
+        <TableCell padding="checkbox" onClick={(e) => e.stopPropagation()} sx={{ overflow: 'visible' }}>
             <Checkbox checked={!!selected} onChange={() => onSelectRow()} />
         </TableCell>
     ) : null;
@@ -330,7 +330,7 @@ export default function AdminBookingTableRow({
                         </Label>
                     </TableCell>
 
-                    <TableCell align="center" onClick={(e) => e.stopPropagation()}>
+                    <TableCell align="center" onClick={(e) => e.stopPropagation()} sx={{ overflow: 'visible' }}>
                         <Checkbox
                             checked={!!invoiceCreated}
                             onChange={(e) => handleInvoiceCreatedChange(e.target.checked)}
@@ -463,7 +463,7 @@ export default function AdminBookingTableRow({
                     </Label>
                 </TableCell>
 
-                <TableCell align="center" onClick={(e) => e.stopPropagation()}>
+                <TableCell align="center" onClick={(e) => e.stopPropagation()} sx={{ overflow: 'visible' }}>
                     <Checkbox
                         checked={!!invoiceCreated}
                         onChange={(e) => handleInvoiceCreatedChange(e.target.checked)}

@@ -103,7 +103,7 @@ export default function Login({fromModal = false}) {
             <IconButton 
               onClick={() => navigate(-1)} 
               sx={{ 
-                color: 'common.black',
+                color: 'text.primary',
                 paddingTop: 'env(safe-area-inset-top)'
               }}
             >
@@ -188,12 +188,12 @@ export default function Login({fromModal = false}) {
                       sx={{
                         maxWidth: 300,
                         borderRadius: '50px',
-                        color: theme => theme.palette.common.black,
-                        borderColor: theme => theme.palette.common.black,
+                        color: 'text.primary',
+                        borderColor: 'text.primary',
                         '&:hover': {
-                          backgroundColor: theme => theme.palette.common.black,
-                          color: theme => theme.palette.common.white,
-                          borderColor: theme => theme.palette.common.black,
+                          backgroundColor: 'text.primary',
+                          color: 'background.paper',
+                          borderColor: 'text.primary',
                         }
                       }}
                     >

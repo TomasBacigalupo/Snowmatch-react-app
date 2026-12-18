@@ -44,6 +44,7 @@ import BookingIntentEditModal from './BookingIntentEditModal';
 import PayoutEditModal from './PayoutEditModal';
 import ReassignTeacherDrawer from './ReassignTeacherDrawer';
 import BookingRentalFulfillmentSection from './BookingRentalFulfillmentSection';
+import BookingCapacityEditor from './BookingCapacityEditor';
 // hooks
 import useResponsive from 'src/hooks/useResponsive';
 // utils
@@ -54,6 +55,7 @@ import {
   getBookingRosterStudents,
   isGroupLessonBooking,
   getGroupLessonOfferLabel,
+  headcountTotal,
 } from 'src/utils/adminBookingParticipants';
 import { isSameCalendarDay } from 'src/utils/adminTodayBookings';
 // redux
@@ -200,8 +202,6 @@ export default function BookingDetailsDrawer({
   const [selectedRosterStudent, setSelectedRosterStudent] = useState(null);
   const [selectedRosterClient, setSelectedRosterClient] = useState(null);
   const [rosterSubmitting, setRosterSubmitting] = useState(false);
-  const [headcountAdults, setHeadcountAdults] = useState('');
-  const [headcountChildren, setHeadcountChildren] = useState('');
   const [headcountSaving, setHeadcountSaving] = useState(false);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
 
@@ -210,11 +210,6 @@ export default function BookingDetailsDrawer({
   useEffect(() => {
     setInvoiceCreated(!!booking?.invoiceCreated);
   }, [booking?.id, booking?.invoiceCreated]);
-
-  useEffect(() => {
-    setHeadcountAdults(String(booking?.adults ?? 0));
-    setHeadcountChildren(String(booking?.children ?? 0));
-  }, [booking?.id, booking?.adults, booking?.children]);
 
   useEffect(() => {
     setCalendarExpanded(false);
@@ -579,6 +574,8 @@ export default function BookingDetailsDrawer({
 
   const rosterClients = useMemo(() => getBookingRosterClients(booking), [booking]);
   const rosterStudents = useMemo(() => getBookingRosterStudents(booking), [booking]);
+  const namedCount = (rosterStudents?.length || 0) + (rosterClients?.length || 0);
+  const savedTotal = headcountTotal(booking?.adults, booking?.children);
   const groupLesson = isGroupLessonBooking(booking);
   const groupLessonLabel = getGroupLessonOfferLabel(booking);
   const hasBookingStudent = Boolean(
@@ -681,13 +678,21 @@ export default function BookingDetailsDrawer({
     }
   };
 
-  const handleSaveHeadcount = async () => {
+  const handleSaveHeadcount = async (adults, children) => {
     if (!booking?.id) return;
+    if (adults + children < namedCount) {
+      enqueueSnackbar(
+        t('adminBookings.drawer.headcountBelowNamed', {
+          named: namedCount,
+          defaultValue: 'La capacidad no puede ser menor que los {{named}} alumnos con datos.',
+        }),
+        { variant: 'warning' }
+      );
+      return;
+    }
     setHeadcountSaving(true);
     try {
-      const updated = await dispatch(
-        updateBookingHeadcount(booking.id, headcountAdults, headcountChildren)
-      );
+      const updated = await dispatch(updateBookingHeadcount(booking.id, adults, children));
       enqueueSnackbar(
         t('adminBookings.drawer.headcountSaved', { defaultValue: 'Cantidad de alumnos actualizada.' }),
         { variant: 'success' }
@@ -988,44 +993,24 @@ export default function BookingDetailsDrawer({
                   label={t('adminBookings.table.capacity')}
                   value={
                     !isIntent ? (
-                      <Stack spacing={0.75} sx={{ minWidth: 0 }}>
-                        <Typography variant="caption" color="text.secondary">
+                      <Stack spacing={0.15} sx={{ minWidth: 0 }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, lineHeight: 1.25 }}>
+                          {savedTotal === 1
+                            ? t('adminBookings.drawer.capacityTotalOne', {
+                                defaultValue: '1 alumno',
+                              })
+                            : t('adminBookings.drawer.capacityTotal', {
+                                count: savedTotal,
+                                defaultValue: '{{count}} alumnos',
+                              })}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.2 }}>
                           {t('adminBookings.drawer.namedOfHeadcount', {
-                            named:
-                              (rosterStudents?.length || 0) + (rosterClients?.length || 0),
-                            total:
-                              (Number(booking?.adults) || 0) + (Number(booking?.children) || 0),
+                            named: namedCount,
+                            total: savedTotal,
                             defaultValue: '{{named}} de {{total}} con datos',
                           })}
                         </Typography>
-                        <Stack direction="row" spacing={1} alignItems="center">
-                          <TextField
-                            size="small"
-                            type="number"
-                            label={t('adminBookings.card.adults', { defaultValue: 'Adultos' })}
-                            value={headcountAdults}
-                            onChange={(e) => setHeadcountAdults(e.target.value)}
-                            inputProps={{ min: 0 }}
-                            sx={{ width: 96 }}
-                          />
-                          <TextField
-                            size="small"
-                            type="number"
-                            label={t('adminBookings.card.children', { defaultValue: 'Niños' })}
-                            value={headcountChildren}
-                            onChange={(e) => setHeadcountChildren(e.target.value)}
-                            inputProps={{ min: 0 }}
-                            sx={{ width: 96 }}
-                          />
-                          <Button
-                            size="small"
-                            variant="outlined"
-                            onClick={handleSaveHeadcount}
-                            disabled={headcountSaving}
-                          >
-                            {headcountSaving ? <CircularProgress size={16} /> : t('adminBookings.drawer.save', { defaultValue: 'Guardar' })}
-                          </Button>
-                        </Stack>
                       </Stack>
                     ) : (
                       t('adminBookings.card.adultsChildren', {
@@ -1088,6 +1073,16 @@ export default function BookingDetailsDrawer({
                 </Stack>
               )}
             </DeskCard>
+
+            {!isIntent && (
+              <BookingCapacityEditor
+                adults={booking?.adults}
+                childrenCount={booking?.children}
+                namedCount={namedCount}
+                saving={headcountSaving}
+                onSave={handleSaveHeadcount}
+              />
+            )}
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
               <DeskCard sx={{ flex: 1 }}>

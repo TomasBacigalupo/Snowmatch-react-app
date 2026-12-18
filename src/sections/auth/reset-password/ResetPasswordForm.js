@@ -49,7 +49,7 @@ export default function ResetPasswordForm({ onSent, onGetEmail }) {
     <FormProvider methods={methods} onSubmit={handleSubmit(onSubmit)}>
       <Stack spacing={3}>
         <RHFTextField name="email" label="Email address"/>
-        <LoadingButton fullWidth size="large" type="submit" variant="contained" loading={isSubmitting} sx={{':hover':{color:'#3399FF'}}}>
+        <LoadingButton fullWidth size="large" type="submit" variant="contained" loading={isSubmitting}>
           Reset Password
         </LoadingButton>
       </Stack>

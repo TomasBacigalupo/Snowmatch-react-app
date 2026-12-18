@@ -4,6 +4,7 @@ import { createContext } from 'react';
 import useLocalStorage from '../hooks/useLocalStorage';
 // utils
 import getColorPresets, { colorPresets, defaultPreset } from '../utils/getColorPresets';
+import { nextThemeMode, resolvePrimaryColor, resolveThemeMode } from '../utils/themeMode';
 // config
 import { defaultSettings } from '../config';
 
@@ -38,6 +39,22 @@ function SettingsProvider({ children }) {
     themeStretch: initialState.themeStretch,
     themeLayout: initialState.themeLayout,
   });
+
+  const themeMode = resolveThemeMode(settings.themeMode);
+
+  const onChangeMode = (event) => {
+    setSettings({
+      ...settings,
+      themeMode: resolveThemeMode(event.target.value),
+    });
+  };
+
+  const onToggleMode = () => {
+    setSettings((prev) => ({
+      ...prev,
+      themeMode: nextThemeMode(prev.themeMode),
+    }));
+  };
 
   const onChangeDirection = (event) => {
     setSettings({
@@ -81,14 +98,14 @@ function SettingsProvider({ children }) {
     <SettingsContext.Provider
       value={{
         ...settings,
-        themeMode: 'light',
-        onChangeMode: () => {},
-        onToggleMode: () => {},
+        themeMode,
+        onChangeMode,
+        onToggleMode,
         // Direction
         onChangeDirection,
         // Color
         onChangeColor,
-        setColor: getColorPresets(settings.themeColorPresets),
+        setColor: resolvePrimaryColor(getColorPresets(settings.themeColorPresets), themeMode),
         colorOption: colorPresets.map((color) => ({
           name: color.name,
           value: color.main,

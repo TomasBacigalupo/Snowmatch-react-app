@@ -522,7 +522,7 @@ const StudentStepperForm = forwardRef(({ onStepChange, onNext, onBack, isSubmitt
         <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
           Tu perfil de estudiante ha sido configurado exitosamente. Ya puedes comenzar a buscar instructores y mejorar tu técnica.
         </Typography>
-        <Button variant="contained" href="/dashboard" sx={{ ':hover': { color: '#3399FF' } }}>
+        <Button variant="contained" href="/dashboard">
           Ir al Dashboard
         </Button>
       </Box>

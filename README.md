@@ -31,7 +31,39 @@ Identity verification (email / WhatsApp) is currently **non-blocking** so login 
 
 ## Admin clients acquisition
 
-Admin → Clientes shows acquisition KPIs (totals, new last 30 days, bookings/phone/contacted, by resort / signup source, first-bookings chart) from `GET /api/admin/users/acquisition`. List filter supports optional resort. Needs `snowmatch-api` with `users.created_at` / `users.signup_source` (ensured on write; no legacy backfill).
+Admin → Clientes shows acquisition KPIs (totals, new last 30 days, bookings/phone/contacted, by resort / signup source, first-bookings chart) from `GET /api/admin/users/acquisition`. List filters support optional resort plus contacted / not contacted and with booking / no booking (`GET /api/admin/filter?contacted=&hasBooking=`). Needs `snowmatch-api` with `users.created_at` / `users.signup_source` (ensured on write; no legacy backfill).
+
+## Admin teacher review KPIs
+
+Admin → Revisión shows instructor KPIs (totals, new last 30 days, pending/authorized, with lessons, by resort / level, first-lessons chart) from `GET /api/admin/teachers/summary`. Hidden for resort admins. New signups use `users.created_at`; the chart uses each teacher’s first non-declined assigned booking.
+
+## Admin resort certificate KPIs
+
+Admin → Certificados shows resort-scoped KPIs (total teachers, teachers with no certificates, pending submissions) from `GET /api/admin/resort-certificates/summary?resort=`. “Sin certificados” counts teachers with zero uploads against that resort’s active requirements.
+
+## Admin teacher pay rates
+
+Finanzas → Tarifas profesores (`/dashboard/admin/teacher-pay-rates`) edits N0–N5 assigned/referred hour rates per resort and association (`AADIDESS` default, also `PSIA` / `ISIA` / `OTHER`) via `GET`/`PUT /api/admin/teacher-pay-rates`. The financial dashboard recalculates pending payouts from the AADIDESS grid.
+
+## Admin school members and lesson hours
+
+Admin → Miembros de escuela is a table + details drawer with KPIs (total, pending, authorized, unauthorized) and add / remove / approve / reject. Needs the Node members/requests routes on `snowmatch-api`. Admin → Horas de miembros charts assigned vs required hours by month from `GET /api/admin/business/:businessId/lesson-stats/members` (`months[]`). The teacher table shows range totals.
+
+## Admin user chats
+
+Admin → Mensajes is a searchable read-only inbox (`GET /api/admin/chat/conversations?q=`). Resort admins use the matching `/api/resort-admin/chat/conversations` search.
+
+## Admin lesson reviews
+
+Reservas → Reseñas (`/dashboard/admin/bookings/reviews`) lists lesson ratings from `GET /api/admin/rates` with search, stars, and resort filters.
+
+## Light and dark theme
+
+Default is light. The header sun/moon toggle switches mode and stores it in `settings` localStorage. Dark mode inverts the black brand primary so buttons and the logo stay visible.
+
+## Tests
+
+Focused Jest files live under `src/**/__tests__/`. Run `CI=true npx react-scripts test --watchAll=false`. CI runs the production build.
 
 ## 1.Install
 

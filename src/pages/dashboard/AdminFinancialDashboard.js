@@ -82,7 +82,7 @@ export default function AdminFinancialDashboard() {
       return;
     }
     let cancelled = false;
-    dispatch(fetchTeacherPayRates({ resort }))
+    dispatch(fetchTeacherPayRates({ resort, association: 'AADIDESS' }))
       .unwrap()
       .then((data) => {
         if (!cancelled) {

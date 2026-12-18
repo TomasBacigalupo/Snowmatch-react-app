@@ -9,36 +9,34 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   FormControl,
+  InputAdornment,
   InputLabel,
   MenuItem,
   Select,
+  Skeleton,
+  Snackbar,
   Stack,
   Table,
   TableBody,
   TableCell,
   TableContainer,
-  TableHead,
   TableRow,
+  Tab,
+  Tabs,
   TextField,
   Typography,
-  Snackbar,
   Alert,
   Avatar,
-  IconButton,
   Checkbox,
   FormControlLabel,
-  Skeleton,
-  Tabs,
-  Tab,
-  Divider,
 } from '@mui/material';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import axios from '../../utils/axios';
 import Page from '../../components/Page';
-import HeaderBreadcrumbs from '../../components/HeaderBreadcrumbs';
-import { PATH_DASHBOARD } from '../../routes/paths';
-import useSettings from '../../hooks/useSettings';
+import Iconify from '../../components/Iconify';
+import Hidden from '../../components/LegacyHidden';
+import { TableHeadCustom, TableNoData } from '../../components/table';
 import {
   fetchGroupLessonResortConfigs,
   createGroupLessonResortConfig,
@@ -50,7 +48,14 @@ import {
   GROUP_LESSON_RESORT_OPTIONS,
   GROUP_LESSON_CURRENCY_OPTIONS,
 } from '../../utils/groupLessonResortOptions';
+import {
+  filterGroupLessonResortConfigs,
+  sortGroupLessonResortConfigs,
+  timeToInput,
+} from '../../utils/adminGroupLessonResortList';
 import useAuth from '../../hooks/useAuth';
+import AdminGroupLessonResortTableRow from '../../sections/@dashboard/admin/list/AdminGroupLessonResortTableRow';
+import AdminGroupLessonResortTableCard from '../../sections/@dashboard/admin/list/AdminGroupLessonResortTableCard';
 
 const emptyForm = {
   id: null,
@@ -78,6 +83,13 @@ const FAQ_LANGS = [
   { key: 'ptFaqs', label: 'Português' },
 ];
 
+const TABLE_HEAD = [
+  { id: 'offer', label: 'Oferta' },
+  { id: 'price', label: 'Precio', width: 140 },
+  { id: 'conditions', label: 'Condiciones' },
+  { id: 'actions', label: '', align: 'right', width: 64 },
+];
+
 const emptyFaq = () => ({ question: '', answer: '' });
 
 const mapFaqsFromRow = (faqs) => {
@@ -88,22 +100,25 @@ const mapFaqsFromRow = (faqs) => {
   }));
 };
 
-const timeToInput = (v) => {
-  if (v == null || v === '') return '';
-  const s = String(v).trim();
-  if (s.length >= 5) return s.slice(0, 5);
-  return s;
+const fieldSx = {
+  minWidth: { xs: '100%', sm: 160 },
+  maxWidth: { sm: 240 },
+  flex: { sm: '1 1 160px' },
 };
 
 export default function AdminGroupLessonResorts() {
-  const { themeStretch } = useSettings();
   const dispatch = useDispatch();
   const { isResortAdmin, user } = useAuth();
   const lockedResort = isResortAdmin ? user?.managedResort : null;
   const { items, isLoading, error } = useSelector((state) => state.groupLessonResortConfig);
+  const [filterName, setFilterName] = useState('');
+  const [filterResort, setFilterResort] = useState('');
   const displayItems = useMemo(
-    () => (lockedResort ? items.filter((row) => row.resort === lockedResort) : items),
-    [items, lockedResort]
+    () =>
+      sortGroupLessonResortConfigs(
+        filterGroupLessonResortConfigs(items, { lockedResort, filterResort, filterName })
+      ),
+    [items, lockedResort, filterResort, filterName]
   );
   const resortOptions = useMemo(
     () =>
@@ -321,46 +336,21 @@ export default function AdminGroupLessonResorts() {
     }
   };
 
+  const showTableSkeleton = isLoading && items.length === 0;
+  const hasFilters = Boolean(filterName.trim() || (!lockedResort && filterResort));
+  const emptyTitle =
+    items.length > 0 && hasFilters
+      ? 'No hay ofertas para esos filtros.'
+      : 'No hay configuraciones guardadas todavía.';
+
   const renderTableSkeleton = () =>
     Array.from({ length: 8 }).map((_, index) => (
       <TableRow key={`skeleton-${index}`}>
-        <TableCell>
-          <Skeleton width={32} height={20} />
-        </TableCell>
-        <TableCell>
-          <Skeleton width={24} height={20} />
-        </TableCell>
-        <TableCell>
-          <Stack spacing={0.5}>
-            <Skeleton width="80%" height={20} />
-            <Skeleton width="50%" height={16} />
-          </Stack>
-        </TableCell>
-        <TableCell>
-          <Skeleton width="70%" height={20} />
-        </TableCell>
-        <TableCell align="right">
-          <Skeleton width={72} height={20} sx={{ ml: 'auto' }} />
-        </TableCell>
-        <TableCell>
-          <Skeleton variant="rounded" width={56} height={40} />
-        </TableCell>
-        <TableCell>
-          <Skeleton width="90%" height={20} />
-        </TableCell>
-        <TableCell>
-          <Stack spacing={0.5}>
-            <Skeleton width="85%" height={14} />
-            <Skeleton width="70%" height={14} />
-            <Skeleton width="60%" height={14} />
-          </Stack>
-        </TableCell>
-        <TableCell align="right">
-          <Stack direction="row" spacing={1} justifyContent="flex-end">
-            <Skeleton width={56} height={28} sx={{ borderRadius: 1 }} />
-            <Skeleton variant="circular" width={32} height={32} />
-          </Stack>
-        </TableCell>
+        {TABLE_HEAD.map((headCell) => (
+          <TableCell key={headCell.id} align={headCell.align}>
+            <Skeleton animation="wave" width="80%" height={24} />
+          </TableCell>
+        ))}
       </TableRow>
     ));
 
@@ -389,125 +379,180 @@ export default function AdminGroupLessonResorts() {
 
   return (
     <Page title="Clases">
-      <Container maxWidth={themeStretch ? false : 'lg'}>
-        <HeaderBreadcrumbs
-          heading="Clases"
-          links={[
-            { name: 'Dashboard', href: PATH_DASHBOARD.root },
-            { name: 'Admin', href: PATH_DASHBOARD.admin.root },
-            { name: 'Clases' },
-          ]}
-        />
-
-        <Card sx={{ p: 3 }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
-            <Typography variant="body2" color="text.secondary">
-              Podés publicar varias ofertas de clase grupal por el mismo centro (título, precio, imagen y
-              descripción). Cada fila es una oferta distinta.
+      <Container maxWidth={false} sx={{ width: '100%', maxWidth: '100%' }}>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          alignItems={{ xs: 'stretch', sm: 'center' }}
+          justifyContent="space-between"
+          spacing={1.5}
+          sx={{ mb: 1.5 }}
+        >
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography component="h1" variant="h5" sx={{ fontWeight: 700, lineHeight: 1.3 }}>
+              Clases
             </Typography>
-            <Button variant="contained" onClick={openNew}>
-              Nueva oferta
-            </Button>
-          </Stack>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              Podés publicar varias ofertas de clase grupal por el mismo centro. Cada fila es una
+              oferta distinta.
+            </Typography>
+          </Box>
+          <Button
+            variant="contained"
+            size="small"
+            startIcon={<Iconify icon="eva:plus-fill" />}
+            onClick={openNew}
+            sx={{ flexShrink: 0 }}
+          >
+            Nueva oferta
+          </Button>
+        </Stack>
 
-          <TableContainer>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>ID</TableCell>
-                  <TableCell>Orden</TableCell>
-                  <TableCell>Centro</TableCell>
-                  <TableCell>Título</TableCell>
-                  <TableCell align="right">Precio</TableCell>
-                  <TableCell>Imagen</TableCell>
-                  <TableCell>Descripción</TableCell>
-                  <TableCell sx={{ maxWidth: 220 }}>Nivel / edad / días / horario</TableCell>
-                  <TableCell align="right" width={140} />
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {isLoading ? (
-                  renderTableSkeleton()
-                ) : (
-                  <>
-                {displayItems.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={9}>
-                      <Typography color="text.secondary" variant="body2">
-                        No hay configuraciones guardadas todavía.
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
+        <Card
+          sx={{
+            width: '100%',
+            maxWidth: '100%',
+            border: (theme) => `1px solid ${theme.palette.divider}`,
+            boxShadow: 'none',
+            overflow: 'hidden',
+          }}
+        >
+          <Box sx={{ px: { xs: 2, sm: 2.5 }, pt: 2, pb: 1.5 }}>
+            <Stack
+              spacing={1.25}
+              direction="row"
+              useFlexGap
+              flexWrap="wrap"
+              sx={{ alignItems: 'center' }}
+            >
+              <TextField
+                fullWidth
+                size="small"
+                value={filterName}
+                onChange={(event) => setFilterName(event.target.value)}
+                placeholder="Buscar por título, centro o descripción"
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Iconify icon="eva:search-fill" sx={{ color: 'text.disabled', width: 20, height: 20 }} />
+                    </InputAdornment>
+                  ),
+                }}
+                sx={{ ...fieldSx, maxWidth: { sm: 360 }, flex: { sm: '1 1 240px' } }}
+              />
+              <TextField
+                fullWidth
+                select
+                size="small"
+                label="Centro"
+                value={lockedResort || filterResort || ''}
+                onChange={(event) => setFilterResort(event.target.value)}
+                disabled={Boolean(lockedResort)}
+                InputLabelProps={{ shrink: true }}
+                SelectProps={{
+                  displayEmpty: true,
+                  MenuProps: { sx: { '& .MuiPaper-root': { maxHeight: 260 } } },
+                }}
+                sx={fieldSx}
+              >
+                {!lockedResort && (
+                  <MenuItem value="" sx={{ color: 'text.secondary' }}>
+                    Todos los centros
+                  </MenuItem>
                 )}
-                {displayItems.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell>{row.id}</TableCell>
-                    <TableCell>{row.indexPosition ?? 0}</TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">{row.resortDisplayName || row.resort}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {row.resort}
-                      </Typography>
-                    </TableCell>
-                    <TableCell sx={{ maxWidth: 200 }}>
-                      <Typography variant="body2" noWrap title={row.title}>
-                        {row.title || '—'}
-                      </Typography>
-                    </TableCell>
-                    <TableCell align="right">
-                      {row.price != null ? `${row.price} ${row.currency || ''}`.trim() : '—'}
-                    </TableCell>
-                    <TableCell>
-                      {row.imageUrl ? (
-                        <Avatar src={row.imageUrl} variant="rounded" sx={{ width: 56, height: 40 }} />
-                      ) : (
-                        '—'
-                      )}
-                    </TableCell>
-                    <TableCell sx={{ maxWidth: 280 }}>
-                      <Typography variant="body2" noWrap title={row.description}>
-                        {row.description || '—'}
-                      </Typography>
-                    </TableCell>
-                    <TableCell sx={{ maxWidth: 220 }}>
-                      <Typography variant="caption" color="text.secondary" display="block" noWrap title={row.skiLevel}>
-                        {row.skiLevel || '—'}
-                      </Typography>
-                      <Typography variant="caption" display="block" noWrap>
-                        {row.minAge != null ? `≥${row.minAge} años` : '—'} ·{' '}
-                        {row.includesGear ? 'Con equipo' : 'Sin equipo'}
-                      </Typography>
-                      <Typography variant="caption" display="block" noWrap>
-                        {row.minDays != null ? `Mín. ${row.minDays} día(s)` : '—'} ·{' '}
-                        {row.startTime && row.endTime
-                          ? `${timeToInput(row.startTime)}–${timeToInput(row.endTime)}`
-                          : row.startTime
-                            ? `Desde ${timeToInput(row.startTime)}`
-                            : row.endTime
-                              ? `Hasta ${timeToInput(row.endTime)}`
-                              : '—'}
-                      </Typography>
-                    </TableCell>
-                    <TableCell align="right">
-                      <Button size="small" onClick={() => openEdit(row)}>
-                        Editar
-                      </Button>
-                      <IconButton
-                        size="small"
-                        color="error"
-                        aria-label="Eliminar oferta"
-                        onClick={() => setDeleteTarget(row)}
-                      >
-                        <DeleteOutlineIcon fontSize="small" />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
+                {resortOptions.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
                 ))}
-                  </>
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
+              </TextField>
+            </Stack>
+          </Box>
+
+          <Divider />
+
+          <Hidden smDown sx={{ width: '100%', maxWidth: '100%' }}>
+            <TableContainer
+              sx={{
+                position: 'relative',
+                width: '100%',
+                maxWidth: '100%',
+                overflowX: 'hidden',
+              }}
+            >
+              <Table
+                sx={{
+                  width: '100%',
+                  maxWidth: '100%',
+                  tableLayout: 'fixed',
+                  '& .MuiTableCell-root': {
+                    overflow: 'hidden',
+                  },
+                  '& .MuiTableCell-alignRight': {
+                    overflow: 'visible',
+                  },
+                }}
+              >
+                <TableHeadCustom
+                  headLabel={TABLE_HEAD}
+                  appendTrailingActionsLabel={false}
+                  sx={{
+                    bgcolor: 'background.neutral',
+                    '& .MuiTableCell-head': {
+                      bgcolor: 'background.neutral',
+                      verticalAlign: 'middle',
+                    },
+                    '& .MuiTableCell-head:not(.MuiTableCell-paddingCheckbox)': {
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    },
+                  }}
+                />
+                <TableBody>
+                  {showTableSkeleton
+                    ? renderTableSkeleton()
+                    : displayItems.map((row) => (
+                        <AdminGroupLessonResortTableRow
+                          key={row.id}
+                          row={row}
+                          onEditRow={openEdit}
+                          onDeleteRow={setDeleteTarget}
+                        />
+                      ))}
+                  <TableNoData
+                    colSpan={TABLE_HEAD.length}
+                    isNotFound={!showTableSkeleton && displayItems.length === 0}
+                    title={emptyTitle}
+                    hideImage
+                  />
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Hidden>
+
+          <Hidden smUp sx={{ width: '100%', maxWidth: '100%', px: 1, py: 1 }}>
+            {showTableSkeleton
+              ? Array.from({ length: 5 }).map((_, index) => (
+                  <Card key={`card-skeleton-${index}`} sx={{ width: '100%', my: 0.5, p: 2 }}>
+                    <Skeleton animation="wave" variant="text" width="60%" height={28} />
+                    <Skeleton animation="wave" variant="text" width="40%" />
+                    <Skeleton animation="wave" variant="text" width="50%" />
+                  </Card>
+                ))
+              : displayItems.map((row) => (
+                  <AdminGroupLessonResortTableCard
+                    key={row.id}
+                    row={row}
+                    onEditRow={openEdit}
+                    onDeleteRow={setDeleteTarget}
+                  />
+                ))}
+            {!showTableSkeleton && displayItems.length === 0 && (
+              <Typography color="text.secondary" variant="body2" align="center" sx={{ py: 4 }}>
+                {emptyTitle}
+              </Typography>
+            )}
+          </Hidden>
         </Card>
 
         <Dialog open={dialogOpen} onClose={closeDialog} fullWidth maxWidth="md">

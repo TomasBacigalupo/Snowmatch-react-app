@@ -19,6 +19,7 @@ import navConfig from './MenuConfig';
 import { Link as RouterLink } from 'react-router-dom';
 import AccountPopover from '../dashboard/header/AccountPopover';
 import LanguagePopover from '../dashboard/header/LanguagePopover';
+import ThemeModeToggle from '../../components/ThemeModeToggle';
 import useLocales from 'src/hooks/useLocales';
 import HoverButton from 'src/components/HoverButton';
 import ShopProductSearch from 'src/sections/@dashboard/e-commerce/shop/ShopProductSearch';
@@ -125,6 +126,7 @@ export default function MainHeaderWithSearch() {
               {translate("landingPRO.school")}
             </HoverButton>)}
 
+          <ThemeModeToggle />
           <AccountPopover/>
 
           <SearchContainer isoffset={isOffset.toString()}>

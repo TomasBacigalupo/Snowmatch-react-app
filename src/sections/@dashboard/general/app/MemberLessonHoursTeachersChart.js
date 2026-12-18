@@ -9,6 +9,7 @@ import { BaseOptionChart } from '../../../../components/chart';
 import {
   TOP_TEACHERS_CHART_LIMIT,
   formatHours,
+  getLessonHoursSeriesColors,
   getRowHours,
   getTeacherDisplayName,
   sortTeachersByTotalDesc,
@@ -38,13 +39,14 @@ export default function MemberLessonHoursTeachersChart({
   const requiredData = ranked.map((row) => getRowHours(row).required);
 
   const chartHeight = Math.max(280, ranked.length * 36 + 80);
+  const seriesColors = getLessonHoursSeriesColors(theme);
 
   const chartOptions = merge(BaseOptionChart(), {
     chart: {
       stacked: true,
       toolbar: { show: false },
     },
-    colors: [theme.palette.primary.main, theme.palette.warning.main],
+    colors: [seriesColors.assigned, seriesColors.required],
     plotOptions: {
       bar: {
         horizontal: true,

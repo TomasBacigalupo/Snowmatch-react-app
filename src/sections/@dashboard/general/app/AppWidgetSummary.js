@@ -17,8 +17,8 @@ const IconWrapperStyle = styled('div')(({ theme }) => ({
   borderRadius: '50%',
   alignItems: 'center',
   justifyContent: 'center',
-  color: theme.palette.success.main,
-  backgroundColor: alpha(theme.palette.success.main, 0.16),
+  color: theme.palette.primary.main,
+  backgroundColor: alpha(theme.palette.primary.main, 0.08),
 }));
 
 // ----------------------------------------------------------------------

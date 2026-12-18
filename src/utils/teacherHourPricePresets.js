@@ -2,8 +2,13 @@ export const LEVEL_HOUR_PRICE_PRESETS = [
   { level: 0, assigned: 19000, referred: 25500 },
   { level: 1, assigned: 28000, referred: 34500 },
   { level: 2, assigned: 38000, referred: 44500 },
-  { level: '3+', assigned: 40000, referred: 44500 },
+  { level: 3, assigned: 40000, referred: 44500 },
+  { level: 4, assigned: 40000, referred: 44500 },
+  { level: 5, assigned: 40000, referred: 44500 },
 ];
+
+export const TEACHER_PAY_ASSOCIATIONS = ['AADIDESS', 'PSIA', 'ISIA', 'OTHER'];
+export const DEFAULT_TEACHER_PAY_ASSOCIATION = 'AADIDESS';
 
 /** Default teacher payment rates (first preset). */
 export const DEFAULT_TEACHER_HOUR_PRICES = {
@@ -11,7 +16,7 @@ export const DEFAULT_TEACHER_HOUR_PRICES = {
   referred: String(LEVEL_HOUR_PRICE_PRESETS[0].referred),
 };
 
-/** Editable rates keyed by level preset (`0`, `1`, `2`, `3+`). */
+/** Editable rates keyed by level preset (`0`–`5`). */
 export function buildDefaultLevelHourPrices() {
   return LEVEL_HOUR_PRICE_PRESETS.reduce((acc, preset) => {
     acc[String(preset.level)] = {
@@ -32,7 +37,8 @@ export function levelPricesFromApiRates(rates) {
     return base;
   }
   for (const cell of rates) {
-    const level = String(cell?.level ?? '');
+    const rawLevel = String(cell?.level ?? '');
+    const level = rawLevel === '3+' ? '3' : rawLevel;
     const hourType = cell?.hourType;
     if (!base[level] || (hourType !== 'assigned' && hourType !== 'referred')) {
       continue;
@@ -65,19 +71,16 @@ export function apiRatesFromLevelPrices(levelPrices) {
   });
 }
 
-/** Map a booking teacher.level to a preset key. Levels >= 3 use `3+`. */
+/** Map a booking teacher.level to a preset key (`0`–`5`). Levels above 5 use `5`. */
 export function getTeacherLevelPriceKey(teacherLevel) {
   const level = Number(teacherLevel);
   if (!Number.isFinite(level) || level < 0) {
     return null;
   }
-  if (level >= 3) {
-    return '3+';
+  if (level > 5) {
+    return '5';
   }
-  if (level === 0 || level === 1 || level === 2) {
-    return String(level);
-  }
-  return null;
+  return String(Math.trunc(level));
 }
 
 export function getDefaultMonthRange() {

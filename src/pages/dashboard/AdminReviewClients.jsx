@@ -89,7 +89,7 @@ export default function AdminReviewClients() {
       { id: 'name', label: t('adminClients.table.name'), align: 'left' },
       { id: 'phone', label: t('adminClients.table.phone'), align: 'left' },
       { id: 'email', label: t('adminClients.table.email'), align: 'left' },
-      { id: 'credits', label: t('adminClients.table.credits'), align: 'left' },
+      { id: 'level', label: t('adminClients.table.level'), align: 'left' },
       { id: 'contacted', label: t('adminClients.table.contacted'), align: 'center' },
     ];
     return isResortAdmin ? head.filter((col) => col.id !== 'contacted') : head;
@@ -101,6 +101,8 @@ export default function AdminReviewClients() {
   const [filterRole] = useState(ROLE_OPTIONS[1]);
   const [filterLevel] = useState(0);
   const [filterResort, setFilterResort] = useState('');
+  const [filterContacted, setFilterContacted] = useState('');
+  const [filterHasBooking, setFilterHasBooking] = useState('');
   const [isLoadingClients, setIsLoadingClients] = useState(true);
   const [hasLoadedClients, setHasLoadedClients] = useState(false);
   const [acquisition, setAcquisition] = useState(null);
@@ -127,6 +129,16 @@ export default function AdminReviewClients() {
 
   const handleFilterResort = (event) => {
     setFilterResort(event.target.value);
+    setPage(0);
+  };
+
+  const handleFilterContacted = (event) => {
+    setFilterContacted(event.target.value);
+    setPage(0);
+  };
+
+  const handleFilterHasBooking = (event) => {
+    setFilterHasBooking(event.target.value);
     setPage(0);
   };
 
@@ -170,7 +182,12 @@ export default function AdminReviewClients() {
       if (isResortAdmin) {
         await dispatch(getResortAdminClients(pageNum, filterName, size));
       } else {
-        await dispatch(getTeachers(pageNum, filterRole, filterName, filterLevel, size, filterResort));
+        await dispatch(
+          getTeachers(pageNum, filterRole, filterName, filterLevel, size, filterResort, 'id', {
+            contacted: filterContacted,
+            hasBooking: filterHasBooking,
+          })
+        );
       }
     } finally {
       if (seq === fetchSeq.current) {
@@ -229,7 +246,7 @@ export default function AdminReviewClients() {
     fetchClients(0, rowsPerPage);
     setPage(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterRole, filterName, filterLevel, filterResort, isResortAdmin]);
+  }, [filterRole, filterName, filterLevel, filterResort, filterContacted, filterHasBooking, isResortAdmin]);
 
   useEffect(() => {
     fetchAcquisition();
@@ -288,10 +305,14 @@ export default function AdminReviewClients() {
               filterRole={filterRole}
               filterLevel={filterLevel}
               filterResort={filterResort}
+              filterContacted={filterContacted}
+              filterHasBooking={filterHasBooking}
               onFilterName={handleFilterName}
               onFilterRole={handleFilterRole}
               onFilterLevel={handleFilterLevel}
               onFilterResort={handleFilterResort}
+              onFilterContacted={handleFilterContacted}
+              onFilterHasBooking={handleFilterHasBooking}
               optionsRole={ROLE_OPTIONS}
               showRole={false}
               showLevel={false}
@@ -301,6 +322,7 @@ export default function AdminReviewClients() {
               showStudentId={false}
               showSearchAdmin={false}
               showResort={!isResortAdmin}
+              showClientFilters={!isResortAdmin}
             />
           </Box>
 
@@ -339,9 +361,9 @@ export default function AdminReviewClients() {
                       onSelectAllRows(checked, tableData?.map((row) => row.id))
                     }
                     sx={{
-                      bgcolor: '#f8fafc',
+                      bgcolor: 'background.neutral',
                       '& .MuiTableCell-head': {
-                        bgcolor: '#f8fafc',
+                        bgcolor: 'background.neutral',
                         verticalAlign: 'middle',
                       },
                       '& .MuiTableCell-head:not(.MuiTableCell-paddingCheckbox)': {
@@ -415,7 +437,7 @@ export default function AdminReviewClients() {
                       }
                       onClick={() => handleRowClick(row)}
                       showRole={false}
-                      showStudentClientIcon
+                      showStudentLevel
                     />
                   ))}
             </Hidden>

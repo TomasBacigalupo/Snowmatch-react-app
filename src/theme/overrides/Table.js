@@ -24,7 +24,7 @@ export default function Table(theme) {
         },
         head: {
           color: theme.palette.text.secondary,
-          backgroundColor: '#f8fafc',
+          backgroundColor: theme.palette.background.neutral,
           fontWeight: 600,
           borderBottom: `1px solid ${theme.palette.divider}`,
           '&:first-of-type': {
@@ -35,7 +35,7 @@ export default function Table(theme) {
           },
         },
         stickyHeader: {
-          backgroundColor: '#f8fafc',
+          backgroundColor: theme.palette.background.neutral,
           backgroundImage: 'none',
         },
         body: {

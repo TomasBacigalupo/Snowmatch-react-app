@@ -109,7 +109,7 @@ function MenuMobileItem({ item, isOpen, onOpen }) {
     return (
       <>
         <ListItemStyle onClick={onOpen}>
-          <ListItemIcon>{icon}</ListItemIcon>
+          <ListItemIcon sx={{ color: (theme) => (theme.palette.mode === 'light' ? 'common.black' : 'text.primary') }}>{icon}</ListItemIcon>
           <ListItemText disableTypography primary={title} sx={{
             display: 'flex',
             cursor: 'pointer',
@@ -149,7 +149,7 @@ function MenuMobileItem({ item, isOpen, onOpen }) {
         },
       }}
     >
-      <ListItemIcon>{icon}</ListItemIcon>
+      <ListItemIcon sx={{ color: (theme) => (theme.palette.mode === 'light' ? 'common.black' : 'text.primary') }}>{icon}</ListItemIcon>
       <ListItemText disableTypography primary={title} />
     </ListItemStyle>
   );

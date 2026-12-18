@@ -3,7 +3,7 @@ import { useTheme } from '@mui/material/styles';
 import { Box, Card, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import Iconify from '../../../../components/Iconify';
-import { formatHours } from './memberLessonHoursUtils';
+import { formatHours, getLessonHoursSeriesColors } from './memberLessonHoursUtils';
 
 const KPI_CARDS = [
   {
@@ -11,7 +11,6 @@ const KPI_CARDS = [
     titleKey: 'generalApp.memberLessonHours.kpi.total',
     tooltipKey: 'generalApp.memberLessonHours.kpi.totalTooltip',
     icon: 'eva:clock-fill',
-    color: 'primary',
     format: 'hours',
   },
   {
@@ -19,7 +18,6 @@ const KPI_CARDS = [
     titleKey: 'generalApp.memberLessonHours.kpi.assigned',
     tooltipKey: 'generalApp.memberLessonHours.kpi.assignedTooltip',
     icon: 'eva:checkmark-circle-2-fill',
-    color: 'primary',
     format: 'hours',
   },
   {
@@ -27,7 +25,6 @@ const KPI_CARDS = [
     titleKey: 'generalApp.memberLessonHours.kpi.required',
     tooltipKey: 'generalApp.memberLessonHours.kpi.requiredTooltip',
     icon: 'eva:people-fill',
-    color: 'warning',
     format: 'hours',
   },
   {
@@ -35,7 +32,6 @@ const KPI_CARDS = [
     titleKey: 'generalApp.memberLessonHours.kpi.teachers',
     tooltipKey: 'generalApp.memberLessonHours.kpi.teachersTooltip',
     icon: 'eva:person-fill',
-    color: 'info',
     format: 'count',
   },
 ];
@@ -54,20 +50,28 @@ MemberLessonHoursKPICards.propTypes = {
 export default function MemberLessonHoursKPICards({ totals, period = '', loading = false }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const seriesColors = getLessonHoursSeriesColors(theme);
 
-  const getCardColor = (color) => {
-    const colorMap = {
-      primary: theme.palette.primary.main,
-      warning: theme.palette.warning.main,
-      info: theme.palette.info.main,
-    };
-    return colorMap[color] || theme.palette.primary.main;
+  const colorByKey = {
+    total: theme.palette.primary.main,
+    assigned: seriesColors.assigned,
+    required: seriesColors.required,
+    teachers: theme.palette.primary.main,
   };
 
   return (
-    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} sx={{ flexWrap: 'wrap' }}>
+    <Stack
+      direction="row"
+      spacing={1.5}
+      sx={{
+        overflowX: 'auto',
+        pb: 0.5,
+        mx: { xs: -1, sm: 0 },
+        px: { xs: 1, sm: 0 },
+      }}
+    >
       {KPI_CARDS.map((card) => {
-        const color = getCardColor(card.color);
+        const color = colorByKey[card.key];
         const value =
           card.format === 'hours' ? `${formatHours(totals[card.key])}h` : String(totals[card.key] ?? 0);
         const tooltip =
@@ -79,48 +83,52 @@ export default function MemberLessonHoursKPICards({ totals, period = '', loading
           <Tooltip key={card.key} title={tooltip} arrow>
             <Card
               sx={{
-                p: 3,
-                minWidth: { xs: '100%', sm: 180 },
-                flex: 1,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
+                p: 1.75,
+                minHeight: 72,
+                flex: '1 1 0',
+                minWidth: 140,
+                boxSizing: 'border-box',
+                border: '1px solid',
+                borderColor: 'divider',
+                bgcolor: 'background.paper',
               }}
             >
-              <Box sx={{ flexGrow: 1 }}>
-                <Typography
-                  variant="subtitle2"
+              <Stack direction="row" spacing={1.25} alignItems="center" sx={{ height: '100%' }}>
+                <Box
                   sx={{
-                    color: 'text.secondary',
-                    mb: 1,
+                    width: 36,
+                    height: 36,
+                    borderRadius: 1.5,
+                    flexShrink: 0,
+                    bgcolor: `${color}18`,
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 1,
+                    justifyContent: 'center',
                   }}
                 >
-                  <Iconify icon={card.icon} sx={{ width: 20, height: 20, color }} />
-                  {t(card.titleKey)}
-                </Typography>
-
-                <Typography variant="h4" sx={{ color, fontWeight: 'bold' }}>
-                  {loading ? <Skeleton width={72} /> : value}
-                </Typography>
-              </Box>
-
-              <Box
-                sx={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: '50%',
-                  backgroundColor: `${color}15`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <Iconify icon={card.icon} sx={{ width: 28, height: 28, color }} />
-              </Box>
+                  <Iconify icon={card.icon} sx={{ width: 18, height: 18, color }} />
+                </Box>
+                <Box>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{
+                      display: 'block',
+                      lineHeight: 1.2,
+                      mb: 0.25,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {t(card.titleKey)}
+                  </Typography>
+                  <Typography
+                    variant="h5"
+                    sx={{ color, fontWeight: 700, lineHeight: 1.2, whiteSpace: 'nowrap' }}
+                  >
+                    {loading ? <Skeleton width={36} /> : value}
+                  </Typography>
+                </Box>
+              </Stack>
             </Card>
           </Tooltip>
         );

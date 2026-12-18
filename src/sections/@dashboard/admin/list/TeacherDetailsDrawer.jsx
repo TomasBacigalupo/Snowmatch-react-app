@@ -22,6 +22,11 @@ import { LoadingButton } from '@mui/lab';
 import { useDispatch } from 'src/redux/store';
 import { editTeacher, getTeachers } from 'src/redux/slices/admin';
 import axios from 'src/utils/axios';
+import useAuth from 'src/hooks/useAuth';
+import TeacherCertificatesList from './TeacherCertificatesList';
+import InstructorCertificateDetailsDrawer from './InstructorCertificateDetailsDrawer';
+import { fetchTeacherCertificates, teacherIdOf } from 'src/utils/adminTeacherCertificates';
+import { formatAdminBookingResortLabel } from 'src/utils/adminBookingResortOptions';
 
 const PANEL_WIDTH = 440;
 
@@ -34,6 +39,9 @@ TeacherDetailsDrawer.propTypes = {
   onEvents: PropTypes.func,
   onDecline: PropTypes.func,
   onConfirm: PropTypes.func,
+  confirmLabel: PropTypes.string,
+  declineLabel: PropTypes.string,
+  confirmIcon: PropTypes.string,
 };
 
 export default function TeacherDetailsDrawer({
@@ -45,11 +53,21 @@ export default function TeacherDetailsDrawer({
   onEvents,
   onDecline,
   onConfirm,
+  confirmLabel,
+  declineLabel,
+  confirmIcon,
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const dispatch = useDispatch();
+  const { isAdmin } = useAuth();
   const isInline = variant === 'inline';
+  const teacherId = teacherIdOf(teacher);
+
+  const [certificates, setCertificates] = useState([]);
+  const [certificatesLoading, setCertificatesLoading] = useState(false);
+  const [certificatesError, setCertificatesError] = useState(false);
+  const [selectedCertificate, setSelectedCertificate] = useState(null);
 
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -107,6 +125,39 @@ export default function TeacherDetailsDrawer({
       setIsEditing(false);
     }
   }, [teacher]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setSelectedCertificate(null);
+
+    if (!open || !teacherId || !isAdmin) {
+      setCertificates([]);
+      setCertificatesLoading(false);
+      setCertificatesError(false);
+      return undefined;
+    }
+
+    setCertificatesLoading(true);
+    setCertificatesError(false);
+    fetchTeacherCertificates(teacherId)
+      .then((rows) => {
+        if (!cancelled) setCertificates(rows);
+      })
+      .catch((error) => {
+        console.error(error);
+        if (!cancelled) {
+          setCertificates([]);
+          setCertificatesError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setCertificatesLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, teacherId, isAdmin]);
 
   useEffect(() => {
     const fetchResorts = async () => {
@@ -365,10 +416,10 @@ export default function TeacherDetailsDrawer({
                   <Button
                     size="small"
                     variant="outlined"
-                    startIcon={<Iconify icon="eva:edit-fill" />}
+                    startIcon={<Iconify icon={confirmIcon || 'eva:edit-fill'} />}
                     onClick={onConfirm}
                   >
-                    {t('adminReview.menu.edit')}
+                    {confirmLabel || t('adminReview.menu.edit')}
                   </Button>
                 )}
                 {onDecline && (
@@ -379,7 +430,7 @@ export default function TeacherDetailsDrawer({
                     startIcon={<Iconify icon="eva:trash-2-outline" />}
                     onClick={onDecline}
                   >
-                    {t('adminReview.menu.decline')}
+                    {declineLabel || t('adminReview.menu.decline')}
                   </Button>
                 )}
               </Stack>
@@ -447,6 +498,20 @@ export default function TeacherDetailsDrawer({
                 )}
               </Stack>
             </Box>
+
+            {isAdmin && (
+              <Box>
+                <Typography variant="subtitle2" gutterBottom>
+                  {t('adminTeacherCertificates.title')}
+                </Typography>
+                <TeacherCertificatesList
+                  certificates={certificates}
+                  loading={certificatesLoading}
+                  error={certificatesError}
+                  onSelect={setSelectedCertificate}
+                />
+              </Box>
+            )}
           </Stack>
         )}
 
@@ -647,8 +712,22 @@ export default function TeacherDetailsDrawer({
     );
   };
 
+  const certificateDrawer = (
+    <InstructorCertificateDetailsDrawer
+      open={Boolean(selectedCertificate)}
+      onClose={() => setSelectedCertificate(null)}
+      submission={selectedCertificate}
+      resortLabel={
+        selectedCertificate
+          ? formatAdminBookingResortLabel(selectedCertificate?.requirement?.resort, t)
+          : undefined
+      }
+    />
+  );
+
   if (isInline) {
     return (
+      <>
       <Paper
         elevation={0}
         sx={{
@@ -672,12 +751,15 @@ export default function TeacherDetailsDrawer({
       >
         {open && teacher ? renderContent() : null}
       </Paper>
+      {certificateDrawer}
+      </>
     );
   }
 
   if (!teacher) return null;
 
   return (
+    <>
     <Drawer
       open={open}
       onClose={onClose}
@@ -697,5 +779,7 @@ export default function TeacherDetailsDrawer({
     >
       {renderContent()}
     </Drawer>
+    {certificateDrawer}
+    </>
   );
 }

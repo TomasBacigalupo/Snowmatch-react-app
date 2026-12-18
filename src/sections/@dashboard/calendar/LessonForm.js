@@ -343,7 +343,7 @@ export default function LessonForm({ event, range, onCancel, clients, members })
                     {translate('calendar.form.cancel')}
                 </Button>
 
-                <LoadingButton type="submit" variant="contained" loading={isSubmitting} sx={{ ':hover': { color: '#3399FF' } }}>
+                <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
                     {translate('calendar.form.add')}
                 </LoadingButton>
             </DialogActions>

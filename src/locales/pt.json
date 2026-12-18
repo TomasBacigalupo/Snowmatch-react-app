@@ -2,6 +2,10 @@
     "mainHeader": {
         "nuestroEquipo": "Nossa equipe"
     },
+    "themeMode": {
+        "switchToDark": "Mudar para o modo escuro",
+        "switchToLight": "Mudar para o modo claro"
+    },
     "premiumVideoPlans": {
         "paymentMethodTitle": "Concluir sua compra",
         "continueOnWhatsApp": "Continuar no WhatsApp",
@@ -1162,6 +1166,7 @@
         "today": "Hoje",
         "lesson bookings": "Reservas de aulas",
         "equipment bookings": "Reservas de equipamentos",
+        "lesson reviews": "Reviews",
         "contactSupport247": "Contactar suporte 24/7"
     },
     "adminSchoolMemberLessons": {
@@ -1177,7 +1182,7 @@
         "firstHalf": "Dias 1–15",
         "secondHalf": "Dias 16–fim",
         "fullSeason": "Temporada completa",
-        "chartTitle": "Total de horas de aula",
+        "chartTitle": "Horas de aula por mês",
         "chartSubtitle": "Atribuídas {{assigned}} h · Requeridas {{required}} h",
         "chartCategory": "Datas selecionadas",
         "months": {
@@ -1211,26 +1216,75 @@
     },
     "adminSchoolMembers": {
         "title": "Professores da escola",
-        "heading": "Gerenciar professores da escola",
+        "heading": "Professores da escola",
         "breadcrumbDashboard": "Dashboard",
         "breadcrumbAdmin": "Admin",
         "breadcrumbPage": "Professores da escola",
         "teachersFound": "professores encontrados",
         "searchPlaceholder": "Buscar por nome ou email",
+        "allResorts": "Todos os resorts",
+        "allLevels": "Todos os níveis",
+        "level": "Nível",
+        "resort": "Resort",
+        "authorizedYes": "Autorizado",
+        "authorizedNo": "Pendente",
+        "dense": "Compacto",
+        "emptyMembers": "Ainda não há professores na escola.",
+        "emptyPending": "Não há solicitações pendentes.",
+        "emptyFiltered": "Nenhum professor corresponde a esses filtros.",
+        "summary": {
+            "total": "Professores",
+            "pending": "Pendentes",
+            "authorized": "Autorizados",
+            "unauthorized": "Não autorizados"
+        },
         "tabs": {
             "members": "Professores atuais",
             "pending": "Solicitações pendentes"
         },
+        "table": {
+            "instructor": "Instrutor",
+            "resorts": "Resorts",
+            "level": "Nível",
+            "phone": "Telefone",
+            "authorized": "Autorizado"
+        },
+        "menu": {
+            "viewDetails": "Ver detalhes",
+            "events": "Agenda",
+            "wapp": "WhatsApp",
+            "approve": "Aprovar",
+            "reject": "Recusar",
+            "remove": "Remover da escola"
+        },
         "addMember": {
             "button": "Adicionar professor",
             "title": "Adicionar professor à escola",
-            "description": "Busque um usuário com papel TEACHER e adicione-o à escola.",
+            "description": "Busque um instrutor e adicione-o ao quadro da escola.",
             "searchLabel": "Professor",
             "searchPlaceholder": "Buscar por nome ou email",
             "noTeachers": "Nenhum professor encontrado",
             "cancel": "Cancelar",
             "confirm": "Adicionar à escola",
             "success": "Professor adicionado à escola"
+        },
+        "remove": {
+            "title": "Remover {{name}} da escola?",
+            "message": "{{name}} deixa o quadro da escola. Você pode adicioná-lo de novo depois.",
+            "confirm": "Remover da escola",
+            "success": "Professor removido da escola"
+        },
+        "approve": {
+            "title": "Aprovar {{name}}?",
+            "message": "{{name}} passa a fazer parte do quadro da escola.",
+            "confirm": "Aprovar",
+            "success": "Solicitação aprovada"
+        },
+        "reject": {
+            "title": "Recusar a solicitação de {{name}}?",
+            "message": "A solicitação de {{name}} é removida e ele não entra na escola.",
+            "confirm": "Recusar",
+            "success": "Solicitação recusada"
         }
     },
     "adminReview": {
@@ -1316,6 +1370,38 @@
             "save": "Salvar",
             "uploadImageError": "Não foi possível enviar a imagem: {{message}}",
             "saveError": "Não foi possível salvar as alterações"
+        },
+        "summary": {
+            "total": "Instrutores",
+            "newLast30Days": "Novos (30 dias)",
+            "pending": "Pendentes",
+            "authorized": "Autorizados",
+            "withLessons": "Com aulas",
+            "topResorts": "Principais estações: {{list}}",
+            "byLevel": "Níveis: {{list}}",
+            "level": "N{{level}}",
+            "levelUnknown": "Sem nível",
+            "declinedHint": "{{count}} recusados",
+            "availableHint": "{{count}} disponíveis",
+            "noneResort": "Sem estação",
+            "chartTitle": "Primeiras aulas por mês",
+            "chartSeries": "Primeiras aulas",
+            "chartTooltip": "{{count}} primeiras aulas",
+            "loadError": "Não foi possível carregar as métricas de instrutores."
+        },
+        "months": {
+            "1": "Jan",
+            "2": "Fev",
+            "3": "Mar",
+            "4": "Abr",
+            "5": "Mai",
+            "6": "Jun",
+            "7": "Jul",
+            "8": "Ago",
+            "9": "Set",
+            "10": "Out",
+            "11": "Nov",
+            "12": "Dez"
         }
     },
     "adminUserChats": {
@@ -1323,9 +1409,24 @@
         "descriptionAll": "Todos os threads de chat entre usuários, do mais recente ao mais antigo (somente leitura).",
         "descriptionResort": "Threads de chat entre usuários em {{resort}}, do mais recente ao mais antigo (somente leitura).",
         "empty": "Nenhuma conversa encontrada.",
+        "hideBookings": "Ocultar reservas",
+        "loadError": "Não foi possível carregar as conversas.",
         "loadMore": "Carregar mais",
         "loading": "Carregando…",
+        "noMessages": "Sem mensagens",
         "photoPreview": "Foto",
+        "readOnly": "Visualização de monitoramento. Não é possível enviar mensagens daqui.",
+        "retry": "Tentar de novo",
+        "searchEmpty": "Nenhuma conversa corresponde a esta busca.",
+        "searchPlaceholder": "Buscar por nome, e-mail, mensagem ou ID",
+        "selectConversation": "Selecione uma conversa para ver o thread.",
+        "showBookings": "Ver reservas",
+        "showingCount": "{{shown}} de {{total}}",
+        "roles": {
+            "instructor": "Instrutor",
+            "other": "Usuário",
+            "student": "Aluno"
+        },
         "table": {
             "activity": "Atividade",
             "id": "ID",
@@ -1338,6 +1439,20 @@
             "student": "Aluno",
             "empty": "Não há reservas entre estes usuários.",
             "participantsLoading": "Carregando participantes…"
+        },
+        "teacher": {
+            "viewDetails": "Ver ficha do instrutor"
+        }
+    },
+    "adminTeacherCertificates": {
+        "title": "Certificados",
+        "empty": "Este instrutor ainda não enviou certificados.",
+        "loadError": "Não foi possível carregar os certificados.",
+        "states": {
+            "pending": "Em revisão",
+            "verified": "Verificado",
+            "rejected": "Rejeitado",
+            "unknown": "Sem estado"
         }
     },
     "adminUserCalendars": {
@@ -1647,6 +1762,7 @@
         "dashboard": "Dashboard",
         "admin": "Admin",
         "resort": "Estação de ski",
+        "association": "Associação",
         "save": "Salvar",
         "saving": "Salvando…",
         "saveSuccess": "Tarifas salvas.",
@@ -1695,8 +1811,8 @@
         },
         "showStats": "Mostrar estatísticas",
         "tabs": {
-            "bookings": "Reservas",
-            "openBookings": "Reservas abertas"
+            "bookings": "Atribuídas",
+            "openBookings": "Pendentes"
         },
         "filters": {
             "date": "Data",
@@ -1920,7 +2036,7 @@
         "empty": {
             "title": "Aqui você pode ver e gerenciar solicitações de reserva que ocorrem no seu centro de esqui"
         },
-        "mobilePendingHint": "Reservas abertas: abra esta página no desktop para atribuir ou cancelar.",
+        "mobilePendingHint": "Pendentes: abra esta página no desktop para atribuir ou cancelar.",
         "declineDialog": {
             "title": "Tem certeza de que deseja recusar?"
         },
@@ -2005,6 +2121,17 @@
             "addStudentHelper": "Cria uma nova reserva e adiciona o aluno ao evento do instrutor (igual ao roster no app).",
             "addStudentPlaceholder": "Buscar aluno por nome",
             "addStudentConfirm": "Adicionar e criar reserva",
+            "namedOfHeadcount": "{{named}} de {{total}} com dados",
+            "capacityTotal": "{{count}} alunos",
+            "capacityTotalOne": "1 aluno",
+            "decreaseAdults": "Diminuir adultos",
+            "increaseAdults": "Aumentar adultos",
+            "decreaseChildren": "Diminuir crianças",
+            "increaseChildren": "Aumentar crianças",
+            "headcountBelowNamed": "A capacidade não pode ser menor que os {{named}} alunos com dados.",
+            "headcountSaved": "Quantidade de alunos atualizada.",
+            "headcountError": "Não foi possível atualizar a quantidade de alunos.",
+            "save": "Salvar",
             "addStudentSuccess": "Aluno adicionado e reserva criada",
             "addStudentError": "Não foi possível adicionar o aluno a esta aula",
             "addStudentNoEvents": "Esta reserva não tem horários para adicionar alunos",
@@ -2318,6 +2445,7 @@
                 "createANewClient": "Adicionar Cliente",
                 "editClient": "Editar Cliente",
                 "level": "Nivel",
+                "FIRST_TIME": "Primeira vez",
                 "NEVER_EVER": "Nunca esquiou",
                 "BEGINNER": "Principiante",
                 "INTERMEDIATE": "Intermedio",
@@ -4068,6 +4196,31 @@
             }
         }
     },
+    "adminReviews": {
+        "pageTitle": "Admin Reviews: Lista",
+        "heading": "Reviews",
+        "description": "Todas as avaliações de alunos para instrutores, da mais recente para a mais antiga.",
+        "searchPlaceholder": "Buscar por aluno, instrutor, e-mail ou comentário",
+        "empty": "Ainda não há reviews.",
+        "searchEmpty": "Nenhuma review corresponde aos filtros.",
+        "loadError": "Não foi possível carregar as reviews.",
+        "filters": {
+            "stars": "Estrelas",
+            "allStars": "Todas",
+            "starsValue": "{{count}} estrelas",
+            "resort": "Centro",
+            "allResorts": "Todos os centros"
+        },
+        "table": {
+            "date": "Data",
+            "stars": "Estrelas",
+            "comment": "Comentário",
+            "student": "Aluno",
+            "instructor": "Instrutor",
+            "booking": "Reserva",
+            "resort": "Centro"
+        }
+    },
     "adminClients": {
         "pageTitle": "Admin Clientes: Lista",
         "heading": "Lista de clientes",
@@ -4078,7 +4231,15 @@
         "deleteTooltip": "Excluir",
         "filters": {
             "clearResort": "Limpar",
-            "resortChip": "Estação: {{resort}}"
+            "resortChip": "Estação: {{resort}}",
+            "contact": "Contato",
+            "allContact": "Todos",
+            "contacted": "Contatados",
+            "notContacted": "Não contatados",
+            "bookings": "Reservas",
+            "allBookings": "Todas",
+            "withBooking": "Com reserva",
+            "withoutBooking": "Sem reserva"
         },
         "table": {
             "id": "Id",
@@ -4086,6 +4247,7 @@
             "phone": "Telefone",
             "email": "Email",
             "credits": "Créditos",
+            "level": "Nível",
             "contacted": "Contatado"
         },
         "summary": {

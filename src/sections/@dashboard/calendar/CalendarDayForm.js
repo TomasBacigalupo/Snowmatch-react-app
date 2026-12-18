@@ -1116,7 +1116,7 @@ export default function CalendarDayForm({ event, range, onCancel, clients, membe
 
         <LoadingButton fullWidth disabled={disabled || timeSelected === null}
           // type="submit" 
-          variant="contained" loading={isSubmitting} sx={{ ':hover': { color: '#3399FF' } }} onClick={classType === "school" ? handleCreateSchoolEvent : block === 'block' ? handleBlock : handleAssign}>
+          variant="contained" loading={isSubmitting} onClick={classType === "school" ? handleCreateSchoolEvent : block === 'block' ? handleBlock : handleAssign}>
           {classType === "school" ? "createSchool" : block === 'block' ? 'Bloquear' : 'Asignar'}
         </LoadingButton>
       </DialogActions>

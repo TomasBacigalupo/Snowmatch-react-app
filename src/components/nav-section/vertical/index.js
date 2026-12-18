@@ -1,9 +1,12 @@
 import PropTypes from 'prop-types';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 // @mui
 import { styled } from '@mui/material/styles';
 import { List, Box, ListSubheader } from '@mui/material';
 //
 import { NavListRoot } from './NavList';
+import { findActiveNavKey, getNavItemKey, getSiblingPaths, toggleExclusiveOpen } from '../navAccordion';
 
 // ----------------------------------------------------------------------
 
@@ -28,6 +31,16 @@ NavSectionVertical.propTypes = {
 };
 
 export default function NavSectionVertical({ navConfig, isCollapse = false, ...other }) {
+  const { pathname } = useLocation();
+  const items = useMemo(() => navConfig.flatMap((group) => group.items || []), [navConfig]);
+  const siblingPaths = useMemo(() => getSiblingPaths(items), [items]);
+  const activeKey = useMemo(() => findActiveNavKey(items, pathname), [items, pathname]);
+  const [openKey, setOpenKey] = useState(activeKey);
+
+  useEffect(() => {
+    setOpenKey(activeKey);
+  }, [activeKey]);
+
   return (
     <Box {...other}>
       {navConfig.map((group) => (
@@ -45,7 +58,14 @@ export default function NavSectionVertical({ navConfig, isCollapse = false, ...o
           )}
 
           {group.items.map((list) => (
-            <NavListRoot key={list.title} list={list} isCollapse={isCollapse} />
+            <NavListRoot
+              key={list.title}
+              list={list}
+              isCollapse={isCollapse}
+              siblingPaths={siblingPaths}
+              open={openKey === getNavItemKey(list)}
+              onToggle={() => setOpenKey((current) => toggleExclusiveOpen(current, getNavItemKey(list)))}
+            />
           ))}
         </List>
       ))}

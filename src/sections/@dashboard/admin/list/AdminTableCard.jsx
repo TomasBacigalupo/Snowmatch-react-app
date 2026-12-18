@@ -9,6 +9,7 @@ import Label from '../../../../components/Label';
 import Iconify from '../../../../components/Iconify';
 import { TableMoreMenu } from '../../../../components/table';
 import { formatAdminBookingResortLabel } from '../../../../utils/adminBookingResortOptions';
+import { formatStudentLevelLabel } from '../../../../utils/studentLevel';
 
 // ----------------------------------------------------------------------
 
@@ -33,15 +34,14 @@ AdminTableCard.propTypes = {
     onClick: PropTypes.func,
     showRole: PropTypes.bool,
     showResort: PropTypes.bool,
-    showStudentClientIcon: PropTypes.bool,
+    showStudentLevel: PropTypes.bool,
 };
 
-export default function AdminTableCard({ row, selected, onEditRow, onSelectRow, onConfirmRow, onDeclineRow, onWapp, onEvents, onContactedChange, onClick, showRole = true, showResort = false, showStudentClientIcon = false }) {
+export default function AdminTableCard({ row, selected, onEditRow, onSelectRow, onConfirmRow, onDeclineRow, onWapp, onEvents, onContactedChange, onClick, showRole = true, showResort = false, showStudentLevel = false }) {
     const { t } = useTranslation();
     const theme = useTheme();
 
     const { name, lastname, imageLink, role, level, authorized, state, id, emailVerified, contacted, priority } = row;
-    const isStudent = String(role || '').toUpperCase() === 'STUDENT';
 
     const [openMenu, setOpenMenuActions] = useState(null);
 
@@ -71,17 +71,6 @@ export default function AdminTableCard({ row, selected, onEditRow, onSelectRow, 
                 <Box display='flex' justifyContent='space-between'>
                     <Box display='flex' flexDirection='column'>
                         <Box display='flex' alignItems='center'>
-                            {showStudentClientIcon && (
-                                <Iconify
-                                    icon={isStudent ? 'mdi:school' : 'mdi:account'}
-                                    sx={{
-                                        mr: 1,
-                                        width: 22,
-                                        height: 22,
-                                        color: isStudent ? 'info.main' : 'text.secondary',
-                                    }}
-                                />
-                            )}
                             <Typography variant='h4'>
                                 {`${name} ${lastname}`}
                             </Typography>
@@ -180,7 +169,9 @@ export default function AdminTableCard({ row, selected, onEditRow, onSelectRow, 
                             </Typography>
                         )}
                         <Typography >
-                            {t('adminReview.card.level', { level })}
+                            {showStudentLevel
+                                ? t('adminReview.card.level', { level: formatStudentLevelLabel(row.studentLevel, t) || '—' })
+                                : t('adminReview.card.level', { level })}
                         </Typography>
                         <Typography >
                             {t('adminReview.table.priority')}: {priority ?? 0}

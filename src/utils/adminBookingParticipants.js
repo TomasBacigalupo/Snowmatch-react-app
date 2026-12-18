@@ -98,6 +98,46 @@ export function getGroupLessonOfferLabel(booking, emptyValue = '') {
   return parts.join(' · ') || emptyValue;
 }
 
+/** Parse adults/children fields to a non-negative integer. Empty or invalid → 0. */
+export function parseHeadcountValue(value) {
+  if (value === '' || value == null) return 0;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.floor(n);
+}
+
+/** Keep only digit characters while typing a headcount field. */
+export function sanitizeHeadcountInput(value) {
+  return String(value ?? '').replace(/[^\d]/g, '');
+}
+
+export function headcountTotal(adults, children) {
+  return parseHeadcountValue(adults) + parseHeadcountValue(children);
+}
+
+export function isHeadcountDirty(adults, children, booking) {
+  return (
+    parseHeadcountValue(adults) !== parseHeadcountValue(booking?.adults) ||
+    parseHeadcountValue(children) !== parseHeadcountValue(booking?.children)
+  );
+}
+
+export function canSaveHeadcount({ adults, children, namedCount = 0, booking, saving = false } = {}) {
+  if (saving) return false;
+  if (!isHeadcountDirty(adults, children, booking)) return false;
+  return headcountTotal(adults, children) >= Number(namedCount || 0);
+}
+
+export function canDecrementHeadcount(adults, children, namedCount, field) {
+  const nextAdults =
+    field === 'adults' ? Math.max(0, parseHeadcountValue(adults) - 1) : parseHeadcountValue(adults);
+  const nextChildren =
+    field === 'children'
+      ? Math.max(0, parseHeadcountValue(children) - 1)
+      : parseHeadcountValue(children);
+  return headcountTotal(nextAdults, nextChildren) >= Number(namedCount || 0);
+}
+
 export function bookingMatchesCustomerSearch(booking, query) {
   const q = String(query || '')
     .toLowerCase()

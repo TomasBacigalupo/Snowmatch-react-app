@@ -508,12 +508,15 @@ export default function Router() {
                 { path: 'financial/:category', element: <AdminFinancialBookingsDetail /> },
                 { path: 'financial', element: <AdminFinancialDashboard /> },
                 { path: 'payouts', element: <AdminPayouts /> },
+                { path: 'payouts/:teacherId', element: <AdminPayoutTeacher /> },
                 { path: 'teacher-pay-rates', element: <AdminTeacherPayRates /> },
                 { path: 'rental', element: <AdminRental /> },
                 { path: 'rental-providers', element: <AdminRentalProviders /> },
                 { path: 'agencies', element: <AdminAgencies /> },
                 { path: 'agencies/:id', element: <AdminAgencyDetail /> },
                 { path: 'group-lesson-resorts', element: <AdminGroupLessonResorts /> },
+                { path: 'group-lesson-resorts/new', element: <AdminGroupLessonResortDetail /> },
+                { path: 'group-lesson-resorts/:id', element: <AdminGroupLessonResortDetail /> },
                 { path: 'resort-certificates', element: <AdminResortCertificates /> },
                 { path: 'clinics', element: <AdminClinics /> },
                 { path: 'clinics/:id', element: <AdminClinicDetail /> },
@@ -701,11 +704,13 @@ const AdminBroadcastLesson = Loadable(lazy(() => import('../pages/dashboard/Admi
 const AdminFinancialDashboard = Loadable(lazy(() => import('../pages/dashboard/AdminFinancialDashboard')));
 const AdminFinancialBookingsDetail = Loadable(lazy(() => import('../pages/dashboard/AdminFinancialBookingsDetail')));
 const AdminPayouts = Loadable(lazy(() => import('../pages/dashboard/AdminPayouts')));
+const AdminPayoutTeacher = Loadable(lazy(() => import('../pages/dashboard/AdminPayoutTeacher')));
 const AdminTeacherPayRates = Loadable(lazy(() => import('../pages/dashboard/AdminTeacherPayRates')));
 const AdminResortDashboard = Loadable(lazy(() => import('../pages/dashboard/AdminResortDashboard')));
 const AdminToday = Loadable(lazy(() => import('../pages/dashboard/AdminToday')));
 const AdminRental = Loadable(lazy(() => import('../pages/dashboard/AdminRental')));
 const AdminGroupLessonResorts = Loadable(lazy(() => import('../pages/dashboard/AdminGroupLessonResorts')));
+const AdminGroupLessonResortDetail = Loadable(lazy(() => import('../pages/dashboard/AdminGroupLessonResortDetail')));
 const AdminResortCertificates = Loadable(lazy(() => import('../pages/dashboard/AdminResortCertificates')));
 const AdminClinics = Loadable(lazy(() => import('../pages/dashboard/AdminClinics')));
 const AdminClinicDetail = Loadable(lazy(() => import('../pages/dashboard/AdminClinicDetail')));

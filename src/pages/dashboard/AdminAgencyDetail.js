@@ -131,33 +131,162 @@ function buildAgencyPaymentFilename(agencyName) {
   return `cobro-agencia-${safeName}-${date}.pdf`;
 }
 
-function KpiCard({ title, value, icon, color }) {
+function KpiCard({ title, value, icon, color, loading = false }) {
   const theme = useTheme();
   return (
     <Card sx={{ p: 2.5, height: '100%' }}>
       <Stack direction="row" alignItems="center" spacing={2}>
-        <Box
-          sx={{
-            width: 48,
-            height: 48,
-            borderRadius: 1.5,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            bgcolor: theme.palette[color]?.lighter || theme.palette.grey[200],
-            color: theme.palette[color]?.main || theme.palette.text.primary,
-          }}
-        >
-          <Iconify icon={icon} width={24} height={24} />
-        </Box>
-        <Box>
-          <Typography variant="subtitle2" color="text.secondary">
-            {title}
-          </Typography>
-          <Typography variant="h4">{value}</Typography>
+        {loading ? (
+          <Skeleton variant="rounded" width={48} height={48} />
+        ) : (
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              borderRadius: 1.5,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              bgcolor: theme.palette[color]?.lighter || theme.palette.grey[200],
+              color: theme.palette[color]?.main || theme.palette.text.primary,
+            }}
+          >
+            <Iconify icon={icon} width={24} height={24} />
+          </Box>
+        )}
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          {loading ? (
+            <>
+              <Skeleton width="70%" height={18} />
+              <Skeleton width="45%" height={36} />
+            </>
+          ) : (
+            <>
+              <Typography variant="subtitle2" color="text.secondary">
+                {title}
+              </Typography>
+              <Typography variant="h4">{value}</Typography>
+            </>
+          )}
         </Box>
       </Stack>
     </Card>
+  );
+}
+
+function AgencyHeaderSkeleton() {
+  return (
+    <Card sx={{ p: 3 }} data-testid="agency-detail-header-skeleton">
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        justifyContent="space-between"
+        alignItems={{ sm: 'center' }}
+      >
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Skeleton width={220} height={32} />
+          <Stack direction="row" spacing={2} sx={{ mt: 1 }}>
+            <Skeleton width={96} />
+            <Skeleton width={140} />
+          </Stack>
+        </Box>
+        <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+          <Skeleton variant="rounded" width={110} height={40} />
+          <Skeleton variant="rounded" width={140} height={40} />
+          <Skeleton variant="rounded" width={140} height={40} />
+          <Skeleton variant="rounded" width={140} height={40} />
+        </Stack>
+      </Stack>
+    </Card>
+  );
+}
+
+function AgencyKpiGridSkeleton() {
+  return (
+    <Grid container spacing={2} data-testid="agency-detail-kpi-skeleton">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <Grid item xs={12} sm={6} md={3} key={`kpi-skeleton-${index}`}>
+          <KpiCard loading />
+        </Grid>
+      ))}
+    </Grid>
+  );
+}
+
+function AgencyBookingsTableSkeleton() {
+  return Array.from({ length: 6 }).map((_, index) => (
+    <TableRow key={`booking-skel-${index}`}>
+      {Array.from({ length: 9 }).map((__, cell) => (
+        <TableCell key={`booking-skel-${index}-${cell}`} padding={cell === 0 ? 'checkbox' : 'normal'}>
+          <Skeleton animation="wave" height={24} width={cell === 0 ? 24 : '80%'} />
+        </TableCell>
+      ))}
+    </TableRow>
+  ));
+}
+
+function AgencyBookingsMobileSkeleton() {
+  return (
+    <Stack spacing={1.5} data-testid="agency-bookings-mobile-skeleton">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <Box key={`booking-card-skel-${index}`} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+          <Skeleton variant="rounded" width={24} height={24} sx={{ mt: 0.5 }} />
+          <Card sx={{ flexGrow: 1, minWidth: 0, p: 2 }}>
+            <Skeleton width="60%" height={28} />
+            <Skeleton width="40%" />
+            <Skeleton width="50%" />
+          </Card>
+        </Box>
+      ))}
+    </Stack>
+  );
+}
+
+function AgencyBookingsCardSkeleton() {
+  return (
+    <Card data-testid="agency-bookings-skeleton" aria-busy="true">
+      <Box sx={{ px: 2.5, py: 2, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+        <Typography variant="h6">Reservas</Typography>
+        <Skeleton width={80} height={20} sx={{ ml: 'auto' }} />
+      </Box>
+      <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+        <TableContainer>
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell padding="checkbox">
+                  <Skeleton variant="rounded" width={24} height={24} />
+                </TableCell>
+                <TableCell>ID</TableCell>
+                <TableCell>Fechas</TableCell>
+                <TableCell>Cliente</TableCell>
+                <TableCell>Instructor</TableCell>
+                <TableCell>Centro</TableCell>
+                <TableCell>Estado</TableCell>
+                <TableCell>Pago</TableCell>
+                <TableCell align="right">Precio</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              <AgencyBookingsTableSkeleton />
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Box>
+      <Box sx={{ display: { xs: 'block', md: 'none' }, p: 2 }}>
+        <AgencyBookingsMobileSkeleton />
+      </Box>
+    </Card>
+  );
+}
+
+function AgencyDetailPageSkeleton() {
+  return (
+    <Stack spacing={3} data-testid="agency-detail-skeleton" aria-busy="true">
+      <AgencyHeaderSkeleton />
+      <AgencyKpiGridSkeleton />
+      <AgencyBookingsCardSkeleton />
+    </Stack>
   );
 }
 
@@ -307,7 +436,9 @@ export default function AdminAgencyDetail() {
     setSelectedBooking(null);
   };
 
-  const agencyName = agency?.name || (agencyLoading ? '…' : 'Agencia');
+  const agencyName = agency?.name || 'Agencia';
+  const showPageSkeleton = agencyLoading && !agency;
+  const showBookingsSkeleton = isLoadingBookings;
 
   return (
     <Page title={`${agencyName} | Agencia`}>
@@ -331,11 +462,8 @@ export default function AdminAgencyDetail() {
           }
         />
 
-        {agencyLoading && !agency ? (
-          <Stack spacing={2}>
-            <Skeleton variant="rounded" height={88} />
-            <Skeleton variant="rounded" height={120} />
-          </Stack>
+        {showPageSkeleton ? (
+          <AgencyDetailPageSkeleton />
         ) : !agency ? (
           <Card sx={{ p: 3 }}>
             <Typography color="text.secondary">No se encontró la agencia.</Typography>
@@ -421,42 +549,46 @@ export default function AdminAgencyDetail() {
               </Stack>
             </Card>
 
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={6} md={3}>
-                <KpiCard
-                  title="Reservas"
-                  value={isLoadingBookings ? '…' : fNumber(analytics.total)}
-                  icon="eva:file-text-fill"
-                  color="primary"
-                />
+            {showBookingsSkeleton ? (
+              <AgencyKpiGridSkeleton />
+            ) : (
+              <Grid container spacing={2}>
+                <Grid item xs={12} sm={6} md={3}>
+                  <KpiCard
+                    title="Reservas"
+                    value={fNumber(analytics.total)}
+                    icon="eva:file-text-fill"
+                    color="primary"
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6} md={3}>
+                  <KpiCard
+                    title="Ingresos (acept. + pend.)"
+                    value={fCurrency(analytics.totalRevenue)}
+                    icon="eva:trending-up-fill"
+                    color="success"
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6} md={3}>
+                  <KpiCard
+                    title="Aceptadas"
+                    value={fNumber(analytics.byState.ACCEPTED)}
+                    icon="eva:checkmark-circle-2-fill"
+                    color="info"
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6} md={3}>
+                  <KpiCard
+                    title="Pendientes"
+                    value={fNumber(analytics.byState.PENDING)}
+                    icon="eva:clock-fill"
+                    color="warning"
+                  />
+                </Grid>
               </Grid>
-              <Grid item xs={12} sm={6} md={3}>
-                <KpiCard
-                  title="Ingresos (acept. + pend.)"
-                  value={isLoadingBookings ? '…' : fCurrency(analytics.totalRevenue)}
-                  icon="eva:trending-up-fill"
-                  color="success"
-                />
-              </Grid>
-              <Grid item xs={12} sm={6} md={3}>
-                <KpiCard
-                  title="Aceptadas"
-                  value={isLoadingBookings ? '…' : fNumber(analytics.byState.ACCEPTED)}
-                  icon="eva:checkmark-circle-2-fill"
-                  color="info"
-                />
-              </Grid>
-              <Grid item xs={12} sm={6} md={3}>
-                <KpiCard
-                  title="Pendientes"
-                  value={isLoadingBookings ? '…' : fNumber(analytics.byState.PENDING)}
-                  icon="eva:clock-fill"
-                  color="warning"
-                />
-              </Grid>
-            </Grid>
+            )}
 
-            {(analytics.byResort.length > 0 || Object.keys(analytics.byMonth).length > 0) && (
+            {!showBookingsSkeleton && (analytics.byResort.length > 0 || Object.keys(analytics.byMonth).length > 0) && (
               <Grid container spacing={2}>
                 <Grid item xs={12} md={6}>
                   <Card sx={{ p: 2.5, height: '100%' }}>
@@ -518,222 +650,213 @@ export default function AdminAgencyDetail() {
               </Grid>
             )}
 
-            <Card>
-              <Box sx={{ px: 2.5, py: 2, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                <Typography variant="h6">Reservas</Typography>
-                {isLoadingBookings && <CircularProgress size={18} />}
-                <Typography variant="body2" color="text.secondary" sx={{ ml: 'auto' }}>
-                  {filteredBookings.length} resultado{filteredBookings.length === 1 ? '' : 's'}
-                </Typography>
-              </Box>
-
-              {selectedBookingIds.length > 0 && (
-                <Box
-                  sx={{
-                    px: 2.5,
-                    py: 1.5,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 2,
-                    flexWrap: 'wrap',
-                    bgcolor: 'action.selected',
-                    borderTop: (theme) => `1px solid ${theme.palette.divider}`,
-                    borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
-                  }}
-                >
-                  <Typography variant="subtitle2">
-                    {t('adminAgencyDetail.selectedCount', { count: selectedBookingIds.length })}
+            {showBookingsSkeleton ? (
+              <AgencyBookingsCardSkeleton />
+            ) : (
+              <Card>
+                <Box sx={{ px: 2.5, py: 2, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                  <Typography variant="h6">Reservas</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ ml: 'auto' }}>
+                    {filteredBookings.length} resultado{filteredBookings.length === 1 ? '' : 's'}
                   </Typography>
-                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                    {selectedTotals.map(([currency, total]) => (
-                      <Chip
-                        key={currency}
-                        size="small"
-                        color="primary"
-                        variant="outlined"
-                        label={`${t('adminAgencyDetail.selectedTotal')}: ${formatBookingAmount(total, currency)}`}
-                      />
-                    ))}
-                  </Stack>
-                  <Box sx={{ ml: { sm: 'auto' } }}>
-                    <PDFDownloadLink
-                      key={`agency-payment-pdf-${selectedBookingIds.join('-')}`}
-                      document={
-                        <AgencyPaymentPDF agency={agency} bookings={selectedBookings} issueDate={new Date()} />
-                      }
-                      fileName={buildAgencyPaymentFilename(agency.name)}
-                      style={{ textDecoration: 'none' }}
-                    >
-                      {({ loading }) => (
-                        <Button
-                          variant="contained"
-                          size="small"
-                          disabled={loading || selectedBookings.length === 0}
-                          startIcon={
-                            loading ? (
-                              <CircularProgress size={16} color="inherit" />
-                            ) : (
-                              <Iconify icon="eva:download-fill" />
-                            )
-                          }
-                        >
-                          {t('adminAgencyDetail.downloadPdf')}
-                        </Button>
-                      )}
-                    </PDFDownloadLink>
-                  </Box>
                 </Box>
-              )}
 
-              {/* Desktop table */}
-              <Box sx={{ display: { xs: 'none', md: 'block' } }}>
-                <TableContainer>
-                  <Table size="small">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell padding="checkbox">
-                          <Checkbox
-                            indeterminate={
-                              selectedBookingIds.length > 0 &&
-                              selectedBookingIds.length < filteredBookings.length
-                            }
-                            checked={
-                              filteredBookings.length > 0 &&
-                              selectedBookingIds.length === filteredBookings.length
-                            }
-                            onChange={toggleAll}
-                            onClick={(e) => e.stopPropagation()}
-                          />
-                        </TableCell>
-                        <TableCell>ID</TableCell>
-                        <TableCell>Fechas</TableCell>
-                        <TableCell>Cliente</TableCell>
-                        <TableCell>Instructor</TableCell>
-                        <TableCell>Centro</TableCell>
-                        <TableCell>Estado</TableCell>
-                        <TableCell>Pago</TableCell>
-                        <TableCell align="right">Precio</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {isLoadingBookings && filteredBookings.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={9}>
-                            <Typography variant="body2" color="text.secondary">
-                              Cargando reservas…
-                            </Typography>
-                          </TableCell>
-                        </TableRow>
-                      ) : filteredBookings.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={9}>
-                            <Typography variant="body2" color="text.secondary">
-                              No hay reservas para esta agencia con los filtros seleccionados.
-                            </Typography>
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        filteredBookings.map((row) => {
-                          const teacher = row.teacher;
-                          const teacherName = teacher
-                            ? `${teacher.name || ''} ${teacher.lastname || ''}`.trim()
-                            : '—';
-                          const paymentStatus = row.paymentStatus || 'PENDING';
-                          return (
-                            <TableRow
-                              key={row.id}
-                              hover
-                              sx={{ cursor: 'pointer' }}
-                              onClick={() => handleOpenBooking(row)}
-                            >
-                              <TableCell padding="checkbox" onClick={(e) => e.stopPropagation()}>
-                                <Checkbox
-                                  checked={selectedBookingIds.includes(row.id)}
-                                  onChange={(e) => toggleBooking(row.id, e)}
-                                />
-                              </TableCell>
-                              <TableCell>#{row.id}</TableCell>
-                              <TableCell>{formatDateRange(row.eventList)}</TableCell>
-                              <TableCell>{getBookingCustomerLabel(row)}</TableCell>
-                              <TableCell>{teacherName || '—'}</TableCell>
-                              <TableCell>
-                                {formatAdminBookingResortLabel(row.resort) || row.resort || '—'}
-                              </TableCell>
-                              <TableCell>
-                                <Label
-                                  variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'}
-                                  color={
-                                    (row.state || '').toUpperCase() === 'ACCEPTED'
-                                      ? 'success'
-                                      : (row.state || '').toUpperCase() === 'PENDING'
-                                        ? 'warning'
-                                        : 'error'
-                                  }
-                                >
-                                  {row.state || '—'}
-                                </Label>
-                              </TableCell>
-                              <TableCell>
-                                <Label
-                                  variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'}
-                                  color={getPaymentStatusColor(paymentStatus)}
-                                >
-                                  {t(`adminBookings.enums.paymentStatus.${paymentStatus}`, {
-                                    defaultValue: paymentStatus,
-                                  })}
-                                </Label>
-                              </TableCell>
-                              <TableCell align="right">
-                                {formatBookingAmount(row.price, row.currency || 'ARS')}
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })
-                      )}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              </Box>
-
-              {/* Mobile cards */}
-              <Box sx={{ display: { xs: 'block', md: 'none' }, p: 2 }}>
-                {isLoadingBookings && filteredBookings.length === 0 ? (
-                  <Typography variant="body2" color="text.secondary">
-                    Cargando reservas…
-                  </Typography>
-                ) : filteredBookings.length === 0 ? (
-                  <Typography variant="body2" color="text.secondary">
-                    No hay reservas para esta agencia con los filtros seleccionados.
-                  </Typography>
-                ) : (
-                  <Stack spacing={1.5}>
-                    {filteredBookings.map((booking) => (
-                      <Box
-                        key={booking.id}
-                        onClick={() => handleOpenBooking(booking)}
-                        sx={{
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          gap: 1,
-                          '&:hover': { opacity: 0.92 },
-                        }}
-                      >
-                        <Checkbox
-                          checked={selectedBookingIds.includes(booking.id)}
-                          onChange={(e) => toggleBooking(booking.id, e)}
-                          onClick={(e) => e.stopPropagation()}
-                          sx={{ mt: 0.5 }}
+                {selectedBookingIds.length > 0 && (
+                  <Box
+                    sx={{
+                      px: 2.5,
+                      py: 1.5,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 2,
+                      flexWrap: 'wrap',
+                      bgcolor: 'action.selected',
+                      borderTop: (theme) => `1px solid ${theme.palette.divider}`,
+                      borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
+                    }}
+                  >
+                    <Typography variant="subtitle2">
+                      {t('adminAgencyDetail.selectedCount', { count: selectedBookingIds.length })}
+                    </Typography>
+                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                      {selectedTotals.map(([currency, total]) => (
+                        <Chip
+                          key={currency}
+                          size="small"
+                          color="primary"
+                          variant="outlined"
+                          label={`${t('adminAgencyDetail.selectedTotal')}: ${formatBookingAmount(total, currency)}`}
                         />
-                        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                          <AdminBookingTableCard row={booking} compact />
-                        </Box>
-                      </Box>
-                    ))}
-                  </Stack>
+                      ))}
+                    </Stack>
+                    <Box sx={{ ml: { sm: 'auto' } }}>
+                      <PDFDownloadLink
+                        key={`agency-payment-pdf-${selectedBookingIds.join('-')}`}
+                        document={
+                          <AgencyPaymentPDF agency={agency} bookings={selectedBookings} issueDate={new Date()} />
+                        }
+                        fileName={buildAgencyPaymentFilename(agency.name)}
+                        style={{ textDecoration: 'none' }}
+                      >
+                        {({ loading }) => (
+                          <Button
+                            variant="contained"
+                            size="small"
+                            disabled={loading || selectedBookings.length === 0}
+                            startIcon={
+                              loading ? (
+                                <CircularProgress size={16} color="inherit" />
+                              ) : (
+                                <Iconify icon="eva:download-fill" />
+                              )
+                            }
+                          >
+                            {t('adminAgencyDetail.downloadPdf')}
+                          </Button>
+                        )}
+                      </PDFDownloadLink>
+                    </Box>
+                  </Box>
                 )}
-              </Box>
-            </Card>
+
+                {/* Desktop table */}
+                <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+                  <TableContainer>
+                    <Table size="small">
+                      <TableHead>
+                        <TableRow>
+                          <TableCell padding="checkbox">
+                            <Checkbox
+                              indeterminate={
+                                selectedBookingIds.length > 0 &&
+                                selectedBookingIds.length < filteredBookings.length
+                              }
+                              checked={
+                                filteredBookings.length > 0 &&
+                                selectedBookingIds.length === filteredBookings.length
+                              }
+                              onChange={toggleAll}
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                          </TableCell>
+                          <TableCell>ID</TableCell>
+                          <TableCell>Fechas</TableCell>
+                          <TableCell>Cliente</TableCell>
+                          <TableCell>Instructor</TableCell>
+                          <TableCell>Centro</TableCell>
+                          <TableCell>Estado</TableCell>
+                          <TableCell>Pago</TableCell>
+                          <TableCell align="right">Precio</TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {filteredBookings.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={9}>
+                              <Typography variant="body2" color="text.secondary">
+                                No hay reservas para esta agencia con los filtros seleccionados.
+                              </Typography>
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          filteredBookings.map((row) => {
+                            const teacher = row.teacher;
+                            const teacherName = teacher
+                              ? `${teacher.name || ''} ${teacher.lastname || ''}`.trim()
+                              : '—';
+                            const paymentStatus = row.paymentStatus || 'PENDING';
+                            return (
+                              <TableRow
+                                key={row.id}
+                                hover
+                                sx={{ cursor: 'pointer' }}
+                                onClick={() => handleOpenBooking(row)}
+                              >
+                                <TableCell padding="checkbox" onClick={(e) => e.stopPropagation()}>
+                                  <Checkbox
+                                    checked={selectedBookingIds.includes(row.id)}
+                                    onChange={(e) => toggleBooking(row.id, e)}
+                                  />
+                                </TableCell>
+                                <TableCell>#{row.id}</TableCell>
+                                <TableCell>{formatDateRange(row.eventList)}</TableCell>
+                                <TableCell>{getBookingCustomerLabel(row)}</TableCell>
+                                <TableCell>{teacherName || '—'}</TableCell>
+                                <TableCell>
+                                  {formatAdminBookingResortLabel(row.resort) || row.resort || '—'}
+                                </TableCell>
+                                <TableCell>
+                                  <Label
+                                    variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'}
+                                    color={
+                                      (row.state || '').toUpperCase() === 'ACCEPTED'
+                                        ? 'success'
+                                        : (row.state || '').toUpperCase() === 'PENDING'
+                                          ? 'warning'
+                                          : 'error'
+                                    }
+                                  >
+                                    {row.state || '—'}
+                                  </Label>
+                                </TableCell>
+                                <TableCell>
+                                  <Label
+                                    variant={theme.palette.mode === 'light' ? 'ghost' : 'filled'}
+                                    color={getPaymentStatusColor(paymentStatus)}
+                                  >
+                                    {t(`adminBookings.enums.paymentStatus.${paymentStatus}`, {
+                                      defaultValue: paymentStatus,
+                                    })}
+                                  </Label>
+                                </TableCell>
+                                <TableCell align="right">
+                                  {formatBookingAmount(row.price, row.currency || 'ARS')}
+                                </TableCell>
+                              </TableRow>
+                            );
+                          })
+                        )}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                </Box>
+
+                {/* Mobile cards */}
+                <Box sx={{ display: { xs: 'block', md: 'none' }, p: 2 }}>
+                  {filteredBookings.length === 0 ? (
+                    <Typography variant="body2" color="text.secondary">
+                      No hay reservas para esta agencia con los filtros seleccionados.
+                    </Typography>
+                  ) : (
+                    <Stack spacing={1.5}>
+                      {filteredBookings.map((booking) => (
+                        <Box
+                          key={booking.id}
+                          onClick={() => handleOpenBooking(booking)}
+                          sx={{
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: 1,
+                            '&:hover': { opacity: 0.92 },
+                          }}
+                        >
+                          <Checkbox
+                            checked={selectedBookingIds.includes(booking.id)}
+                            onChange={(e) => toggleBooking(booking.id, e)}
+                            onClick={(e) => e.stopPropagation()}
+                            sx={{ mt: 0.5 }}
+                          />
+                          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                            <AdminBookingTableCard row={booking} compact />
+                          </Box>
+                        </Box>
+                      ))}
+                    </Stack>
+                  )}
+                </Box>
+              </Card>
+            )}
           </Stack>
         )}
 

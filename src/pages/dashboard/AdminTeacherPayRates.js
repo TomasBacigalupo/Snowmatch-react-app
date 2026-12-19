@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
@@ -19,9 +19,12 @@ import HeaderBreadcrumbs from '../../components/HeaderBreadcrumbs';
 import { PATH_DASHBOARD } from '../../routes/paths';
 import useSettings from '../../hooks/useSettings';
 import TeacherLevelHourRatesBar from '../../sections/@dashboard/admin/financial/TeacherLevelHourRatesBar';
+import TeacherPayBandsEditor from '../../sections/@dashboard/admin/financial/TeacherPayBandsEditor';
 import {
   clearTeacherPayRatesError,
+  fetchTeacherPayBands,
   fetchTeacherPayRates,
+  saveTeacherPayBands,
   saveTeacherPayRates,
 } from '../../redux/slices/teacherPayRates';
 import {
@@ -31,6 +34,11 @@ import {
   levelPricesFromApiRates,
   TEACHER_PAY_ASSOCIATIONS,
 } from '../../utils/teacherHourPricePresets';
+import {
+  apiBandsFromDrafts,
+  bandDraftsFromApi,
+  formatPayBandLabel,
+} from '../../utils/teacherPayBands';
 
 /** Must match `ALL_RESORTS` in snowmatch-api `src/lib/resorts.ts` (admin subset). */
 const RESORT_OPTIONS = [
@@ -57,20 +65,53 @@ export default function AdminTeacherPayRates() {
   const { themeStretch } = useSettings();
   const dispatch = useDispatch();
   const { t } = useTranslation();
-  const { isLoading, isSaving, error, rates } = useSelector((state) => state.teacherPayRates);
+  const {
+    isLoading,
+    isSaving,
+    isBandsLoading,
+    isBandsSaving,
+    error,
+    rates,
+    hourBands,
+    yearBands,
+  } = useSelector((state) => state.teacherPayRates);
 
   const [resort, setResort] = useState('CERRO_CATEDRAL');
   const [association, setAssociation] = useState(DEFAULT_TEACHER_PAY_ASSOCIATION);
+  const [hourBandId, setHourBandId] = useState('');
+  const [yearBandId, setYearBandId] = useState('');
+  const [hourBandDrafts, setHourBandDrafts] = useState(() => bandDraftsFromApi([]));
+  const [yearBandDrafts, setYearBandDrafts] = useState(() => bandDraftsFromApi([]));
   const [levelPrices, setLevelPrices] = useState(() => buildDefaultLevelHourPrices());
   const [snack, setSnack] = useState({ open: false, severity: 'success', message: '' });
 
   useEffect(() => {
-    dispatch(fetchTeacherPayRates({ resort, association }));
-  }, [dispatch, resort, association]);
+    dispatch(fetchTeacherPayBands({ resort }));
+  }, [dispatch, resort]);
+
+  useEffect(() => {
+    setHourBandDrafts(bandDraftsFromApi(hourBands));
+    setYearBandDrafts(bandDraftsFromApi(yearBands));
+    if (hourBands.length && !hourBands.some((band) => String(band.id) === String(hourBandId))) {
+      setHourBandId(String(hourBands[0].id));
+    }
+    if (yearBands.length && !yearBands.some((band) => String(band.id) === String(yearBandId))) {
+      setYearBandId(String(yearBands[0].id));
+    }
+  }, [hourBands, yearBands, hourBandId, yearBandId]);
+
+  useEffect(() => {
+    if (!hourBandId || !yearBandId) return;
+    dispatch(fetchTeacherPayRates({ resort, association, hourBandId, yearBandId }));
+  }, [dispatch, resort, association, hourBandId, yearBandId]);
 
   useEffect(() => {
     setLevelPrices(levelPricesFromApiRates(rates));
   }, [rates]);
+
+  const hourBandOptions = useMemo(() => hourBands || [], [hourBands]);
+  const yearBandOptions = useMemo(() => yearBands || [], [yearBands]);
+  const loading = isLoading || isBandsLoading;
 
   const handleLevelPriceChange = (levelKey, field, value) => {
     setLevelPrices((prev) => ({
@@ -80,6 +121,29 @@ export default function AdminTeacherPayRates() {
         [field]: value,
       },
     }));
+  };
+
+  const handleSaveBands = async () => {
+    try {
+      await dispatch(
+        saveTeacherPayBands({
+          resort,
+          hourBands: apiBandsFromDrafts(hourBandDrafts),
+          yearBands: apiBandsFromDrafts(yearBandDrafts),
+        })
+      ).unwrap();
+      setSnack({
+        open: true,
+        severity: 'success',
+        message: t('adminTeacherPayRates.bandsSaveSuccess'),
+      });
+    } catch (err) {
+      setSnack({
+        open: true,
+        severity: 'error',
+        message: typeof err === 'string' ? err : t('adminTeacherPayRates.bandsSaveError'),
+      });
+    }
   };
 
   const handleSave = async () => {
@@ -98,6 +162,8 @@ export default function AdminTeacherPayRates() {
           resort,
           association,
           rates: payloadRates,
+          hourBandId,
+          yearBandId,
         })
       ).unwrap();
       setSnack({
@@ -138,7 +204,11 @@ export default function AdminTeacherPayRates() {
                     labelId="teacher-pay-rates-resort-label"
                     label={t('adminTeacherPayRates.resort')}
                     value={resort}
-                    onChange={(e) => setResort(e.target.value)}
+                    onChange={(e) => {
+                      setResort(e.target.value);
+                      setHourBandId('');
+                      setYearBandId('');
+                    }}
                   >
                     {RESORT_OPTIONS.map((option) => (
                       <MenuItem key={option.value} value={option.value}>
@@ -147,7 +217,55 @@ export default function AdminTeacherPayRates() {
                     ))}
                   </Select>
                 </FormControl>
+              </Stack>
 
+              {isBandsLoading ? (
+                <Stack spacing={1.5}>
+                  <Skeleton variant="text" width={220} height={32} />
+                  <Skeleton variant="rounded" height={56} />
+                  <Skeleton variant="rounded" height={56} />
+                </Stack>
+              ) : (
+                <>
+                  <TeacherPayBandsEditor
+                    title={t('adminTeacherPayRates.hourBandsTitle')}
+                    hint={t('adminTeacherPayRates.hourBandsHint')}
+                    bands={hourBandDrafts}
+                    minLabel={t('adminTeacherPayRates.minHours')}
+                    maxLabel={t('adminTeacherPayRates.maxHours')}
+                    addLabel={t('adminTeacherPayRates.addHourBand')}
+                    kind="hours"
+                    onChange={setHourBandDrafts}
+                  />
+                  <TeacherPayBandsEditor
+                    title={t('adminTeacherPayRates.yearBandsTitle')}
+                    hint={t('adminTeacherPayRates.yearBandsHint')}
+                    bands={yearBandDrafts}
+                    minLabel={t('adminTeacherPayRates.minYears')}
+                    maxLabel={t('adminTeacherPayRates.maxYears')}
+                    addLabel={t('adminTeacherPayRates.addYearBand')}
+                    kind="years"
+                    onChange={setYearBandDrafts}
+                  />
+                  <Stack direction="row" spacing={2} justifyContent="flex-end">
+                    <Button
+                      variant="outlined"
+                      onClick={handleSaveBands}
+                      disabled={isBandsSaving || isBandsLoading}
+                    >
+                      {isBandsSaving
+                        ? t('adminTeacherPayRates.saving')
+                        : t('adminTeacherPayRates.saveBands')}
+                    </Button>
+                  </Stack>
+                </>
+              )}
+            </Stack>
+          </Card>
+
+          <Card sx={{ p: 3 }}>
+            <Stack spacing={3}>
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                 <FormControl size="small" sx={{ maxWidth: 320, minWidth: 220 }}>
                   <InputLabel id="teacher-pay-rates-association-label">
                     {t('adminTeacherPayRates.association')}
@@ -165,9 +283,43 @@ export default function AdminTeacherPayRates() {
                     ))}
                   </Select>
                 </FormControl>
+                <FormControl size="small" sx={{ maxWidth: 320, minWidth: 220 }}>
+                  <InputLabel id="teacher-pay-rates-hour-band-label">
+                    {t('adminTeacherPayRates.hourBand')}
+                  </InputLabel>
+                  <Select
+                    labelId="teacher-pay-rates-hour-band-label"
+                    label={t('adminTeacherPayRates.hourBand')}
+                    value={hourBandId}
+                    onChange={(e) => setHourBandId(e.target.value)}
+                  >
+                    {hourBandOptions.map((band) => (
+                      <MenuItem key={band.id} value={String(band.id)}>
+                        {formatPayBandLabel(band, t('adminTeacherPayRates.hoursUnit'))}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+                <FormControl size="small" sx={{ maxWidth: 320, minWidth: 220 }}>
+                  <InputLabel id="teacher-pay-rates-year-band-label">
+                    {t('adminTeacherPayRates.yearBand')}
+                  </InputLabel>
+                  <Select
+                    labelId="teacher-pay-rates-year-band-label"
+                    label={t('adminTeacherPayRates.yearBand')}
+                    value={yearBandId}
+                    onChange={(e) => setYearBandId(e.target.value)}
+                  >
+                    {yearBandOptions.map((band) => (
+                      <MenuItem key={band.id} value={String(band.id)}>
+                        {formatPayBandLabel(band, t('adminTeacherPayRates.yearsUnit'))}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               </Stack>
 
-              {isLoading ? (
+              {loading ? (
                 <Stack spacing={1.5}>
                   <Skeleton variant="text" width={280} height={32} />
                   <Skeleton variant="text" width="90%" />
@@ -190,7 +342,7 @@ export default function AdminTeacherPayRates() {
                 <Button
                   variant="contained"
                   onClick={handleSave}
-                  disabled={isLoading || isSaving}
+                  disabled={loading || isSaving || !hourBandId || !yearBandId}
                 >
                   {isSaving
                     ? t('adminTeacherPayRates.saving')

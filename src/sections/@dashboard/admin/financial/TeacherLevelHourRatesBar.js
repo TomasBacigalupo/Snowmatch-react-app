@@ -5,17 +5,24 @@ import { LEVEL_HOUR_PRICE_PRESETS } from '../../../../utils/teacherHourPricePres
 
 TeacherLevelHourRatesBar.propTypes = {
   levelPrices: PropTypes.object.isRequired,
-  onLevelPriceChange: PropTypes.func.isRequired,
+  onLevelPriceChange: PropTypes.func,
+  readOnly: PropTypes.bool,
+  hint: PropTypes.string,
 };
 
-export default function TeacherLevelHourRatesBar({ levelPrices, onLevelPriceChange }) {
+export default function TeacherLevelHourRatesBar({
+  levelPrices,
+  onLevelPriceChange,
+  readOnly = false,
+  hint,
+}) {
   const { t } = useTranslation();
 
   return (
     <Stack spacing={2}>
       <Typography variant="h6">{t('adminFinancial.paymentSettingsTitle')}</Typography>
       <Typography variant="body2" color="text.secondary">
-        {t('adminBookings.summary.levelPaymentSettingsHint')}
+        {hint || t('adminBookings.summary.levelPaymentSettingsHint')}
       </Typography>
       <Stack spacing={1.5}>
         {LEVEL_HOUR_PRICE_PRESETS.map((preset) => {
@@ -36,8 +43,10 @@ export default function TeacherLevelHourRatesBar({ levelPrices, onLevelPriceChan
                 type="number"
                 label={t('adminPayouts.assignedHourPriceLabel')}
                 value={prices.assigned ?? ''}
-                onChange={(e) => onLevelPriceChange(key, 'assigned', e.target.value)}
+                onChange={(e) => onLevelPriceChange?.(key, 'assigned', e.target.value)}
                 inputProps={{ min: 0, step: 500 }}
+                InputProps={{ readOnly }}
+                disabled={readOnly}
                 sx={{ minWidth: 200 }}
               />
               <TextField
@@ -45,8 +54,10 @@ export default function TeacherLevelHourRatesBar({ levelPrices, onLevelPriceChan
                 type="number"
                 label={t('adminPayouts.referredHourPriceLabel')}
                 value={prices.referred ?? ''}
-                onChange={(e) => onLevelPriceChange(key, 'referred', e.target.value)}
+                onChange={(e) => onLevelPriceChange?.(key, 'referred', e.target.value)}
                 inputProps={{ min: 0, step: 500 }}
+                InputProps={{ readOnly }}
+                disabled={readOnly}
                 sx={{ minWidth: 200 }}
               />
             </Stack>

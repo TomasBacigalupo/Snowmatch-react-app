@@ -49,7 +49,7 @@ export default function ResetPassword() {
       changePassword(
         data.password, 
         data.repeatPassword,
-        token, () => navigate('/match/school') ))
+        token, () => navigate(PATH_AUTH.login) ))
     
   }
   

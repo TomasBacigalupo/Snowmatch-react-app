@@ -1518,6 +1518,26 @@ function normalizePayoutsList(payload) {
   return [];
 }
 
+export function getAdminPayoutTeachers({ from, to, resort } = {}) {
+  return async () => {
+    const params = new URLSearchParams({ from, to });
+    if (resort) params.set('resort', resort);
+    const response = await axios.get(`/api/admin/payouts/teachers?${params.toString()}`);
+    return response.data;
+  };
+}
+
+export function getAdminPayoutTeacherDetail(teacherId, { from, to, resort } = {}) {
+  return async () => {
+    const params = new URLSearchParams({ from, to });
+    if (resort) params.set('resort', resort);
+    const response = await axios.get(
+      `/api/admin/payouts/teachers/${teacherId}?${params.toString()}`
+    );
+    return response.data;
+  };
+}
+
 // Get all payouts
 export function getAllPayouts(page = 0, pageSize = 1000) {
   return async () => {
@@ -1678,6 +1698,35 @@ export function revokeResortAdmin(userId) {
     dispatch(slice.actions.startLoading());
     try {
       const response = await axios.put(`/api/admin/users/${userId}/revoke-resort-admin`);
+      return response.data;
+    } catch (error) {
+      dispatch(slice.actions.hasError(error));
+      throw error;
+    }
+  };
+}
+
+export function createResortAdmin({ email, name, lastname, resort }) {
+  return async () => {
+    try {
+      const response = await axios.post('/api/admin/resort-admins', {
+        email,
+        name,
+        lastname,
+        resort,
+      });
+      return response.data;
+    } catch (error) {
+      dispatch(slice.actions.hasError(error));
+      throw error;
+    }
+  };
+}
+
+export function sendResortAdminPasswordReset(userId) {
+  return async () => {
+    try {
+      const response = await axios.post(`/api/admin/resort-admins/${userId}/reset-password`);
       return response.data;
     } catch (error) {
       dispatch(slice.actions.hasError(error));

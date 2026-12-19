@@ -24,6 +24,9 @@ import {
   Typography,
 } from '@mui/material';
 import Hidden from 'src/components/LegacyHidden';
+import { DateRangePicker } from '@mui/x-date-pickers-pro/DateRangePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import axios from '../../utils/axios';
 import { PATH_DASHBOARD } from '../../routes/paths';
 import Page from '../../components/Page';
@@ -34,16 +37,22 @@ import useAuth from '../../hooks/useAuth';
 import useTable from '../../hooks/useTable';
 import LoadingScreen from '../../components/LoadingScreen';
 import { fDateTime } from '../../utils/formatTime';
+import { formatDateParam } from '../../utils/teacherHourPricePresets';
 import {
   formatAdminBookingResortLabel,
   getNamedAdminBookingResortFilterOptions,
 } from '../../utils/adminBookingResortOptions';
 import {
   buildAdminRatesParams,
+  buildAdminRatesSummaryParams,
   formatReviewBookingId,
   parseAdminRatesResponse,
+  parseAdminRatesSummaryResponse,
+  getDefaultReviewRange,
   reviewPersonName,
 } from '../../utils/adminReviews';
+import LessonReviewDetailsDrawer from '../../sections/@dashboard/admin/list/LessonReviewDetailsDrawer';
+import LessonReviewsSummary from '../../sections/@dashboard/admin/list/LessonReviewsSummary';
 
 const STARS_OPTIONS = ['1', '2', '3', '4', '5'];
 
@@ -58,14 +67,23 @@ export default function AdminReviews() {
   const [filterName, setFilterName] = useState('');
   const [filterStars, setFilterStars] = useState('');
   const [filterResort, setFilterResort] = useState('');
+  const [dateRange, setDateRange] = useState(() => getDefaultReviewRange());
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [error, setError] = useState(false);
+  const [summary, setSummary] = useState({ totalReviews: 0, bookingsWithoutReview: 0 });
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [selectedReview, setSelectedReview] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const debounceRef = useRef(null);
   const fetchSeq = useRef(0);
+  const summarySeq = useRef(0);
+  const rangeFrom = formatDateParam(dateRange?.[0]);
+  const rangeTo = formatDateParam(dateRange?.[1]);
+  const hasCompleteRange = Boolean(rangeFrom && rangeTo);
 
   const resortOptions = useMemo(() => getNamedAdminBookingResortFilterOptions(), []);
 
@@ -96,6 +114,8 @@ export default function AdminReviews() {
             q: filterName,
             stars: filterStars,
             resort: filterResort,
+            from: rangeFrom,
+            to: rangeTo,
           }),
         });
         if (seq !== fetchSeq.current) return;
@@ -116,14 +136,46 @@ export default function AdminReviews() {
         }
       }
     },
-    [filterName, filterResort, filterStars, setPage],
+    [filterName, filterResort, filterStars, rangeFrom, rangeTo, setPage],
   );
+
+  const loadSummary = useCallback(async () => {
+    if (!hasCompleteRange) return;
+    const seq = summarySeq.current + 1;
+    summarySeq.current = seq;
+    setSummaryLoading(true);
+    try {
+      const res = await axios.get('/api/admin/rates/summary', {
+        params: buildAdminRatesSummaryParams({
+          from: rangeFrom,
+          to: rangeTo,
+          resort: filterResort,
+        }),
+      });
+      if (seq !== summarySeq.current) return;
+      setSummary(parseAdminRatesSummaryResponse(res.data));
+    } catch (e) {
+      console.error(e);
+      if (seq !== summarySeq.current) return;
+      setSummary({ totalReviews: 0, bookingsWithoutReview: 0 });
+    } finally {
+      if (seq === summarySeq.current) {
+        setSummaryLoading(false);
+      }
+    }
+  }, [filterResort, hasCompleteRange, rangeFrom, rangeTo]);
 
   useEffect(() => {
     if (!isInitialized || !isAdmin) return undefined;
     loadPage(0, rowsPerPage);
     return undefined;
-  }, [filterName, filterResort, filterStars, isAdmin, isInitialized, loadPage, rowsPerPage]);
+  }, [filterName, filterResort, filterStars, isAdmin, isInitialized, loadPage, rangeFrom, rangeTo, rowsPerPage]);
+
+  useEffect(() => {
+    if (!isInitialized || !isAdmin) return undefined;
+    loadSummary();
+    return undefined;
+  }, [isAdmin, isInitialized, loadSummary]);
 
   useEffect(
     () => () => {
@@ -132,6 +184,16 @@ export default function AdminReviews() {
     [],
   );
 
+  const openReviewDrawer = (row) => {
+    setSelectedReview(row);
+    setDrawerOpen(true);
+  };
+
+  const closeReviewDrawer = () => {
+    setDrawerOpen(false);
+    setSelectedReview(null);
+  };
+
   const handleFilterName = (value) => {
     setFilterNameInput(value);
     clearTimeout(debounceRef.current);
@@ -139,6 +201,14 @@ export default function AdminReviews() {
       setFilterName(value);
       setPage(0);
     }, 400);
+  };
+
+  const handleDateRangeChange = (value) => {
+    const next = value ?? [null, null];
+    if (next[0] && next[1]) {
+      setDateRange(next);
+      setPage(0);
+    }
   };
 
   const showTableSkeleton = loading || !hasLoaded;
@@ -179,6 +249,8 @@ export default function AdminReviews() {
           </Typography>
         </Stack>
 
+        <LessonReviewsSummary summary={summary} loading={summaryLoading} />
+
         <Card
           sx={{
             border: (theme) => `1px solid ${theme.palette.divider}`,
@@ -188,6 +260,21 @@ export default function AdminReviews() {
         >
           <Box sx={{ px: { xs: 2, sm: 2.5 }, pt: 2, pb: 1.5 }}>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
+              <Box sx={{ flex: { md: '1 1 280px' }, minWidth: { md: 240 }, maxWidth: { md: 360 } }}>
+                <LocalizationProvider dateAdapter={AdapterDateFns}>
+                  <DateRangePicker
+                    localeText={{
+                      start: t('adminReviews.filters.rangeStart'),
+                      end: t('adminReviews.filters.rangeEnd'),
+                    }}
+                    value={dateRange}
+                    onChange={handleDateRangeChange}
+                    slotProps={{
+                      textField: { fullWidth: true, size: 'small' },
+                    }}
+                  />
+                </LocalizationProvider>
+              </Box>
               <TextField
                 value={filterNameInput}
                 onChange={(event) => handleFilterName(event.target.value)}
@@ -265,7 +352,12 @@ export default function AdminReviews() {
                     {showTableSkeleton
                       ? renderTableSkeleton()
                       : rows.map((row) => (
-                          <TableRow key={row.id} hover>
+                          <TableRow
+                            key={row.id}
+                            hover
+                            onClick={() => openReviewDrawer(row)}
+                            sx={{ cursor: 'pointer' }}
+                          >
                             <TableCell>{row.rateDate ? fDateTime(row.rateDate) : '—'}</TableCell>
                             <TableCell>
                               <Rating value={Number(row.stars) || 0} readOnly size="small" />
@@ -302,7 +394,11 @@ export default function AdminReviews() {
                     </Card>
                   ))
                 : rows.map((row) => (
-                    <Card key={row.id} sx={{ width: '100%', my: 0.5, p: 2 }}>
+                    <Card
+                      key={row.id}
+                      onClick={() => openReviewDrawer(row)}
+                      sx={{ width: '100%', my: 0.5, p: 2, cursor: 'pointer' }}
+                    >
                       <Stack spacing={0.5}>
                         <Stack direction="row" justifyContent="space-between" alignItems="center">
                           <Typography variant="subtitle2">{reviewPersonName(row.instructor)}</Typography>
@@ -344,6 +440,12 @@ export default function AdminReviews() {
             }}
           />
         </Card>
+
+        <LessonReviewDetailsDrawer
+          open={drawerOpen}
+          onClose={closeReviewDrawer}
+          review={selectedReview}
+        />
       </Container>
     </Page>
   );

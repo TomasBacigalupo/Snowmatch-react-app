@@ -69,7 +69,7 @@ describe('AdminGroupLessonResortTableRow', () => {
     view.unmount();
   });
 
-  it('opens edit from the row and delete from the actions menu', () => {
+  it('opens the product from the row and delete from the actions menu', () => {
     const onEditRow = jest.fn();
     const onDeleteRow = jest.fn();
     const view = renderNode(

@@ -91,6 +91,17 @@ export function getDefaultMonthRange() {
   ];
 }
 
+/** Current half-month: days 1–15, or 16 through the last day of the month. */
+export function getDefaultFortnightRange(now = new Date()) {
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const day = now.getDate();
+  if (day <= 15) {
+    return [new Date(year, month, 1), new Date(year, month, 15)];
+  }
+  return [new Date(year, month, 16), new Date(year, month + 1, 0)];
+}
+
 export function startOfDay(date) {
   const d = new Date(date);
   d.setHours(0, 0, 0, 0);

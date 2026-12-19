@@ -28,6 +28,9 @@ import useLocales from 'src/hooks/useLocales';
 import Iconify from 'src/components/Iconify';
 import Button from 'src/theme/overrides/Button';
 import { countries, ski_resorts } from 'src/_mock';
+import TeacherResortYearsFields from './list/TeacherResortYearsFields';
+import { resortYearsFromMap, resortYearsMap } from 'src/utils/teacherPayBands';
+import { useTranslation } from 'react-i18next';
 // } from '../../sections/@dashboard/e-commerce/teacher-details';
 
 // ----------------------------------------------------------------------
@@ -83,6 +86,8 @@ export default function AdminConfirmForm({ isEdit, currentTeacher, documents }) 
   const { translate } = useLocales();
 
   const dispatch = useDispatch();
+  const { t } = useTranslation();
+  const [resortYears, setResortYears] = useState(() => resortYearsMap(currentTeacher?.resortYears));
 
   const onInvalid = (errors) => console.error(errors);
 
@@ -187,13 +192,19 @@ export default function AdminConfirmForm({ isEdit, currentTeacher, documents }) 
     if (!isEdit) {
       reset(defaultValues);
     }
+    setResortYears(resortYearsMap(currentTeacher?.resortYears));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEdit, currentTeacher]);
+
+  const watchedResorts = watch('resorts') || [];
 
   const onSubmit = (data) => {
     console.log("pase")
     try {
-      const response = dispatch(editTeacher(data));
+      const response = dispatch(editTeacher({
+        ...data,
+        resortYears: resortYearsFromMap(resortYears, data.resorts || watchedResorts),
+      }));
       reset();
       enqueueSnackbar('Review success!');
       navigate(PATH_DASHBOARD.admin.review);
@@ -335,6 +346,18 @@ export default function AdminConfirmForm({ isEdit, currentTeacher, documents }) 
 
             <Stack sx={{ mt: 3 }}>
               <RHFMultipleSelect name="resorts" label={translate("general.form.resorts")} freeSolo={true} grouped={true} list={ski_resorts} />
+            </Stack>
+
+            <Stack sx={{ mt: 3 }} spacing={1}>
+              <Typography variant="subtitle2">{t('adminReview.drawer.resortYears')}</Typography>
+              <TeacherResortYearsFields
+                resorts={currentTeacher?.resortsEnum || watchedResorts}
+                yearsByResort={resortYears}
+                t={t}
+                onChange={(resort, value) =>
+                  setResortYears((prev) => ({ ...prev, [resort]: value }))
+                }
+              />
             </Stack>
 
             <Stack sx={{ mt: 3 }}>

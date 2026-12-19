@@ -27,6 +27,8 @@ import TeacherCertificatesList from './TeacherCertificatesList';
 import InstructorCertificateDetailsDrawer from './InstructorCertificateDetailsDrawer';
 import { fetchTeacherCertificates, teacherIdOf } from 'src/utils/adminTeacherCertificates';
 import { formatAdminBookingResortLabel } from 'src/utils/adminBookingResortOptions';
+import TeacherResortYearsFields from './TeacherResortYearsFields';
+import { resortYearsFromMap, resortYearsMap } from 'src/utils/teacherPayBands';
 
 const PANEL_WIDTH = 440;
 
@@ -95,6 +97,7 @@ export default function TeacherDetailsDrawer({
     languages: [],
     resorts: [],
     resortsEnum: [],
+    resortYears: {},
   });
 
   const [resortOptions, setResortOptions] = useState([]);
@@ -117,6 +120,7 @@ export default function TeacherDetailsDrawer({
         languages: teacher.languages || teacher.speaks || [],
         resorts: (teacher.resortsEnum || teacher.resorts || [])?.map((r) => r?.value || r?.name || r) || [],
         resortsEnum: (teacher.resortsEnum || teacher.resorts || [])?.map((r) => r?.value || r?.name || r) || [],
+        resortYears: resortYearsMap(teacher.resortYears),
       });
       setImageFile(null);
       setImagePreview('');
@@ -262,6 +266,7 @@ export default function TeacherDetailsDrawer({
         resortsEnum: (form.resortsEnum || [])
           .map((r) => (typeof r === 'string' ? r : r?.value || r?.name))
           .filter(Boolean),
+        resortYears: resortYearsFromMap(form.resortYears, form.resortsEnum || form.resorts),
         imageS3: imageUrl,
         imageKey: imageUrl?.split('/').pop(),
       };
@@ -455,6 +460,18 @@ export default function TeacherDetailsDrawer({
                   </Typography>
                 )}
               </Stack>
+            </Box>
+
+            <Box>
+              <Typography variant="subtitle2" gutterBottom>
+                {t('adminReview.drawer.resortYears')}
+              </Typography>
+              <TeacherResortYearsFields
+                resorts={teacher?.resortsEnum || teacher?.resorts || []}
+                yearsByResort={resortYearsMap(teacher?.resortYears)}
+                readOnly
+                t={t}
+              />
             </Box>
 
             <Box>
@@ -697,6 +714,23 @@ export default function TeacherDetailsDrawer({
                   />
                 )}
               />
+              <Box>
+                <Typography variant="subtitle2" gutterBottom>
+                  {t('adminReview.drawer.resortYears')}
+                </Typography>
+                <TeacherResortYearsFields
+                  resorts={form.resortsEnum || form.resorts}
+                  yearsByResort={form.resortYears}
+                  knownResorts={resortOptions}
+                  t={t}
+                  onChange={(resort, value) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      resortYears: { ...prev.resortYears, [resort]: value },
+                    }))
+                  }
+                />
+              </Box>
               <Stack direction="row" spacing={2} justifyContent="flex-end">
                 <Button type="button" variant="outlined" onClick={() => setIsEditing(false)}>
                   {t('adminReview.drawer.cancel')}

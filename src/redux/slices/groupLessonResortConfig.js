@@ -5,6 +5,8 @@ const initialState = {
   isLoading: false,
   error: null,
   items: [],
+  current: null,
+  currentLoading: false,
 };
 
 const groupLessonResortConfigApiBase = (useResortAdmin) =>
@@ -29,6 +31,36 @@ export const fetchGroupLessonResortConfigs = createAsyncThunk(
       const response = await axios.get('/api/group-lesson-resort-config');
       return response.data;
     } catch (error) {
+      return rejectWithValue(error?.message || 'Error loading group lesson resort config');
+    }
+  }
+);
+
+export const fetchGroupLessonResortConfigById = createAsyncThunk(
+  'groupLessonResortConfig/fetchById',
+  async ({ id, useResortAdmin = false }, { rejectWithValue }) => {
+    try {
+      const response = await axios.get(`${groupLessonResortConfigApiBase(useResortAdmin)}/${id}`);
+      return response.data;
+    } catch (error) {
+      const message = typeof error === 'string' ? error : error?.message;
+      if (typeof message === 'string' && /forbidden|managed resort/i.test(message)) {
+        return rejectWithValue(message);
+      }
+      try {
+        const byIdResponse = await axios.get(`/api/group-lesson-resort-config/by-id/${id}`);
+        if (byIdResponse.data?.id != null) return byIdResponse.data;
+      } catch {
+        // Older list-only APIs still work through the public catalog.
+      }
+      try {
+        const listResponse = await axios.get('/api/group-lesson-resort-config');
+        const items = Array.isArray(listResponse.data) ? listResponse.data : [];
+        const found = items.find((row) => String(row?.id) === String(id));
+        if (found) return found;
+      } catch {
+        // Fall through to the original error.
+      }
       return rejectWithValue(error?.message || 'Error loading group lesson resort config');
     }
   }
@@ -194,6 +226,10 @@ const slice = createSlice({
     clearError(state) {
       state.error = null;
     },
+    clearCurrent(state) {
+      state.current = null;
+      state.currentLoading = false;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -207,6 +243,27 @@ const slice = createSlice({
       })
       .addCase(fetchGroupLessonResortConfigs.rejected, (state, action) => {
         state.isLoading = false;
+        state.error = action.payload;
+      })
+      .addCase(fetchGroupLessonResortConfigById.pending, (state) => {
+        state.currentLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchGroupLessonResortConfigById.fulfilled, (state, action) => {
+        state.currentLoading = false;
+        state.current = action.payload || null;
+        const loaded = action.payload;
+        if (loaded?.id == null) return;
+        const idx = state.items.findIndex((x) => x.id === loaded.id);
+        if (idx >= 0) {
+          state.items[idx] = loaded;
+        } else {
+          state.items.push(loaded);
+        }
+      })
+      .addCase(fetchGroupLessonResortConfigById.rejected, (state, action) => {
+        state.currentLoading = false;
+        state.current = null;
         state.error = action.payload;
       })
       .addCase(createGroupLessonResortConfig.pending, (state) => {
@@ -238,6 +295,9 @@ const slice = createSlice({
         } else {
           state.items.push(updated);
         }
+        if (state.current?.id === updated.id) {
+          state.current = updated;
+        }
       })
       .addCase(updateGroupLessonResortConfig.rejected, (state, action) => {
         state.isLoading = false;
@@ -259,5 +319,5 @@ const slice = createSlice({
   },
 });
 
-export const { clearError } = slice.actions;
+export const { clearError, clearCurrent } = slice.actions;
 export default slice.reducer;

@@ -14,7 +14,6 @@ import AgencyDebtTable from '../../sections/@dashboard/admin/financial/AgencyDeb
 import MissingSuggestedAlert from '../../sections/@dashboard/admin/financial/MissingSuggestedAlert';
 import { getFinancialSummary } from '../../redux/slices/admin';
 import { fetchTeacherPayRates } from '../../redux/slices/teacherPayRates';
-import { calcPendingMemberPayoutFromHoursByLevel } from '../../utils/teacherPayoutAmount';
 import {
   buildDefaultLevelHourPrices,
   formatDateParam,
@@ -38,6 +37,7 @@ const emptySummary = {
   pendingNonMemberSuggestedTotal: 0,
   pendingNonMemberSuggestedCount: 0,
   pendingMemberBookingCount: 0,
+  pendingMemberPayoutTotal: 0,
   missingSuggestedCount: 0,
   missingSuggestedBookings: [],
   pendingMemberHoursByLevel: [],
@@ -99,23 +99,9 @@ export default function AdminFinancialDashboard() {
     };
   }, [resort, dispatch]);
 
-  const handleLevelPriceChange = (levelKey, field, value) => {
-    setLevelPrices((prev) => ({
-      ...prev,
-      [levelKey]: {
-        ...prev[levelKey],
-        [field]: value,
-      },
-    }));
-  };
-
   const pendingMemberPayoutTotal = useMemo(
-    () =>
-      calcPendingMemberPayoutFromHoursByLevel(
-        summary.pendingMemberHoursByLevel,
-        levelPrices
-      ),
-    [summary.pendingMemberHoursByLevel, levelPrices]
+    () => Number(summary.pendingMemberPayoutTotal) || 0,
+    [summary.pendingMemberPayoutTotal]
   );
 
   const pendingPayoutsTotal = useMemo(
@@ -184,7 +170,8 @@ export default function AdminFinancialDashboard() {
           <Card sx={{ p: 3 }}>
             <TeacherLevelHourRatesBar
               levelPrices={levelPrices}
-              onLevelPriceChange={handleLevelPriceChange}
+              readOnly
+              hint={t('adminFinancial.bandedRatesHint')}
             />
           </Card>
 

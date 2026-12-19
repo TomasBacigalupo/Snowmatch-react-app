@@ -833,10 +833,10 @@ export function changePassword(password, repeatPassword, token, callback) {
           password: password,
           repeatPassword: repeatPassword
         })
-      callback()
+      if (callback) callback()
     } catch (error) {
       console.error(error)
-      callback()
+      throw error
     }
   }
 }

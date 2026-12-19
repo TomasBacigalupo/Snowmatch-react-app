@@ -410,8 +410,18 @@ export default function AdminSchoolMemberLessons() {
                   <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
                     {t('adminSchoolMemberLessons.quickFilters')}
                   </Typography>
-                  <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
-                    <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
+                  <Stack
+                    data-testid="school-member-lesson-quick-filters"
+                    direction="row"
+                    spacing={1}
+                    useFlexGap
+                    alignItems="center"
+                    sx={{
+                      flexWrap: { xs: 'wrap', md: 'nowrap' },
+                      overflowX: { md: 'auto' },
+                    }}
+                  >
+                    <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5, flexShrink: 0 }}>
                       {t('adminSchoolMemberLessons.firstHalf')}
                     </Typography>
                     {SEASON_MONTHS.map((month, index) => {
@@ -421,16 +431,20 @@ export default function AdminSchoolMemberLessons() {
                           key={`first-${month}`}
                           size="small"
                           label={monthLabels[index]}
+                          aria-label={`${t('adminSchoolMemberLessons.firstHalf')} ${monthLabels[index]}`}
                           color={selected ? 'primary' : 'default'}
                           variant={selected ? 'filled' : 'outlined'}
                           onClick={() => selectHalfMonth(month, 'first')}
                           clickable
+                          sx={{ flexShrink: 0 }}
                         />
                       );
                     })}
-                  </Stack>
-                  <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
-                    <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{ ml: 0.5, mr: 0.5, flexShrink: 0 }}
+                    >
                       {t('adminSchoolMemberLessons.secondHalf')}
                     </Typography>
                     {SEASON_MONTHS.map((month, index) => {
@@ -440,10 +454,12 @@ export default function AdminSchoolMemberLessons() {
                           key={`second-${month}`}
                           size="small"
                           label={monthLabels[index]}
+                          aria-label={`${t('adminSchoolMemberLessons.secondHalf')} ${monthLabels[index]}`}
                           color={selected ? 'primary' : 'default'}
                           variant={selected ? 'filled' : 'outlined'}
                           onClick={() => selectHalfMonth(month, 'second')}
                           clickable
+                          sx={{ flexShrink: 0 }}
                         />
                       );
                     })}
@@ -454,6 +470,7 @@ export default function AdminSchoolMemberLessons() {
                       variant={isFullSeasonSelected ? 'filled' : 'outlined'}
                       onClick={selectFullSeason}
                       clickable
+                      sx={{ flexShrink: 0 }}
                     />
                   </Stack>
                 </Stack>

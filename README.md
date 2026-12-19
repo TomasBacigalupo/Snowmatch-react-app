@@ -41,9 +41,13 @@ Admin → Revisión shows instructor KPIs (totals, new last 30 days, pending/aut
 
 Admin → Certificados shows resort-scoped KPIs (total teachers, teachers with no certificates, pending submissions) from `GET /api/admin/resort-certificates/summary?resort=`. “Sin certificados” counts teachers with zero uploads against that resort’s active requirements.
 
+## Admin teacher payouts
+
+Finanzas → Pagos (`/dashboard/admin/payouts`) lists instructors with accepted lessons in the current half-month (1–15 or 16–end). Filter by resort, then open a teacher drawer or `/dashboard/admin/payouts/:teacherId` to review bank details, select unpaid bookings, register payouts, and attach a transfer proof. Unpaid amounts come from `GET /api/admin/payouts/teachers` and use the banded teacher-pay grid for that instructor’s level, pay resort, season hours, and years at that resort. Booking edit loads the same resolved rates from `GET /api/admin/teachers/:teacherId/pay-rate`.
+
 ## Admin teacher pay rates
 
-Finanzas → Tarifas profesores (`/dashboard/admin/teacher-pay-rates`) edits N0–N5 assigned/referred hour rates per resort and association (`AADIDESS` default, also `PSIA` / `ISIA` / `OTHER`) via `GET`/`PUT /api/admin/teacher-pay-rates`. The financial dashboard recalculates pending payouts from the AADIDESS grid.
+Finanzas → Tarifas profesores (`/dashboard/admin/teacher-pay-rates`) edits N0–N5 assigned/referred hour rates per resort, association (`AADIDESS` default, also `PSIA` / `ISIA` / `OTHER`), season-hour band, and years-at-resort band via `GET`/`PUT /api/admin/teacher-pay-rates` and `GET`/`PUT /api/admin/teacher-pay-bands`. Admins set years per teacher per resort on the teacher drawer and confirm form. The financial dashboard pending member total comes from `pendingMemberPayoutTotal` on `GET /api/admin/financial/summary`.
 
 ## Admin school members and lesson hours
 
@@ -53,9 +57,17 @@ Admin → Miembros de escuela is a table + details drawer with KPIs (total, pend
 
 Admin → Mensajes is a searchable read-only inbox (`GET /api/admin/chat/conversations?q=`). Resort admins use the matching `/api/resort-admin/chat/conversations` search.
 
+## Admin resort admins
+
+Admin → Administradores (`/dashboard/admin/resort-admins`) lists resort admins, creates a new account (temporary password emailed), assigns an existing user to a resort, changes the resort of a current resort admin, sends a reset-password email, and revokes the role. Needs `snowmatch-api` SES mail (`SES_FROM_EMAIL`) and `managedResort` on user payloads.
+
+## Admin group lesson products
+
+Productos → Clases grupales (`/dashboard/admin/group-lesson-resorts`) lists published group-lesson offers. Clicking a row or **Editar** opens `/dashboard/admin/group-lesson-resorts/:id`, where operators can edit every product setting and see year-to-date stats and reviews for that offer. **Nueva oferta** opens `/dashboard/admin/group-lesson-resorts/new`. Needs `snowmatch-api` `GET /api/admin/group-lesson-resort-config/:id`, `/overview`, and `GET /api/admin/rates?groupLessonConfigId=`. Resort admins use the matching `/api/resort-admin/...` routes.
+
 ## Admin lesson reviews
 
-Reservas → Reseñas (`/dashboard/admin/bookings/reviews`) lists lesson ratings from `GET /api/admin/rates` with search, stars, and resort filters.
+Reservas → Reseñas (`/dashboard/admin/bookings/reviews`) lists lesson ratings from `GET /api/admin/rates` with search, stars, resort, and date-range filters. KPIs at the top (reviews in range, accepted lesson bookings with no review) come from `GET /api/admin/rates/summary?from=&to=&resort=`. Clicking a row or mobile card opens a details drawer with the full comment, fun/safety ratings, and student/instructor emails.
 
 ## Light and dark theme
 

@@ -54,7 +54,9 @@ import {
   getTeacherLevelPriceKey,
   LEVEL_HOUR_PRICE_PRESETS,
 } from 'src/utils/teacherHourPricePresets';
+import { resolveTeacherPayResort } from 'src/utils/teacherPayBands';
 import AdminAgencySelect from '../AdminAgencySelect';
+import axios from 'src/utils/axios';
 
 /** Seed assigned/referred rates from the booking teacher level when known. */
 function resolveHourPricesFromTeacherLevel(teacherLevel) {
@@ -237,6 +239,26 @@ export default function BookingEditModal({ open, onClose, booking, onSave }) {
       const hourPrices = resolveHourPricesFromTeacherLevel(booking?.teacher?.level);
       setAssignedHourPrice(hourPrices.assigned);
       setReferredHourPrice(hourPrices.referred);
+      const teacherId = booking?.teacher?.id;
+      const resort = resolveTeacherPayResort(
+        booking?.resort,
+        booking?.teacher?.resortsEnum || booking?.teacher?.resorts
+      ) || booking?.resort;
+      if (teacherId && resort) {
+        axios
+          .get(`/api/admin/teachers/${teacherId}/pay-rate`, {
+            params: { resort, bookingType: booking?.type || 'ASSIGNED' },
+          })
+          .then((response) => {
+            const assigned = response?.data?.assigned;
+            const referred = response?.data?.referred;
+            if (assigned != null) setAssignedHourPrice(String(assigned));
+            if (referred != null) setReferredHourPrice(String(referred));
+          })
+          .catch(() => {
+            // Keep the N-level presets if the banded rate cannot be resolved.
+          });
+      }
     }
   }, [open, booking]);
 

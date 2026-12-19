@@ -429,11 +429,6 @@ export default function AdminAgencies() {
                           <TableCell align="right">{formatMoney(row.stats.unpaidByCurrency)}</TableCell>
                           <TableCell align="right" onClick={(e) => e.stopPropagation()}>
                             <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                              <Tooltip title="Ver reservas">
-                                <IconButton size="small" onClick={() => navigate(PATH_DASHBOARD.admin.agency(row.id))}>
-                                  <Iconify icon="eva:eye-outline" />
-                                </IconButton>
-                              </Tooltip>
                               <Tooltip title="Editar">
                                 <IconButton size="small" onClick={(e) => openEdit(row, e)}>
                                   <Iconify icon="eva:edit-fill" />

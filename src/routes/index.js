@@ -56,6 +56,7 @@ const ElColoradoDeck = Loadable(lazy(() => import('../pages/ElColoradoDeck')));
 const AdminRentalProviders = Loadable(lazy(() => import('../pages/dashboard/AdminRentalProviders')));
 const AdminAgencies = Loadable(lazy(() => import('../pages/dashboard/AdminAgencies')));
 const AdminAgencyDetail = Loadable(lazy(() => import('../pages/dashboard/AdminAgencyDetail')));
+const AdminAgencyAdmins = Loadable(lazy(() => import('../pages/dashboard/AdminAgencyAdmins')));
 
 export default function Router() {
   const isMobile = false;
@@ -387,7 +388,7 @@ export default function Router() {
           path: 'dashboard',
           element: (
             <AuthGuard>
-              <RoleBasedGuard accessibleRoles={['ADMIN', 'TEACHER', 'SCHOOL_ADMIN', 'RESORT_ADMIN']}>
+              <RoleBasedGuard accessibleRoles={['ADMIN', 'TEACHER', 'SCHOOL_ADMIN', 'RESORT_ADMIN', 'AGENCY_ADMIN']}>
                 <DashboardLayout />
               </RoleBasedGuard>
             </AuthGuard>
@@ -498,6 +499,7 @@ export default function Router() {
                     { index: true, element: <AdminReviewBookings /> },
                     { path: 'new', element: <AdminCreateBooking /> },
                     { path: 'equipos', element: <AdminGearBookings /> },
+                    { path: 'equipos/:id', element: <AdminGearBookingDetail /> },
                     { path: 'reviews', element: <AdminReviews /> },
                   ],
                 },
@@ -522,6 +524,7 @@ export default function Router() {
                 { path: 'clinics/:id', element: <AdminClinicDetail /> },
                 { path: 'clinic-interests', element: <AdminClinicInterests /> },
                 { path: 'resort-admins', element: <AdminResortAdmins /> },
+                { path: 'agency-admins', element: <AdminAgencyAdmins /> },
                 { path: 'school-member-lessons', element: <AdminSchoolMemberLessons /> },
                 { path: 'school-members', element: <AdminSchoolMembers /> },
                 { path: 'user-calendars', element: <AdminUserCalendars /> },
@@ -698,6 +701,7 @@ const AdminReviewClients = Loadable(lazy(() => import('../pages/dashboard/AdminR
 const AdminReviewBookings = Loadable(lazy(() => import('../pages/dashboard/AdminReviewBookings')));
 const AdminCreateBooking = Loadable(lazy(() => import('../pages/dashboard/AdminCreateBooking')));
 const AdminGearBookings = Loadable(lazy(() => import('../pages/dashboard/AdminGearBookings')));
+const AdminGearBookingDetail = Loadable(lazy(() => import('../pages/dashboard/AdminGearBookingDetail')));
 const AdminReviews = Loadable(lazy(() => import('../pages/dashboard/AdminReviews')));
 const AdminUserChats = Loadable(lazy(() => import('../pages/dashboard/AdminUserChats')));
 const AdminBroadcastLesson = Loadable(lazy(() => import('../pages/dashboard/AdminBroadcastLesson')));

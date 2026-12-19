@@ -27,6 +27,7 @@ import { PATH_DASHBOARD } from '../../../routes/paths';
 import { useSelector } from 'react-redux';
 import navConfigGuestCatedral from './NavConfigCatedral';
 import NAV_ICONS from './navIcons';
+import { ADMIN_ADMINISTRATORS_NAV } from './adminAdministratorsNav';
 // ----------------------------------------------------------------------
 
 const RootStyle = styled('div')(({ theme }) => ({
@@ -121,7 +122,11 @@ const ADMIN_NAV_ITEMS = [
       { title: 'financial dashboard', path: PATH_DASHBOARD.admin.financial },
     ],
   },
-  { title: 'resort admins', path: PATH_DASHBOARD.admin.resortAdmins, icon: NAV_ICONS.user },
+  { ...ADMIN_ADMINISTRATORS_NAV, icon: NAV_ICONS.user },
+];
+
+const AGENCY_ADMIN_NAV_ITEMS = (agencyPath) => [
+  { title: 'mi agencia', path: agencyPath, icon: NAV_ICONS.user },
 ];
 
 const RESORT_ADMIN_NAV_ITEMS = [
@@ -187,8 +192,19 @@ export default function NavbarVertical({ isOpenSidebar, onCloseSidebar, isGuest,
       }];
     }
 
+    if (userRole === 'AGENCY_ADMIN') {
+      const agencyId = Number(authUser?.managedAgencyId);
+      const agencyPath =
+        Number.isFinite(agencyId) && agencyId > 0
+          ? PATH_DASHBOARD.admin.agency(agencyId)
+          : PATH_DASHBOARD.root;
+      return [{
+        items: AGENCY_ADMIN_NAV_ITEMS(agencyPath),
+      }];
+    }
+
     return base;
-  }, [isGuest, resort, userRole]);
+  }, [authUser?.managedAgencyId, isGuest, resort, userRole]);
 
   const renderContent = (
     <Scrollbar

@@ -1,6 +1,9 @@
 {
     "menu": {
-        "lesson reviews": "Avis"
+        "lesson reviews": "Avis",
+        "administradores": "Administrateurs",
+        "resort admins": "Écoles",
+        "agency admins": "Agences"
     },
     "mainHeader": {
         "nuestroEquipo": "Notre équipe"
@@ -1804,6 +1807,115 @@
             "10": "Oct",
             "11": "Nov",
             "12": "Déc"
+        },
+        "drawer": {
+            "identity": "Identité",
+            "contact": "Contact",
+            "skiProfile": "Profil ski",
+            "account": "Compte",
+            "social": "Réseaux",
+            "devices": "Appareils",
+            "linkedClients": "Fiches école",
+            "intents": "Demandes",
+            "intent": "Demande",
+            "bookings": "Réservations",
+            "group": "Groupe",
+            "addMember": "Ajouter",
+            "username": "Identifiant",
+            "lastname": "Nom",
+            "birth": "Naissance",
+            "genderLabel": "Genre",
+            "dni": "Pièce d'identité",
+            "country": "Pays",
+            "school": "École",
+            "emailVerified": "Email vérifié",
+            "phoneVerified": "Téléphone vérifié",
+            "studentGoal": "Objectif",
+            "howToLearnLabel": "Comment apprendre",
+            "sports": "Sports",
+            "resorts": "Stations",
+            "languages": "Langues",
+            "description": "Description",
+            "information": "Information",
+            "role": "Rôle",
+            "state": "État",
+            "authorized": "Autorisé",
+            "createdAt": "Créé",
+            "signupSource": "Origine",
+            "googleAccount": "Compte Google",
+            "appleAccount": "Compte Apple",
+            "proCheckCredits": "Crédits Pro Check",
+            "aiCredits": "Crédits IA",
+            "stars": "Étoiles",
+            "likes": "Likes",
+            "deletedAt": "Supprimé",
+            "yes": "Oui",
+            "no": "Non",
+            "noEmail": "Pas d'email",
+            "copyEmail": "Copier l'email",
+            "copyPhone": "Copier le téléphone",
+            "copyToken": "Copier le token",
+            "emailCopied": "Email copié",
+            "phoneCopied": "Téléphone copié",
+            "tokenCopied": "Token copié",
+            "noBookings": "Ce client n'a pas de réservations.",
+            "noGroup": "Aucun membre dans le groupe.",
+            "unknownPlatform": "Plateforme inconnue",
+            "staysAt": "Séjourne à",
+            "renting": "Loue du matériel",
+            "tipper": "Laisse un pourboire",
+            "gender": {
+                "M": "Homme",
+                "F": "Femme"
+            },
+            "howToLearn": {
+                "IN_PERSON_WITH_TEACHER": "En présentiel avec un professeur",
+                "VIDEO_FEEDBACK": "Vidéos et feedback",
+                "AI_CHALLENGES": "IA et challenges"
+            }
+        }
+    },
+    "adminBookings": {
+        "gearDetail": {
+            "pageTitle": "Admin : Réservation de matériel #{{id}}",
+            "heading": "Réservation de matériel #{{id}}",
+            "headingFallback": "Réservation de matériel",
+            "backToList": "Retour au matériel",
+            "loadError": "Impossible de charger cette réservation de matériel.",
+            "notFound": "Cette réservation de matériel est introuvable.",
+            "retry": "Réessayer"
+        },
+        "gearEdit": {
+            "editLines": "Modifier"
+        },
+        "rental": {
+            "sectionTitle": "Matériel / location",
+            "copyGearDetailsLink": "Copier le lien des infos matériel",
+            "copyGearDetailsLinkSuccess": "Lien des infos matériel copié",
+            "copyGearDetailsLinkError": "Impossible de copier le lien",
+            "noPhone": "Pas de téléphone",
+            "paymentMethod": "Mode de paiement",
+            "paymentPending": "EN ATTENTE",
+            "loadingLines": "Chargement des lignes de location…",
+            "noLines": "Aucune ligne de location enregistrée pour cette réservation.",
+            "tableItem": "Article",
+            "tableDates": "Dates",
+            "tableParticipant": "Participant",
+            "tableHeight": "Taille cm",
+            "tableWeight": "Poids kg",
+            "tableFoot": "Pied cm",
+            "tableLevel": "Niveau",
+            "holderFallback": "— (titulaire)",
+            "delivery": "Livraison :",
+            "destinationType": "Type de destination :",
+            "addressHotel": "Adresse / hôtel :",
+            "deliveryShipToHotel": "Livraison à l'hôtel ou au domicile",
+            "deliveryPickupInShop": "Retrait en boutique",
+            "destinationHotel": "Hôtel / chalet",
+            "destinationHome": "Domicile"
+        },
+        "drawer": {
+            "emptyValue": "—"
         }
     }
 }

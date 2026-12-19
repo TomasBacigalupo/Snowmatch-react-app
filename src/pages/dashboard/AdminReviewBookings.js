@@ -76,7 +76,6 @@ import GearBookingModal from 'src/sections/@dashboard/admin/GearBookingModal';
 import BookingSummary from 'src/sections/@dashboard/admin/list/BookingSummary';
 import useAuth from 'src/hooks/useAuth';
 import BookingDetailsDrawer from 'src/sections/@dashboard/admin/list/BookingDetailsDrawer';
-import GearBookingDetailsDrawer from 'src/sections/@dashboard/admin/list/GearBookingDetailsDrawer';
 import BookingEditModal from 'src/sections/@dashboard/admin/list/BookingEditModal';
 import GearBookingEditModal from 'src/sections/@dashboard/admin/list/GearBookingEditModal';
 import { normalizeBookingIntent } from 'src/utils/normalizeBookingIntent';
@@ -521,6 +520,10 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
 
   const handleConfirmRow = (id) => {
     navigate(PATH_DASHBOARD.admin.confirm(id));
+  };
+
+  const handleOpenGearDetails = (id) => {
+    navigate(PATH_DASHBOARD.admin.bookingsEquiposDetail(id));
   };
 
   const handleContactWapp = (countryCode, cellphone, name) => {
@@ -1231,6 +1234,9 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
                             }}
                             onDeleteRow={() => handleDeleteRow(row.id)}
                             refreshBookings={refreshBookings}
+                            onOpenDetails={
+                              bookingListKind === 'gear' ? handleOpenGearDetails : undefined
+                            }
                           />
                         ))
                       : displayRows?.map((row) => (
@@ -1271,10 +1277,14 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
                 displayBookings?.map((row) => (
                   <Box
                     key={row.id}
-                    onClick={() => {
-                      setOpenDrawer(true);
-                      setSelectedBooking(row);
-                    }}
+                    onClick={
+                      bookingListKind === 'gear'
+                        ? undefined
+                        : () => {
+                            setOpenDrawer(true);
+                            setSelectedBooking(row);
+                          }
+                    }
                   >
                     <AdminBookingTableCard
                       row={row}
@@ -1298,6 +1308,9 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
                       }}
                       onDeleteRow={() => handleDeleteRow(row.id)}
                       refreshBookings={refreshBookings}
+                      onOpenDetails={
+                        bookingListKind === 'gear' ? handleOpenGearDetails : undefined
+                      }
                     />
                   </Box>
                 ))}
@@ -1327,23 +1340,14 @@ export function AdminBookingsPage({ bookingListKind, pageTitle, heading }) {
                   refreshBookings={refreshBookingIntents}
                 />
               )}
-              {openDrawer && selectedBooking && (
-                bookingListKind === 'gear' ? (
-                  <GearBookingDetailsDrawer
-                    open={openDrawer}
-                    onClose={() => setOpenDrawer(false)}
-                    booking={displayBookings?.find((b) => b.id === selectedBooking?.id) ?? selectedBooking}
-                    refreshBookings={refreshBookings}
-                  />
-                ) : (
-                  <BookingDetailsDrawer
-                    open={openDrawer}
-                    onClose={() => setOpenDrawer(false)}
-                    booking={displayBookings?.find((b) => b.id === selectedBooking?.id) ?? selectedBooking}
-                    refreshBookings={refreshBookings}
-                    onBookingUpdated={setSelectedBooking}
-                  />
-                )
+              {openDrawer && selectedBooking && bookingListKind !== 'gear' && (
+                <BookingDetailsDrawer
+                  open={openDrawer}
+                  onClose={() => setOpenDrawer(false)}
+                  booking={displayBookings?.find((b) => b.id === selectedBooking?.id) ?? selectedBooking}
+                  refreshBookings={refreshBookings}
+                  onBookingUpdated={setSelectedBooking}
+                />
               )}
             </Hidden>
 

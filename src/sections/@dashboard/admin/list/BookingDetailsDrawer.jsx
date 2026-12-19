@@ -151,6 +151,7 @@ BookingDetailsDrawer.propTypes = {
   onBookingUpdated: PropTypes.func,
   onAssignStudent: PropTypes.func,
   selectedDate: PropTypes.instanceOf(Date),
+  readOnly: PropTypes.bool,
 };
 
 export default function BookingDetailsDrawer({
@@ -163,6 +164,7 @@ export default function BookingDetailsDrawer({
   onBookingUpdated,
   onAssignStudent,
   selectedDate,
+  readOnly = false,
 }) {
   const theme = useTheme();
   const dispatch = useDispatch();
@@ -406,6 +408,7 @@ export default function BookingDetailsDrawer({
   };
 
   const canReassignTeacher =
+    !readOnly &&
     !isResortAdmin &&
     !isIntent &&
     booking?.type !== 'GEAR_ONLY';
@@ -586,7 +589,7 @@ export default function BookingDetailsDrawer({
   const canAssignStudent =
     typeof onAssignStudent === 'function' && hasBookingTeacher && !hasBookingStudent;
   const canRosterStudentOntoClass =
-    !isIntent && Array.isArray(booking?.eventList) && booking.eventList.length > 0;
+    !readOnly && !isIntent && Array.isArray(booking?.eventList) && booking.eventList.length > 0;
 
   const handleOpenRosterDialog = () => {
     setSelectedRosterStudent(null);
@@ -808,7 +811,7 @@ export default function BookingDetailsDrawer({
   };
 
   useEffect(() => {
-    if (!open || !booking?.id || isIntent) {
+    if (!open || !booking?.id || isIntent || readOnly) {
       return undefined;
     }
 
@@ -834,7 +837,7 @@ export default function BookingDetailsDrawer({
     };
     // Only refetch when the drawer opens for a booking; avoid loops from onBookingUpdated merges.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, booking?.id, dispatch, isIntent]);
+  }, [open, booking?.id, dispatch, isIntent, readOnly]);
 
   useEffect(() => {
     if (file && file.type.startsWith('image/')) {
@@ -949,9 +952,11 @@ export default function BookingDetailsDrawer({
               </Stack>
             </Box>
             <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
-              <IconButton onClick={handleEditClick} aria-label={t('adminBookings.drawer.edit')}>
-                <Iconify icon="eva:edit-fill" />
-              </IconButton>
+              {!readOnly && (
+                <IconButton onClick={handleEditClick} aria-label={t('adminBookings.drawer.edit')}>
+                  <Iconify icon="eva:edit-fill" />
+                </IconButton>
+              )}
               <IconButton onClick={onClose}>
                 <Iconify icon="eva:close-fill" />
               </IconButton>
@@ -1039,7 +1044,7 @@ export default function BookingDetailsDrawer({
                   }
                 />
               </Stack>
-              {(suggestedTeacherPayoutLabel || hasIncludes) && (
+              {((suggestedTeacherPayoutLabel && !readOnly) || hasIncludes) && (
                 <Stack
                   direction="row"
                   spacing={1.5}
@@ -1048,7 +1053,7 @@ export default function BookingDetailsDrawer({
                   alignItems="center"
                   sx={{ mt: 1.5, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}
                 >
-                  {suggestedTeacherPayoutLabel && (
+                  {suggestedTeacherPayoutLabel && !readOnly && (
                     <Typography variant="caption" color="text.secondary">
                       {t('adminBookings.drawer.suggestedTeacherPayout')}:{' '}
                       <Box component="span" sx={{ color: 'primary.main', fontWeight: 700 }}>
@@ -1074,7 +1079,7 @@ export default function BookingDetailsDrawer({
               )}
             </DeskCard>
 
-            {!isIntent && (
+            {!isIntent && !readOnly && (
               <BookingCapacityEditor
                 adults={booking?.adults}
                 childrenCount={booking?.children}
@@ -1107,7 +1112,7 @@ export default function BookingDetailsDrawer({
                         {t('adminBookings.drawer.addStudentToClass')}
                       </Button>
                     )}
-                    {canAssignStudent && (
+                    {canAssignStudent && !readOnly && (
                       <Button
                         size="small"
                         variant="outlined"
@@ -1171,7 +1176,7 @@ export default function BookingDetailsDrawer({
                           </Box>
                           <Stack direction="row" spacing={0.5} alignItems="center">
                             {student?.cellphone && renderWhatsAppAction(student.cellphone, name)}
-                            {!isIntent && (
+                            {!isIntent && !readOnly && (
                               <IconButton
                                 size="small"
                                 onClick={() => handleRemoveRosterStudent(student.id)}
@@ -1224,7 +1229,7 @@ export default function BookingDetailsDrawer({
                           </Box>
                           <Stack direction="row" spacing={0.5} alignItems="center">
                             {client?.cellphone && renderWhatsAppAction(client.cellphone, name)}
-                            {!isIntent && (
+                            {!isIntent && !readOnly && (
                               <IconButton
                                 size="small"
                                 onClick={() => handleRemoveRosterClient(client.id)}
@@ -1315,7 +1320,17 @@ export default function BookingDetailsDrawer({
               </DeskCard>
             )}
 
-            {!isIntent && <BookingRentalFulfillmentSection booking={booking} open={open} />}
+            {!isIntent && (
+              <BookingRentalFulfillmentSection
+                booking={booking}
+                open={open}
+                reservationsBase={
+                  readOnly
+                    ? '/api/agency-admin/rental/reservations/booking'
+                    : '/api/rental/admin/reservations/booking'
+                }
+              />
+            )}
 
             <DeskCard>
               <Stack
@@ -1433,7 +1448,7 @@ export default function BookingDetailsDrawer({
               </Collapse>
             </DeskCard>
 
-            {!isIntent && (
+            {!isIntent && !readOnly && (
               <DeskCard>
                 <Typography
                   variant="caption"
@@ -1671,20 +1686,24 @@ export default function BookingDetailsDrawer({
           onSave={handleEditSave}
         />
       ) : (
-        <BookingEditModal
-          open={editModalOpen}
-          onClose={handleEditClose}
-          booking={booking}
-          onSave={handleEditSave}
-        />
+        !readOnly && (
+          <BookingEditModal
+            open={editModalOpen}
+            onClose={handleEditClose}
+            booking={booking}
+            onSave={handleEditSave}
+          />
+        )
       )}
 
-      <ReassignTeacherDrawer
-        open={reassignDrawerOpen}
-        onClose={() => setReassignDrawerOpen(false)}
-        booking={booking}
-        onSuccess={handleReassignSuccess}
-      />
+      {!readOnly && (
+        <ReassignTeacherDrawer
+          open={reassignDrawerOpen}
+          onClose={() => setReassignDrawerOpen(false)}
+          booking={booking}
+          onSuccess={handleReassignSuccess}
+        />
+      )}
 
       <Dialog open={rosterDialogOpen} onClose={handleCloseRosterDialog} maxWidth="sm" fullWidth>
         <DialogTitle>{t('adminBookings.drawer.addStudentDialogTitle')}</DialogTitle>

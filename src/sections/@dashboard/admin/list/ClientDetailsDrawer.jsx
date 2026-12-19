@@ -9,7 +9,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Divider,
   Drawer,
   IconButton,
   MenuItem,
@@ -29,20 +28,19 @@ import axios from 'src/utils/axios';
 import { formatAdminBookingResortLabel } from 'src/utils/adminBookingResortOptions';
 import { normalizeAdminBookingListResponse } from 'src/utils/adminTodayBookings';
 import {
+  buildClientDrawerSections,
+  clientDrawerDisplayName,
+  formatDrawerDateTime,
+  formatStudentGoalLabel,
+  mergeClientDrawerProfile,
+} from 'src/utils/adminClientDrawer';
+import { formatStudentLevelLabel } from 'src/utils/studentLevel';
+import {
   createUserTeamMember,
   deleteUserTeamMember,
   updateUserTeamMember,
 } from 'src/redux/slices/admin';
 import { useDispatch } from 'src/redux/store';
-
-const STUDENT_LEVEL_FALLBACKS = {
-  FIRST_TIME: 'Primera vez',
-  NEVER_EVER: 'Nunca',
-  BEGINNER: 'Principiante',
-  INTERMEDIATE: 'Intermedio',
-  ADVANCED: 'Avanzado',
-  EXPERT: 'Experto',
-};
 
 const EMPTY_TEAM_FORM = {
   firstName: '',
@@ -52,6 +50,24 @@ const EMPTY_TEAM_FORM = {
   weightKg: '',
   footLengthCm: '',
   age: '',
+};
+
+function DetailField({ label, value }) {
+  return (
+    <Box>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+        {label}
+      </Typography>
+      <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+        {value || '—'}
+      </Typography>
+    </Box>
+  );
+}
+
+DetailField.propTypes = {
+  label: PropTypes.string.isRequired,
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
 };
 
 function DeskCard({ children, sx }) {
@@ -208,34 +224,16 @@ export default function ClientDetailsDrawer({ open, onClose, client }) {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deletingTeam, setDeletingTeam] = useState(false);
 
-  const display = useMemo(() => {
-    const base = client || {};
-    const merged = { ...base, ...(profile || {}) };
-    return {
-      id: merged.id ?? merged.userId,
-      name: merged.name || '',
-      lastname: merged.lastname || '',
-      email: merged.email || '',
-      cellphone: merged.cellphone || '',
-      countryCode: merged.countryCode || '',
-      studentLevel: merged.studentLevel || '',
-      proCheckCredits: merged.proCheckCredits ?? null,
-      state: merged.state || '',
-      role: merged.role || '',
-      notificationToken: merged.notificationToken || '',
-    };
-  }, [client, profile]);
-
-  const formatStudentLevel = useCallback(
-    (level) => {
-      if (!level) return null;
-      const translationKey = `school.clients.form.${level}`;
-      const translated = translate(translationKey);
-      if (translated && translated !== translationKey) return translated;
-      return STUDENT_LEVEL_FALLBACKS[level] || level;
-    },
-    [translate]
+  const display = useMemo(() => mergeClientDrawerProfile(client, profile), [client, profile]);
+  const detailSections = useMemo(
+    () => buildClientDrawerSections(display, translate),
+    [display, translate]
   );
+  const linkedClients = Array.isArray(display.linkedClients) ? display.linkedClients : [];
+  const bookingIntents = Array.isArray(display.bookingIntents) ? display.bookingIntents : [];
+  const notificationDevices = Array.isArray(display.notificationDevices)
+    ? display.notificationDevices
+    : [];
 
   const loadTeamMembers = useCallback(
     async (userId, { signal } = {}) => {
@@ -433,9 +431,14 @@ export default function ClientDetailsDrawer({ open, onClose, client }) {
     }
   };
 
-  const fullName = `${display.name} ${display.lastname}`.trim() || 'Cliente';
-  const levelLabel = formatStudentLevel(display.studentLevel);
-  const phoneDisplay = [display.countryCode, display.cellphone].filter(Boolean).join(' ') || '—';
+  const fullName = clientDrawerDisplayName(display);
+  const levelLabel = formatStudentLevelLabel(display.studentLevel, translate);
+  const goalLabel = formatStudentGoalLabel(display.studentGoal, translate);
+  const emptyValue = '—';
+  const t = (key, fallback) => {
+    const translated = translate(key);
+    return translated && translated !== key ? translated : fallback;
+  };
 
   if (!client) return null;
 
@@ -449,7 +452,7 @@ export default function ClientDetailsDrawer({ open, onClose, client }) {
           sx: {
             paddingTop: 'env(safe-area-inset-top)',
             zIndex: (muiTheme) => muiTheme.zIndex.modal + 1,
-            width: { xs: '100%', sm: 480, md: 560 },
+            width: { xs: '100%', sm: 520, md: 640 },
             display: 'flex',
             flexDirection: 'column',
           },
@@ -474,7 +477,10 @@ export default function ClientDetailsDrawer({ open, onClose, client }) {
         >
           <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1.5}>
             <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0, flex: 1 }}>
-              <Avatar sx={{ width: 48, height: 48, bgcolor: 'primary.main', fontWeight: 700 }}>
+              <Avatar
+                src={display.imageLink || display.imageS3 || undefined}
+                sx={{ width: 48, height: 48, bgcolor: 'primary.main', fontWeight: 700 }}
+              >
                 {getInitials(display.name, display.lastname)}
               </Avatar>
               <Box sx={{ minWidth: 0 }}>
@@ -482,30 +488,21 @@ export default function ClientDetailsDrawer({ open, onClose, client }) {
                   {fullName}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" noWrap>
-                  {display.email || 'Sin email'}
+                  {display.email || t('adminClients.drawer.noEmail', 'Sin email')}
                 </Typography>
                 <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
                   {levelLabel && (
                     <Chip size="small" variant="outlined" label={levelLabel} />
                   )}
-                  {display.proCheckCredits != null && (
-                    <Chip
-                      size="small"
-                      variant="outlined"
-                      label={`${display.proCheckCredits} créditos`}
-                    />
+                  {goalLabel && (
+                    <Chip size="small" variant="outlined" label={goalLabel} />
                   )}
-                  {display.state && (
+                  {display.contacted === true && (
                     <Chip
                       size="small"
-                      color={
-                        (display.state === 'ACTIVE' && 'success') ||
-                        (display.state === 'DECLINED' && 'error') ||
-                        'default'
-                      }
-                      variant={theme.palette.mode === 'light' ? 'outlined' : 'filled'}
-                      label={display.state}
-                      sx={{ textTransform: 'capitalize' }}
+                      color="success"
+                      variant="outlined"
+                      label={t('adminClients.table.contacted', 'Contactado')}
                     />
                   )}
                   {display.role && (
@@ -525,70 +522,193 @@ export default function ClientDetailsDrawer({ open, onClose, client }) {
             {loadingProfile && !profile ? (
               <ProfileSkeleton />
             ) : (
-              <DeskCard>
-                <Typography variant="subtitle2" sx={{ mb: 1.25 }}>
-                  Contacto
-                </Typography>
-                <Stack spacing={0.75} sx={{ mb: 1.5 }}>
-                  <Typography variant="body2">{display.email || '—'}</Typography>
-                  <Typography variant="body2">{phoneDisplay}</Typography>
-                </Stack>
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    startIcon={<Iconify icon="mdi:whatsapp" />}
-                    onClick={handleWhatsApp}
-                    disabled={!display.cellphone}
-                  >
-                    WhatsApp
-                  </Button>
-                  <Tooltip title="Copiar email">
-                    <span>
-                      <IconButton
-                        size="small"
-                        onClick={() => handleCopy(display.email, 'Email copiado')}
-                        disabled={!display.email}
-                      >
-                        <Iconify icon="eva:email-outline" />
-                      </IconButton>
-                    </span>
-                  </Tooltip>
-                  <Tooltip title="Copiar teléfono">
-                    <span>
-                      <IconButton
-                        size="small"
-                        onClick={() =>
-                          handleCopy(
-                            `${display.countryCode || ''}${display.cellphone || ''}`,
-                            'Teléfono copiado'
-                          )
-                        }
-                        disabled={!display.cellphone}
-                      >
-                        <Iconify icon="eva:phone-outline" />
-                      </IconButton>
-                    </span>
-                  </Tooltip>
-                  {display.notificationToken && (
-                    <Tooltip title={truncateToken(display.notificationToken)}>
-                      <Button
-                        size="small"
-                        variant="text"
-                        color="inherit"
-                        onClick={() => handleCopy(display.notificationToken, 'Token copiado')}
-                      >
-                        Copiar token
-                      </Button>
-                    </Tooltip>
-                  )}
-                </Stack>
-              </DeskCard>
+              <>
+                {detailSections.map((section) => (
+                  <DeskCard key={section.id}>
+                    <Typography variant="subtitle2" sx={{ mb: 1.25 }}>
+                      {section.title}
+                    </Typography>
+                    <Box
+                      sx={{
+                        display: 'grid',
+                        gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+                        gap: 1.25,
+                      }}
+                    >
+                      {section.fields.map((field) => (
+                        <DetailField key={field.id} label={field.label} value={field.value || emptyValue} />
+                      ))}
+                    </Box>
+                    {section.id === 'contact' && (
+                      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1.5 }}>
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          startIcon={<Iconify icon="mdi:whatsapp" />}
+                          onClick={handleWhatsApp}
+                          disabled={!display.cellphone}
+                        >
+                          WhatsApp
+                        </Button>
+                        <Tooltip title={t('adminClients.drawer.copyEmail', 'Copiar email')}>
+                          <span>
+                            <IconButton
+                              size="small"
+                              onClick={() =>
+                                handleCopy(display.email, t('adminClients.drawer.emailCopied', 'Email copiado'))
+                              }
+                              disabled={!display.email}
+                            >
+                              <Iconify icon="eva:email-outline" />
+                            </IconButton>
+                          </span>
+                        </Tooltip>
+                        <Tooltip title={t('adminClients.drawer.copyPhone', 'Copiar teléfono')}>
+                          <span>
+                            <IconButton
+                              size="small"
+                              onClick={() =>
+                                handleCopy(
+                                  `${display.countryCode || ''}${display.cellphone || ''}`,
+                                  t('adminClients.drawer.phoneCopied', 'Teléfono copiado')
+                                )
+                              }
+                              disabled={!display.cellphone}
+                            >
+                              <Iconify icon="eva:phone-outline" />
+                            </IconButton>
+                          </span>
+                        </Tooltip>
+                        {display.notificationToken && (
+                          <Tooltip title={truncateToken(display.notificationToken)}>
+                            <Button
+                              size="small"
+                              variant="text"
+                              color="inherit"
+                              onClick={() =>
+                                handleCopy(
+                                  display.notificationToken,
+                                  t('adminClients.drawer.tokenCopied', 'Token copiado')
+                                )
+                              }
+                            >
+                              {t('adminClients.drawer.copyToken', 'Copiar token')}
+                            </Button>
+                          </Tooltip>
+                        )}
+                      </Stack>
+                    )}
+                  </DeskCard>
+                ))}
+
+                {notificationDevices.length > 0 && (
+                  <DeskCard>
+                    <Typography variant="subtitle2" sx={{ mb: 1.25 }}>
+                      {t('adminClients.drawer.devices', 'Dispositivos')} ({notificationDevices.length})
+                    </Typography>
+                    <Stack spacing={1}>
+                      {notificationDevices.map((device) => (
+                        <Box key={device.token}>
+                          <Typography variant="body2">
+                            {device.platform || t('adminClients.drawer.unknownPlatform', 'Sin plataforma')}
+                            {device.createdAt ? ` · ${formatDrawerDateTime(device.createdAt)}` : ''}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {truncateToken(device.token)}
+                          </Typography>
+                        </Box>
+                      ))}
+                    </Stack>
+                  </DeskCard>
+                )}
+
+                {linkedClients.length > 0 && (
+                  <Box>
+                    <Typography variant="subtitle1" sx={{ mb: 1.25, fontWeight: 700 }}>
+                      {t('adminClients.drawer.linkedClients', 'Fichas de escuela')} ({linkedClients.length})
+                    </Typography>
+                    <Stack spacing={1.25}>
+                      {linkedClients.map((linked) => (
+                        <DeskCard key={linked.id}>
+                          <Typography variant="subtitle2">
+                            {`${linked.name || ''} ${linked.lastname || ''}`.trim() || `#${linked.id}`}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {[linked.email, linked.cellphone, linked.level].filter(Boolean).join(' · ') || emptyValue}
+                          </Typography>
+                          {linked.staysAt && (
+                            <Typography variant="caption" color="text.secondary" display="block">
+                              {t('adminClients.drawer.staysAt', 'Se hospeda')}: {linked.staysAt}
+                            </Typography>
+                          )}
+                          {linked.notes && (
+                            <Typography variant="body2" sx={{ mt: 0.75, whiteSpace: 'pre-wrap' }}>
+                              {linked.notes}
+                            </Typography>
+                          )}
+                          <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 0.75 }}>
+                            {linked.hobbies && <Chip size="small" variant="outlined" label={linked.hobbies} />}
+                            {linked.family && <Chip size="small" variant="outlined" label={linked.family} />}
+                            {linked.work && <Chip size="small" variant="outlined" label={linked.work} />}
+                            {linked.country && <Chip size="small" variant="outlined" label={linked.country} />}
+                            {linked.isRenting === true && (
+                              <Chip size="small" variant="outlined" label={t('adminClients.drawer.renting', 'Alquila equipo')} />
+                            )}
+                            {linked.isTipper === true && (
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`${t('adminClients.drawer.tipper', 'Deja propina')}${
+                                  linked.tip != null ? ` · ${linked.tip}` : ''
+                                }`}
+                              />
+                            )}
+                          </Stack>
+                        </DeskCard>
+                      ))}
+                    </Stack>
+                  </Box>
+                )}
+
+                {bookingIntents.length > 0 && (
+                  <Box>
+                    <Typography variant="subtitle1" sx={{ mb: 1.25, fontWeight: 700 }}>
+                      {t('adminClients.drawer.intents', 'Pedidos')} ({bookingIntents.length})
+                    </Typography>
+                    <Stack spacing={1.25}>
+                      {bookingIntents.map((intent) => (
+                        <DeskCard key={intent.id}>
+                          <Stack direction="row" justifyContent="space-between" spacing={1}>
+                            <Typography variant="subtitle2">
+                              {intent.title || `${t('adminClients.drawer.intent', 'Pedido')} #${intent.id}`}
+                            </Typography>
+                            {intent.state && <Chip size="small" variant="outlined" label={intent.state} />}
+                          </Stack>
+                          <Typography variant="caption" color="text.secondary">
+                            {[
+                              intent.createdAt ? formatDrawerDateTime(intent.createdAt) : '',
+                              intent.resort ? formatAdminBookingResortLabel(intent.resort, translate) : '',
+                              `#${intent.id}`,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </Typography>
+                          {(intent.note || intent.userComment) && (
+                            <Typography variant="body2" sx={{ mt: 0.75, whiteSpace: 'pre-wrap' }}>
+                              {intent.note || intent.userComment}
+                            </Typography>
+                          )}
+                        </DeskCard>
+                      ))}
+                    </Stack>
+                  </Box>
+                )}
+              </>
             )}
 
             <Box>
               <Typography variant="subtitle1" sx={{ mb: 1.25, fontWeight: 700 }}>
-                Reservas ({loadingBookings ? '…' : bookings.length})
+                {t('adminClients.drawer.bookings', 'Reservas')} ({loadingBookings ? '…' : bookings.length})
               </Typography>
               {loadingBookings ? (
                 <Stack spacing={1.25}>
@@ -648,7 +768,7 @@ export default function ClientDetailsDrawer({ open, onClose, client }) {
                 </Stack>
               ) : (
                 <Typography variant="body2" color="text.secondary">
-                  No hay reservas para este cliente.
+                  {t('adminClients.drawer.noBookings', 'No hay reservas para este cliente.')}
                 </Typography>
               )}
             </Box>
@@ -661,7 +781,7 @@ export default function ClientDetailsDrawer({ open, onClose, client }) {
                 sx={{ mb: 1.25 }}
               >
                 <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                  Grupo ({loadingTeam ? '…' : teamMembers.length})
+                  {t('adminClients.drawer.group', 'Grupo')} ({loadingTeam ? '…' : teamMembers.length})
                 </Typography>
                 <Button
                   size="small"
@@ -669,7 +789,7 @@ export default function ClientDetailsDrawer({ open, onClose, client }) {
                   startIcon={<Iconify icon="eva:plus-fill" />}
                   onClick={openCreateTeamDialog}
                 >
-                  Agregar
+                  {t('adminClients.drawer.addMember', 'Agregar')}
                 </Button>
               </Stack>
               {loadingTeam ? (
@@ -728,7 +848,7 @@ export default function ClientDetailsDrawer({ open, onClose, client }) {
                 </Stack>
               ) : (
                 <Typography variant="body2" color="text.secondary">
-                  Sin miembros en el grupo.
+                  {t('adminClients.drawer.noGroup', 'Sin miembros en el grupo.')}
                 </Typography>
               )}
             </Box>

@@ -881,14 +881,17 @@
         "proveedores": "Proveedores",
         "escuela": "Escuela",
         "finanzas": "Finanzas",
-        "usuarios": "Usuarios",
+        "usuarios": "CRM",
         "group lessons by resort": "Clases",
         "resort certificates": "Certificados",
         "clinics": "Clínicas",
         "rental products": "Equipos",
         "rental providers": "Rentals",
         "agencies": "Agencias",
-        "resort admins": "administradores",
+        "administradores": "Administradores",
+        "resort admins": "Escuelas",
+        "agency admins": "Agencias",
+        "mi agencia": "Mi agencia",
         "school member lessons": "Horas",
         "school members": "miembros",
         "user chats": "Mensajes",
@@ -1102,6 +1105,62 @@
             "error": "No se pudo revocar el administrador."
         }
     },
+    "adminAgencyAdmins": {
+        "title": "Administradores de agencia",
+        "heading": "Administradores de agencia",
+        "agency": "Agencia",
+        "empty": "Todavía no hay administradores de agencia.",
+        "table": {
+            "name": "Nombre",
+            "email": "Email",
+            "agency": "Agencia",
+            "actions": "Acciones"
+        },
+        "create": {
+            "button": "Crear administrador",
+            "title": "Crear administrador de agencia",
+            "email": "Email",
+            "name": "Nombre",
+            "lastname": "Apellido",
+            "cancel": "Cancelar",
+            "submit": "Crear y enviar contraseña",
+            "success": "Administrador creado. Le enviamos una contraseña temporal por email.",
+            "error": "No se pudo crear el administrador."
+        },
+        "assign": {
+            "title": "Asignar usuario existente",
+            "email": "Email del usuario",
+            "search": "Buscar",
+            "notFound": "No encontramos un usuario con ese email.",
+            "found": "Encontrado: {{name}} ({{email}}) — rol: {{role}}",
+            "button": "Asignar como administrador",
+            "success": "Usuario asignado como administrador de agencia.",
+            "error": "No se pudo asignar el administrador."
+        },
+        "assignAgency": {
+            "button": "Asignar agencia",
+            "title": "Asignar agencia",
+            "message": "Elegí la agencia que administra {{name}}.",
+            "cancel": "Cancelar",
+            "confirm": "Guardar agencia",
+            "success": "Agencia asignada.",
+            "error": "No se pudo asignar la agencia."
+        },
+        "reset": {
+            "button": "Enviar restablecimiento",
+            "success": "Le enviamos un email para restablecer la contraseña.",
+            "error": "No se pudo enviar el email de restablecimiento."
+        },
+        "revoke": {
+            "button": "Revocar",
+            "title": "¿Revocar administrador?",
+            "message": "{{name}} deja de ser administrador de agencia.",
+            "cancel": "Cancelar",
+            "confirm": "Revocar",
+            "success": "Administrador revocado.",
+            "error": "No se pudo revocar el administrador."
+        }
+    },
     "adminReview": {
         "pageTitle": "Admin Revisión: Lista",
         "heading": "Lista de revisión de instructores",
@@ -1184,6 +1243,7 @@
             "resortYears": "Años en el centro",
             "resortYearsEmpty": "Asigná un centro para cargar los años.",
             "resortYearsField": "Años en {{resort}}",
+            "resortYearsView": "{{resort}}: {{years}} años",
             "resortYearsAdd": "Otro centro",
             "resortYearsAddButton": "Agregar años",
             "cancel": "Cancelar",
@@ -1273,6 +1333,25 @@
             "verified": "Verificado",
             "rejected": "Rechazado",
             "unknown": "Sin estado"
+        }
+    },
+    "adminTeacherNotes": {
+        "title": "Notas internas",
+        "privateHint": "Solo las ven administradores y administradores de escuela. El instructor no las ve.",
+        "empty": "Todavía no hay notas internas para este instructor.",
+        "loadError": "No se pudieron cargar las notas internas.",
+        "placeholder": "Escribí una nota, por ejemplo: no está cómodo enseñando en otro idioma.",
+        "add": "Agregar nota",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "edit": "Editar nota",
+        "delete": "Borrar nota",
+        "saveError": "No se pudo guardar la nota.",
+        "deleteError": "No se pudo borrar la nota.",
+        "updatedAt": "Actualizada {{date}}",
+        "roles": {
+            "admin": "Administrador",
+            "schoolAdmin": "Administrador de escuela"
         }
     },
     "adminUserCalendars": {
@@ -1632,6 +1711,15 @@
         "heading": "Lista de revisión de reservas",
         "gearPageTitle": "Admin: Reservas de equipos",
         "gearHeading": "Reservas de equipos",
+        "gearDetail": {
+            "pageTitle": "Admin: Reserva de equipos #{{id}}",
+            "heading": "Reserva de equipos #{{id}}",
+            "headingFallback": "Reserva de equipos",
+            "backToList": "Volver a equipos",
+            "loadError": "No se pudo cargar la reserva de equipos.",
+            "notFound": "No se encontró esta reserva de equipos.",
+            "retry": "Reintentar"
+        },
         "dense": "Compacto",
         "newBooking": "Nueva Reserva",
         "newGearBooking": "Nueva reserva de equipos",
@@ -2214,6 +2302,9 @@
             "copyGearDetailsLink": "Copiar link de datos de equipo",
             "copyGearDetailsLinkSuccess": "Link de datos de equipo copiado",
             "copyGearDetailsLinkError": "No se pudo copiar el link",
+            "noPhone": "Sin teléfono",
+            "paymentMethod": "Método de pago",
+            "paymentPending": "PENDIENTE",
             "validationItem": "Seleccioná un ítem de alquiler.",
             "validationDates": "Completá las fechas de alquiler.",
             "validationMeasurements": "Completá altura, peso y pie del esquiador.",
@@ -5265,6 +5356,72 @@
             "10": "Oct",
             "11": "Nov",
             "12": "Dic"
+        },
+        "drawer": {
+            "identity": "Identidad",
+            "contact": "Contacto",
+            "skiProfile": "Perfil de ski",
+            "account": "Cuenta",
+            "social": "Redes",
+            "devices": "Dispositivos",
+            "linkedClients": "Fichas de escuela",
+            "intents": "Pedidos",
+            "intent": "Pedido",
+            "bookings": "Reservas",
+            "group": "Grupo",
+            "addMember": "Agregar",
+            "username": "Usuario",
+            "lastname": "Apellido",
+            "birth": "Nacimiento",
+            "genderLabel": "Género",
+            "dni": "DNI",
+            "country": "País",
+            "school": "Escuela",
+            "emailVerified": "Email verificado",
+            "phoneVerified": "Teléfono verificado",
+            "studentGoal": "Objetivo",
+            "howToLearnLabel": "Cómo quiere aprender",
+            "sports": "Deportes",
+            "resorts": "Montañas",
+            "languages": "Idiomas",
+            "description": "Descripción",
+            "information": "Información",
+            "role": "Rol",
+            "state": "Estado",
+            "authorized": "Autorizado",
+            "createdAt": "Alta",
+            "signupSource": "Origen",
+            "googleAccount": "Cuenta Google",
+            "appleAccount": "Cuenta Apple",
+            "proCheckCredits": "Créditos Pro Check",
+            "aiCredits": "Créditos IA",
+            "stars": "Estrellas",
+            "likes": "Likes",
+            "deletedAt": "Baja",
+            "yes": "Sí",
+            "no": "No",
+            "noEmail": "Sin email",
+            "copyEmail": "Copiar email",
+            "copyPhone": "Copiar teléfono",
+            "copyToken": "Copiar token",
+            "emailCopied": "Email copiado",
+            "phoneCopied": "Teléfono copiado",
+            "tokenCopied": "Token copiado",
+            "noBookings": "No hay reservas para este cliente.",
+            "noGroup": "Sin miembros en el grupo.",
+            "unknownPlatform": "Sin plataforma",
+            "staysAt": "Se hospeda",
+            "renting": "Alquila equipo",
+            "tipper": "Deja propina",
+            "gender": {
+                "M": "Masculino",
+                "F": "Femenino"
+            },
+            "howToLearn": {
+                "IN_PERSON_WITH_TEACHER": "Con profesor presencial",
+                "VIDEO_FEEDBACK": "Videos y feedback",
+                "AI_CHALLENGES": "IA y challenges"
+            }
         }
     }
 }

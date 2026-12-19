@@ -174,7 +174,7 @@ export default function TeacherReviewSummary({ summary, loading = false }) {
     },
   ];
 
-  if (loading && !summary) {
+  if (loading) {
     return (
       <Stack spacing={1} sx={{ mb: 2 }}>
         <Card

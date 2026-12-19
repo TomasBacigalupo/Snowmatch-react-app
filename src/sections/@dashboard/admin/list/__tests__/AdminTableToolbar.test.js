@@ -7,10 +7,11 @@ global.IS_REACT_ACT_ENVIRONMENT = true;
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key) => {
+    t: (key, opts) => {
       const dict = {
         'adminReview.filters.resort': 'Resort',
         'adminReview.filters.allResorts': 'Todos los resorts',
+        'adminClients.filters.resortChip': 'Montaña: {{resort}}',
         'adminReview.searchByNamePlaceholder': 'Buscar por nombre',
         'adminClients.filters.contact': 'Contacto',
         'adminClients.filters.allContact': 'Todos',
@@ -22,7 +23,12 @@ jest.mock('react-i18next', () => ({
         'adminClients.filters.withoutBooking': 'Sin reserva',
         'adminClients.filters.clearResort': 'Limpiar',
       };
-      return dict[key] || key;
+      const template = dict[key] || key;
+      if (!opts || typeof opts !== 'object') return template;
+      return Object.entries(opts).reduce(
+        (text, [name, value]) => text.replaceAll(`{{${name}}}`, String(value)),
+        template
+      );
     },
   }),
 }));
@@ -96,6 +102,26 @@ describe('AdminTableToolbar resort filter', () => {
     expect(labels.filter((label) => label === 'Todos los resorts')).toHaveLength(1);
     expect(labels.every((label) => label.length > 0)).toBe(true);
     expect(labels).toEqual(expect.arrayContaining(['Cerro Catedral', 'Chapelco', 'El Colorado']));
+
+    cleanup();
+  });
+
+  it('pads the selected resort chip to the same inset as the filter boxes', () => {
+    const { container, cleanup } = renderClientsToolbar({ filterResort: 'CERRO_CATEDRAL' });
+    const chip = container.querySelector('.MuiChip-root');
+    expect(chip).toBeTruthy();
+    expect(chip.textContent).toContain('Cerro Catedral');
+
+    const chipRow = chip.parentElement;
+    const filterRow = container.querySelector('.MuiChip-root')
+      ? chipRow.previousElementSibling
+      : null;
+    expect(getComputedStyle(chipRow).paddingLeft).toBe('24px');
+    expect(getComputedStyle(chipRow).paddingRight).toBe('24px');
+    expect(getComputedStyle(chipRow).paddingBottom).toBe('16px');
+    if (filterRow) {
+      expect(getComputedStyle(filterRow).paddingLeft).toBe(getComputedStyle(chipRow).paddingLeft);
+    }
 
     cleanup();
   });

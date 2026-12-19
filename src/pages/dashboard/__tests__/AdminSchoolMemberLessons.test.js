@@ -1,7 +1,9 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
+import palette from '../../../theme/palette';
 import AdminSchoolMemberLessons from '../AdminSchoolMemberLessons';
+import { SNOWMATCH_BLUE } from '../../../sections/@dashboard/general/app/memberLessonHoursUtils';
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -115,9 +117,14 @@ jest.mock('../../../components/chart', () => ({
   BaseOptionChart: () => ({}),
 }));
 
+let lastChartOptions;
+
 jest.mock('react-apexcharts', () => ({
   __esModule: true,
-  default: () => <div>chart</div>,
+  default: ({ options }) => {
+    lastChartOptions = options;
+    return <div>chart</div>;
+  },
 }));
 
 jest.mock('@mui/x-date-pickers-pro/DateRangePicker', () => ({
@@ -143,7 +150,7 @@ jest.mock('../../../sections/@dashboard/admin/list/TeacherAgendaDrawer', () => (
   default: () => null,
 }));
 
-const theme = createTheme();
+const theme = createTheme({ palette: palette.light });
 
 function formatLocalDate(date) {
   const y = date.getFullYear();
@@ -177,6 +184,7 @@ function renderPage() {
 describe('AdminSchoolMemberLessons quick filters', () => {
   beforeEach(() => {
     mockDispatch.mockClear();
+    lastChartOptions = undefined;
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2026-07-10T12:00:00'));
   });
@@ -218,6 +226,15 @@ describe('AdminSchoolMemberLessons quick filters', () => {
       to: '2026-07-15',
       businessId: 13,
     });
+
+    view.unmount();
+  });
+
+  it('paints required hours with snowmatch blue instead of yellow', () => {
+    const view = renderPage();
+
+    expect(lastChartOptions.colors).toEqual([palette.light.primary.main, SNOWMATCH_BLUE]);
+    expect(lastChartOptions.colors).not.toContain(palette.light.warning.main);
 
     view.unmount();
   });

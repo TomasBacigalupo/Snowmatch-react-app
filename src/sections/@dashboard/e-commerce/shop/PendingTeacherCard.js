@@ -25,9 +25,10 @@ import { openHireModal, selectTeacher } from 'src/redux/slices/business';
 
 PendingTeacherCard.propTypes = {
   teacher: PropTypes.object,
+  onOpenDetails: PropTypes.func,
 };
 
-export default function PendingTeacherCard({ teacher }) {
+export default function PendingTeacherCard({ teacher, onOpenDetails }) {
   const { name, lastname, imageLink, stars, level, information, email, state, resorts, id } = teacher || {} ;
   const theme = useTheme();
   const {translate} = useLocales();
@@ -64,15 +65,35 @@ export default function PendingTeacherCard({ teacher }) {
               {resorts[0]}
             </Label>
           )}
-          <Image alt={name} src={src} ratio="1/1" onError={() => setSrc('/assets/notFound.jpeg')} />
+          <Image
+            alt={name}
+            src={src}
+            ratio="1/1"
+            onError={() => setSrc('/assets/notFound.jpeg')}
+            onClick={() => {
+              if (onOpenDetails) onOpenDetails(teacher);
+              else navigate(linkTo);
+            }}
+          />
         </Box>
 
         <Stack spacing={2} sx={{ p: 3 }} >
-          <Link to={linkTo} color="inherit" component={RouterLink}>
-            <Typography variant="subtitle2" noWrap>
+          {onOpenDetails ? (
+            <Typography
+              variant="subtitle2"
+              noWrap
+              onClick={() => onOpenDetails(teacher)}
+              sx={{ cursor: 'pointer' }}
+            >
               {name + " " + lastname}
             </Typography>
-          </Link>
+          ) : (
+            <Link to={linkTo} color="inherit" component={RouterLink}>
+              <Typography variant="subtitle2" noWrap>
+                {name + " " + lastname}
+              </Typography>
+            </Link>
+          )}
 
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             {/* <ColorPreview colors={colors} /> */}

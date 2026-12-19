@@ -21,9 +21,12 @@ export const getAgencies = createAsyncThunk('agency/getAgencies', async (_, { re
   }
 });
 
-export const getAgency = createAsyncThunk('agency/getAgency', async (id, { rejectWithValue }) => {
+export const getAgency = createAsyncThunk('agency/getAgency', async (idOrOpts, { rejectWithValue }) => {
   try {
-    const response = await axios.get(`/api/admin/agencies/${id}`);
+    const agencyAdmin = typeof idOrOpts === 'object' && idOrOpts?.agencyAdmin;
+    const id = typeof idOrOpts === 'object' ? idOrOpts.id : idOrOpts;
+    const url = agencyAdmin ? '/api/agency-admin/agency' : `/api/admin/agencies/${id}`;
+    const response = await axios.get(url);
     return response.data;
   } catch (error) {
     const msg = error?.message || error || 'Error fetching agency';

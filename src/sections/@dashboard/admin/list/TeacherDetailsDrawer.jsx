@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Drawer,
@@ -25,12 +25,45 @@ import axios from 'src/utils/axios';
 import useAuth from 'src/hooks/useAuth';
 import TeacherCertificatesList from './TeacherCertificatesList';
 import InstructorCertificateDetailsDrawer from './InstructorCertificateDetailsDrawer';
+import TeacherAdminNotes from './TeacherAdminNotes';
 import { fetchTeacherCertificates, teacherIdOf } from 'src/utils/adminTeacherCertificates';
+import { canManageTeacherNotes } from 'src/utils/adminTeacherNotes';
 import { formatAdminBookingResortLabel } from 'src/utils/adminBookingResortOptions';
 import TeacherResortYearsFields from './TeacherResortYearsFields';
 import { resortYearsFromMap, resortYearsMap } from 'src/utils/teacherPayBands';
 
 const PANEL_WIDTH = 440;
+const INLINE_PANEL_MAX_HEIGHT = 'calc(100vh - 104px)';
+const INLINE_PANEL_GAP = 16;
+const INLINE_PANEL_MIN_HEIGHT = 240;
+
+export function teacherDrawerVisibleMaxHeight(
+  viewportHeight,
+  panelTop,
+  gap = INLINE_PANEL_GAP,
+  minHeight = INLINE_PANEL_MIN_HEIGHT
+) {
+  const available = Math.round(Number(viewportHeight) - Number(panelTop) - gap);
+  if (!Number.isFinite(available)) return minHeight;
+  return Math.max(minHeight, available);
+}
+
+const SCROLL_BODY_SX = {
+  p: 3,
+  flex: '1 1 auto',
+  minHeight: 0,
+  overflowX: 'hidden',
+  overflowY: 'auto',
+  overscrollBehavior: 'contain',
+  WebkitOverflowScrolling: 'touch',
+};
+
+const PANEL_SHELL_SX = {
+  display: 'flex',
+  flexDirection: 'column',
+  overflow: 'hidden',
+  minHeight: 0,
+};
 
 TeacherDetailsDrawer.propTypes = {
   open: PropTypes.bool,
@@ -62,9 +95,13 @@ export default function TeacherDetailsDrawer({
   const { t } = useTranslation();
   const theme = useTheme();
   const dispatch = useDispatch();
-  const { isAdmin } = useAuth();
+  const { isAdmin, user } = useAuth();
   const isInline = variant === 'inline';
   const teacherId = teacherIdOf(teacher);
+  const canSeeNotes = canManageTeacherNotes(user?.role);
+  const currentUserId = user?.id ?? user?.userId;
+  const panelRef = useRef(null);
+  const [inlineMaxHeight, setInlineMaxHeight] = useState(INLINE_PANEL_MAX_HEIGHT);
 
   const [certificates, setCertificates] = useState([]);
   const [certificatesLoading, setCertificatesLoading] = useState(false);
@@ -162,6 +199,27 @@ export default function TeacherDetailsDrawer({
       cancelled = true;
     };
   }, [open, teacherId, isAdmin]);
+
+  useLayoutEffect(() => {
+    if (!isInline || !open) return undefined;
+
+    const updateInlineMaxHeight = () => {
+      const node = panelRef.current;
+      if (!node || typeof window === 'undefined') return;
+      const top = node.getBoundingClientRect().top;
+      setInlineMaxHeight(`${teacherDrawerVisibleMaxHeight(window.innerHeight, top)}px`);
+    };
+
+    updateInlineMaxHeight();
+    const frame = window.requestAnimationFrame(updateInlineMaxHeight);
+    window.addEventListener('resize', updateInlineMaxHeight);
+    window.addEventListener('scroll', updateInlineMaxHeight, { passive: true, capture: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('resize', updateInlineMaxHeight);
+      window.removeEventListener('scroll', updateInlineMaxHeight, { capture: true });
+    };
+  }, [isInline, open, teacherId]);
 
   useEffect(() => {
     const fetchResorts = async () => {
@@ -290,7 +348,8 @@ export default function TeacherDetailsDrawer({
 
     return (
       <Box
-        sx={{ p: 3, height: '100%', overflow: 'auto' }}
+        data-testid="teacher-details-scroll"
+        sx={SCROLL_BODY_SX}
         onClick={(e) => e.stopPropagation()}
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between">
@@ -306,9 +365,11 @@ export default function TeacherDetailsDrawer({
             </Box>
           </Stack>
           <Stack direction="row" spacing={0.5}>
-            <IconButton onClick={() => setIsEditing((v) => !v)}>
-              <Iconify icon={isEditing ? 'eva:edit-2-outline' : 'eva:edit-fill'} />
-            </IconButton>
+            {isAdmin && (
+              <IconButton onClick={() => setIsEditing((v) => !v)}>
+                <Iconify icon={isEditing ? 'eva:edit-2-outline' : 'eva:edit-fill'} />
+              </IconButton>
+            )}
             <IconButton onClick={onClose}>
               <Iconify icon="eva:close-fill" />
             </IconButton>
@@ -528,6 +589,14 @@ export default function TeacherDetailsDrawer({
                   onSelect={setSelectedCertificate}
                 />
               </Box>
+            )}
+
+            {canSeeNotes && teacherId && (
+              <TeacherAdminNotes
+                teacherId={teacherId}
+                currentUserId={currentUserId}
+                currentUserRole={user?.role}
+              />
             )}
           </Stack>
         )}
@@ -763,12 +832,14 @@ export default function TeacherDetailsDrawer({
     return (
       <>
       <Paper
+        ref={panelRef}
         elevation={0}
+        data-testid="teacher-details-panel"
         sx={{
+          ...PANEL_SHELL_SX,
           width: open ? PANEL_WIDTH : 0,
           minWidth: open ? PANEL_WIDTH : 0,
           maxWidth: open ? PANEL_WIDTH : 0,
-          overflow: 'hidden',
           transition: theme.transitions.create(['width', 'min-width', 'max-width', 'opacity'], {
             duration: theme.transitions.duration.standard,
           }),
@@ -776,7 +847,7 @@ export default function TeacherDetailsDrawer({
           alignSelf: 'flex-start',
           position: 'sticky',
           top: 88,
-          maxHeight: 'calc(100vh - 104px)',
+          maxHeight: inlineMaxHeight,
           border: open ? `1px solid ${theme.palette.divider}` : 'none',
           borderRadius: 2,
           bgcolor: 'background.paper',
@@ -800,8 +871,10 @@ export default function TeacherDetailsDrawer({
       anchor="right"
       PaperProps={{
         sx: {
+          ...PANEL_SHELL_SX,
           paddingTop: 'env(safe-area-inset-top)',
           width: { xs: '100%', sm: 420, md: 520 },
+          height: '100%',
           boxSizing: 'border-box',
         },
       }}

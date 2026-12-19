@@ -704,14 +704,17 @@
         "proveedores": "Providers",
         "escuela": "School",
         "finanzas": "Finance",
-        "usuarios": "Users",
+        "usuarios": "CRM",
         "group lessons by resort": "Group lessons by resort",
         "resort certificates": "Resort certificates",
         "clinics": "Clinics",
         "rental products": "Rental products",
         "rental providers": "Rental providers",
         "agencies": "Agencies",
-        "resort admins": "Resort admins",
+        "administradores": "Administrators",
+        "resort admins": "Schools",
+        "agency admins": "Agencies",
+        "mi agencia": "My agency",
         "school member lessons": "Teacher hours",
         "school members": "School members",
         "user chats": "Messages",
@@ -912,6 +915,62 @@
             "error": "Could not revoke the resort admin."
         }
     },
+    "adminAgencyAdmins": {
+        "title": "Agency admins",
+        "heading": "Agency admins",
+        "agency": "Agency",
+        "empty": "There are no agency admins yet.",
+        "table": {
+            "name": "Name",
+            "email": "Email",
+            "agency": "Agency",
+            "actions": "Actions"
+        },
+        "create": {
+            "button": "Create admin",
+            "title": "Create agency admin",
+            "email": "Email",
+            "name": "Name",
+            "lastname": "Last name",
+            "cancel": "Cancel",
+            "submit": "Create and send password",
+            "success": "Admin created. We sent a temporary password by email.",
+            "error": "Could not create the admin."
+        },
+        "assign": {
+            "title": "Assign an existing user",
+            "email": "User email",
+            "search": "Search",
+            "notFound": "We could not find a user with that email.",
+            "found": "Found: {{name}} ({{email}}) — role: {{role}}",
+            "button": "Assign as admin",
+            "success": "User assigned as agency admin.",
+            "error": "Could not assign the admin."
+        },
+        "assignAgency": {
+            "button": "Assign agency",
+            "title": "Assign agency",
+            "message": "Choose the agency managed by {{name}}.",
+            "cancel": "Cancel",
+            "confirm": "Save agency",
+            "success": "Agency assigned.",
+            "error": "Could not assign the agency."
+        },
+        "reset": {
+            "button": "Send reset",
+            "success": "We sent a password reset email.",
+            "error": "Could not send the reset email."
+        },
+        "revoke": {
+            "button": "Revoke",
+            "title": "Revoke admin?",
+            "message": "{{name}} will no longer be an agency admin.",
+            "cancel": "Cancel",
+            "confirm": "Revoke",
+            "success": "Admin revoked.",
+            "error": "Could not revoke the admin."
+        }
+    },
     "adminReview": {
         "pageTitle": "Admin Review: List",
         "heading": "Teacher Review List",
@@ -994,6 +1053,7 @@
             "resortYears": "Years at resort",
             "resortYearsEmpty": "Assign a resort to set years.",
             "resortYearsField": "Years at {{resort}}",
+            "resortYearsView": "{{resort}}: {{years}} years",
             "resortYearsAdd": "Another resort",
             "resortYearsAddButton": "Add years",
             "cancel": "Cancel",
@@ -1083,6 +1143,25 @@
             "verified": "Verified",
             "rejected": "Rejected",
             "unknown": "No status"
+        }
+    },
+    "adminTeacherNotes": {
+        "title": "Internal notes",
+        "privateHint": "Only platform admins and school admins can see these. The instructor cannot.",
+        "empty": "There are no internal notes for this instructor yet.",
+        "loadError": "Could not load internal notes.",
+        "placeholder": "Write a note, for example: not comfortable teaching in another language.",
+        "add": "Add note",
+        "save": "Save",
+        "cancel": "Cancel",
+        "edit": "Edit note",
+        "delete": "Delete note",
+        "saveError": "Could not save the note.",
+        "deleteError": "Could not delete the note.",
+        "updatedAt": "Updated {{date}}",
+        "roles": {
+            "admin": "Admin",
+            "schoolAdmin": "School admin"
         }
     },
     "adminUserCalendars": {
@@ -1442,6 +1521,15 @@
         "heading": "Bookings Review List",
         "gearPageTitle": "Admin: Equipment Bookings",
         "gearHeading": "Equipment Bookings",
+        "gearDetail": {
+            "pageTitle": "Admin: Equipment booking #{{id}}",
+            "heading": "Equipment booking #{{id}}",
+            "headingFallback": "Equipment booking",
+            "backToList": "Back to equipment",
+            "loadError": "Could not load this equipment booking.",
+            "notFound": "This equipment booking was not found.",
+            "retry": "Retry"
+        },
         "dense": "Dense",
         "newBooking": "New Booking",
         "newGearBooking": "New equipment booking",
@@ -2024,6 +2112,9 @@
             "copyGearDetailsLink": "Copy gear details link",
             "copyGearDetailsLinkSuccess": "Gear details link copied",
             "copyGearDetailsLinkError": "Could not copy link",
+            "noPhone": "No phone",
+            "paymentMethod": "Payment method",
+            "paymentPending": "PENDING",
             "validationItem": "Select a rental item.",
             "validationDates": "Complete rental dates.",
             "validationMeasurements": "Complete renter height, weight and foot length.",
@@ -4292,6 +4383,72 @@
             "10": "Oct",
             "11": "Nov",
             "12": "Dec"
+        },
+        "drawer": {
+            "identity": "Identity",
+            "contact": "Contact",
+            "skiProfile": "Ski profile",
+            "account": "Account",
+            "social": "Social",
+            "devices": "Devices",
+            "linkedClients": "School records",
+            "intents": "Requests",
+            "intent": "Request",
+            "bookings": "Bookings",
+            "group": "Group",
+            "addMember": "Add",
+            "username": "Username",
+            "lastname": "Last name",
+            "birth": "Birth date",
+            "genderLabel": "Gender",
+            "dni": "ID number",
+            "country": "Country",
+            "school": "School",
+            "emailVerified": "Email verified",
+            "phoneVerified": "Phone verified",
+            "studentGoal": "Goal",
+            "howToLearnLabel": "How they want to learn",
+            "sports": "Sports",
+            "resorts": "Resorts",
+            "languages": "Languages",
+            "description": "Description",
+            "information": "Information",
+            "role": "Role",
+            "state": "State",
+            "authorized": "Authorized",
+            "createdAt": "Created",
+            "signupSource": "Source",
+            "googleAccount": "Google account",
+            "appleAccount": "Apple account",
+            "proCheckCredits": "Pro Check credits",
+            "aiCredits": "AI credits",
+            "stars": "Stars",
+            "likes": "Likes",
+            "deletedAt": "Deleted",
+            "yes": "Yes",
+            "no": "No",
+            "noEmail": "No email",
+            "copyEmail": "Copy email",
+            "copyPhone": "Copy phone",
+            "copyToken": "Copy token",
+            "emailCopied": "Email copied",
+            "phoneCopied": "Phone copied",
+            "tokenCopied": "Token copied",
+            "noBookings": "This client has no bookings.",
+            "noGroup": "No members in the group.",
+            "unknownPlatform": "Unknown platform",
+            "staysAt": "Staying at",
+            "renting": "Renting gear",
+            "tipper": "Tips",
+            "gender": {
+                "M": "Male",
+                "F": "Female"
+            },
+            "howToLearn": {
+                "IN_PERSON_WITH_TEACHER": "In person with a teacher",
+                "VIDEO_FEEDBACK": "Video feedback",
+                "AI_CHALLENGES": "AI challenges"
+            }
         }
     }
 }

@@ -1,6 +1,9 @@
 {
     "menu": {
-        "lesson reviews": "Bewertungen"
+        "lesson reviews": "Bewertungen",
+        "administradores": "Administratoren",
+        "resort admins": "Schulen",
+        "agency admins": "Agenturen"
     },
     "themeMode": {
         "switchToDark": "Zum dunklen Modus wechseln",
@@ -267,6 +270,115 @@
             "10": "Okt",
             "11": "Nov",
             "12": "Dez"
+        },
+        "drawer": {
+            "identity": "Identität",
+            "contact": "Kontakt",
+            "skiProfile": "Ski-Profil",
+            "account": "Konto",
+            "social": "Social",
+            "devices": "Geräte",
+            "linkedClients": "Schulakten",
+            "intents": "Anfragen",
+            "intent": "Anfrage",
+            "bookings": "Buchungen",
+            "group": "Gruppe",
+            "addMember": "Hinzufügen",
+            "username": "Benutzername",
+            "lastname": "Nachname",
+            "birth": "Geburtstag",
+            "genderLabel": "Geschlecht",
+            "dni": "Ausweisnummer",
+            "country": "Land",
+            "school": "Schule",
+            "emailVerified": "E-Mail bestätigt",
+            "phoneVerified": "Telefon bestätigt",
+            "studentGoal": "Ziel",
+            "howToLearnLabel": "Lernwunsch",
+            "sports": "Sportarten",
+            "resorts": "Skigebiete",
+            "languages": "Sprachen",
+            "description": "Beschreibung",
+            "information": "Information",
+            "role": "Rolle",
+            "state": "Status",
+            "authorized": "Autorisiert",
+            "createdAt": "Angelegt",
+            "signupSource": "Quelle",
+            "googleAccount": "Google-Konto",
+            "appleAccount": "Apple-Konto",
+            "proCheckCredits": "Pro-Check-Credits",
+            "aiCredits": "KI-Credits",
+            "stars": "Sterne",
+            "likes": "Likes",
+            "deletedAt": "Gelöscht",
+            "yes": "Ja",
+            "no": "Nein",
+            "noEmail": "Keine E-Mail",
+            "copyEmail": "E-Mail kopieren",
+            "copyPhone": "Telefon kopieren",
+            "copyToken": "Token kopieren",
+            "emailCopied": "E-Mail kopiert",
+            "phoneCopied": "Telefon kopiert",
+            "tokenCopied": "Token kopiert",
+            "noBookings": "Dieser Kunde hat keine Buchungen.",
+            "noGroup": "Keine Mitglieder in der Gruppe.",
+            "unknownPlatform": "Unbekannte Plattform",
+            "staysAt": "Unterkunft",
+            "renting": "Leiht Ausrüstung",
+            "tipper": "Gibt Trinkgeld",
+            "gender": {
+                "M": "Männlich",
+                "F": "Weiblich"
+            },
+            "howToLearn": {
+                "IN_PERSON_WITH_TEACHER": "Vor Ort mit Lehrer",
+                "VIDEO_FEEDBACK": "Video-Feedback",
+                "AI_CHALLENGES": "KI-Challenges"
+            }
+        }
+    },
+    "adminBookings": {
+        "gearDetail": {
+            "pageTitle": "Admin: Ausrüstungsbuchung #{{id}}",
+            "heading": "Ausrüstungsbuchung #{{id}}",
+            "headingFallback": "Ausrüstungsbuchung",
+            "backToList": "Zurück zur Ausrüstung",
+            "loadError": "Diese Ausrüstungsbuchung konnte nicht geladen werden.",
+            "notFound": "Diese Ausrüstungsbuchung wurde nicht gefunden.",
+            "retry": "Erneut versuchen"
+        },
+        "gearEdit": {
+            "editLines": "Bearbeiten"
+        },
+        "rental": {
+            "sectionTitle": "Ausrüstung / Verleih",
+            "copyGearDetailsLink": "Link zu Ausrüstungsdaten kopieren",
+            "copyGearDetailsLinkSuccess": "Link zu Ausrüstungsdaten kopiert",
+            "copyGearDetailsLinkError": "Link konnte nicht kopiert werden",
+            "noPhone": "Keine Telefonnummer",
+            "paymentMethod": "Zahlungsmethode",
+            "paymentPending": "AUSSTEHEND",
+            "loadingLines": "Verleihpositionen werden geladen…",
+            "noLines": "Für diese Buchung sind keine Verleihpositionen erfasst.",
+            "tableItem": "Artikel",
+            "tableDates": "Daten",
+            "tableParticipant": "Teilnehmer",
+            "tableHeight": "Größe cm",
+            "tableWeight": "Gewicht kg",
+            "tableFoot": "Fuß cm",
+            "tableLevel": "Niveau",
+            "holderFallback": "— (Inhaber)",
+            "delivery": "Lieferung:",
+            "destinationType": "Zieltyp:",
+            "addressHotel": "Adresse / Hotel:",
+            "deliveryShipToHotel": "Lieferung an Hotel oder Wohnung",
+            "deliveryPickupInShop": "Abholung im Shop",
+            "destinationHotel": "Hotel / Hütte",
+            "destinationHome": "Wohnung"
+        },
+        "drawer": {
+            "emptyValue": "—"
         }
     }
 }

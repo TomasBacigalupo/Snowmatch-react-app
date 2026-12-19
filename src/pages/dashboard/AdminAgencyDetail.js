@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { PDFDownloadLink } from '@react-pdf/renderer';
@@ -32,6 +32,8 @@ import HeaderBreadcrumbs from '../../components/HeaderBreadcrumbs';
 import Iconify from '../../components/Iconify';
 import Label from '../../components/Label';
 import useSettings from '../../hooks/useSettings';
+import useAuth from '../../hooks/useAuth';
+import { agencyAdminHomePath } from '../../utils/agencyAdmins';
 import { PATH_DASHBOARD } from '../../routes/paths';
 import { getAgency, clearAgency, clearAgenciesError } from '../../redux/slices/agency';
 import { getBookings } from '../../redux/slices/admin';
@@ -298,6 +300,8 @@ export default function AdminAgencyDetail() {
   const dispatch = useDispatch();
   const { id } = useParams();
   const agencyId = Number(id);
+  const { isAgencyAdmin, user } = useAuth();
+  const managedAgencyId = Number(user?.managedAgencyId);
 
   const { agency, agencyLoading, agenciesError } = useSelector((s) => s.agency);
   const { bookings, isLoadingBookings } = useSelector((s) => s.admin);
@@ -322,20 +326,23 @@ export default function AdminAgencyDetail() {
         undefined,
         undefined,
         bookingKind,
-        month ? year : undefined,
+        month ? year :         undefined,
         state === 'all' ? undefined : state,
-        agencyId
+        agencyId,
+        undefined,
+        undefined,
+        isAgencyAdmin
       )
     );
-  }, [dispatch, agencyId, month, year, state, bookingKind]);
+  }, [dispatch, agencyId, month, year, state, bookingKind, isAgencyAdmin]);
 
   useEffect(() => {
     if (!agencyId) return undefined;
-    dispatch(getAgency(agencyId));
+    dispatch(getAgency(isAgencyAdmin ? { id: agencyId, agencyAdmin: true } : agencyId));
     return () => {
       dispatch(clearAgency());
     };
-  }, [dispatch, agencyId]);
+  }, [dispatch, agencyId, isAgencyAdmin]);
 
   useEffect(() => {
     loadBookings();
@@ -439,26 +446,37 @@ export default function AdminAgencyDetail() {
   const agencyName = agency?.name || 'Agencia';
   const showPageSkeleton = agencyLoading && !agency;
   const showBookingsSkeleton = isLoadingBookings;
+  const readOnly = Boolean(isAgencyAdmin);
+
+  if (isAgencyAdmin && Number.isFinite(managedAgencyId) && managedAgencyId > 0 && agencyId !== managedAgencyId) {
+    return <Navigate to={agencyAdminHomePath(user)} replace />;
+  }
 
   return (
     <Page title={`${agencyName} | Agencia`}>
       <Container maxWidth={themeStretch ? false : 'xl'}>
         <HeaderBreadcrumbs
           heading={agencyName}
-          links={[
-            { name: 'Dashboard', href: PATH_DASHBOARD.root },
-            { name: 'Admin', href: PATH_DASHBOARD.admin.root },
-            { name: 'Agencias', href: PATH_DASHBOARD.admin.agencies },
-            { name: agencyName },
-          ]}
+          links={
+            isAgencyAdmin
+              ? [{ name: 'Dashboard', href: PATH_DASHBOARD.root }, { name: agencyName }]
+              : [
+                  { name: 'Dashboard', href: PATH_DASHBOARD.root },
+                  { name: 'Admin', href: PATH_DASHBOARD.admin.root },
+                  { name: 'Agencias', href: PATH_DASHBOARD.admin.agencies },
+                  { name: agencyName },
+                ]
+          }
           action={
-            <Button
-              variant="outlined"
-              startIcon={<Iconify icon="eva:arrow-back-fill" />}
-              onClick={() => navigate(PATH_DASHBOARD.admin.agencies)}
-            >
-              Volver
-            </Button>
+            isAgencyAdmin ? null : (
+              <Button
+                variant="outlined"
+                startIcon={<Iconify icon="eva:arrow-back-fill" />}
+                onClick={() => navigate(PATH_DASHBOARD.admin.agencies)}
+              >
+                Volver
+              </Button>
+            )
           }
         />
 
@@ -467,9 +485,11 @@ export default function AdminAgencyDetail() {
         ) : !agency ? (
           <Card sx={{ p: 3 }}>
             <Typography color="text.secondary">No se encontró la agencia.</Typography>
-            <Button sx={{ mt: 2 }} onClick={() => navigate(PATH_DASHBOARD.admin.agencies)}>
-              Volver a agencias
-            </Button>
+            {!isAgencyAdmin && (
+              <Button sx={{ mt: 2 }} onClick={() => navigate(PATH_DASHBOARD.admin.agencies)}>
+                Volver a agencias
+              </Button>
+            )}
           </Card>
         ) : (
           <Stack spacing={3}>
@@ -867,6 +887,7 @@ export default function AdminAgencyDetail() {
               onClose={handleCloseDrawer}
               booking={selectedBooking}
               refreshBookings={loadBookings}
+              readOnly={readOnly}
             />
           ) : (
             <BookingDetailsDrawer
@@ -874,6 +895,7 @@ export default function AdminAgencyDetail() {
               onClose={handleCloseDrawer}
               booking={selectedBooking}
               refreshBookings={loadBookings}
+              readOnly={readOnly}
             />
           ))}
       </Container>

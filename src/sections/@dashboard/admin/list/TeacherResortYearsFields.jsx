@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { useState } from 'react';
-import { Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { formatAdminBookingResortLabel } from 'src/utils/adminBookingResortOptions';
 import { normalizeResortKey, TEACHER_PAY_RESORT_KEYS } from 'src/utils/teacherPayBands';
 
@@ -15,6 +15,14 @@ TeacherResortYearsFields.propTypes = {
 
 function resortKey(resort) {
   return normalizeResortKey(resort);
+}
+
+function yearsValue(yearsByResort, resort) {
+  return (
+    yearsByResort?.[resort] ??
+    yearsByResort?.[Object.keys(yearsByResort || {}).find((key) => resortKey(key) === resort)] ??
+    ''
+  );
 }
 
 export default function TeacherResortYearsFields({
@@ -41,11 +49,33 @@ export default function TeacherResortYearsFields({
     setPendingResort('');
   };
 
-  if (!keys.length && readOnly) {
+  if (readOnly) {
+    if (!keys.length) {
+      return (
+        <Typography variant="body2" color="text.secondary">
+          {t('adminReview.drawer.resortYearsEmpty')}
+        </Typography>
+      );
+    }
     return (
-      <Typography variant="body2" color="text.secondary">
-        {t('adminReview.drawer.resortYearsEmpty')}
-      </Typography>
+      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+        {keys.map((resort) => {
+          const resortLabel = formatAdminBookingResortLabel(resort, t) || resort;
+          const years = yearsValue(yearsByResort, resort);
+          return (
+            <Chip
+              key={resort}
+              size="small"
+              label={
+                years === '' || years == null
+                  ? resortLabel
+                  : t('adminReview.drawer.resortYearsView', { resort: resortLabel, years })
+              }
+              sx={{ mb: 1 }}
+            />
+          );
+        })}
+      </Stack>
     );
   }
 
@@ -64,15 +94,13 @@ export default function TeacherResortYearsFields({
             label={t('adminReview.drawer.resortYearsField', {
               resort: formatAdminBookingResortLabel(resort, t) || resort,
             })}
-            value={yearsByResort?.[resort] ?? yearsByResort?.[Object.keys(yearsByResort || {}).find((key) => resortKey(key) === resort)] ?? ''}
+            value={yearsValue(yearsByResort, resort)}
             onChange={(e) => onChange?.(resort, e.target.value)}
             inputProps={{ min: 0, step: 1 }}
-            InputProps={{ readOnly }}
-            disabled={readOnly}
           />
         ))
       )}
-      {!readOnly && addable.length ? (
+      {addable.length ? (
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ xs: 'stretch', sm: 'center' }}>
           <TextField
             select

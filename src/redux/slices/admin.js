@@ -29,6 +29,7 @@ const initialState = {
   payouts: [],
   bookingIntents: [],
   resortAdmins: [],
+  agencyAdmins: [],
   searchedUser: null,
   financialData: {
     bookings: [],
@@ -323,6 +324,11 @@ const slice = createSlice({
     getResortAdminsSuccess(state, action) {
       state.isLoading = false;
       state.resortAdmins = action.payload;
+    },
+
+    getAgencyAdminsSuccess(state, action) {
+      state.isLoading = false;
+      state.agencyAdmins = action.payload;
     },
 
     findUserByEmailSuccess(state, action) {
@@ -620,7 +626,7 @@ export async function fetchAllBookingsForExport(
   return normalizeAdminBookingListResponse(response.data);
 }
 
-export function getBookings(teacherId, studentId, month, page, size = 100000, resort, day, bookingKind, year, state, agencyId, unassigned, hasAgency) {
+export function getBookings(teacherId, studentId, month, page, size = 100000, resort, day, bookingKind, year, state, agencyId, unassigned, hasAgency, useAgencyAdmin = false) {
   return async () => {
     dispatch(slice.actions.startLoadingBookings());
     try {
@@ -642,7 +648,10 @@ export function getBookings(teacherId, studentId, month, page, size = 100000, re
       if (hasAgency && !agencyId) params.append('hasAgency', 'true');
       params.append('size', size);
 
-      const response = await axios.get(`/api/admin/bookings/filter?${params.toString()}`);
+      const filterPath = useAgencyAdmin
+        ? '/api/agency-admin/bookings/filter'
+        : '/api/admin/bookings/filter';
+      const response = await axios.get(`${filterPath}?${params.toString()}`);
       dispatch(slice.actions.getBookingsSuccess(response.data));
     } catch (error) {
       dispatch(slice.actions.hasError(error));
@@ -1727,6 +1736,78 @@ export function sendResortAdminPasswordReset(userId) {
   return async () => {
     try {
       const response = await axios.post(`/api/admin/resort-admins/${userId}/reset-password`);
+      return response.data;
+    } catch (error) {
+      dispatch(slice.actions.hasError(error));
+      throw error;
+    }
+  };
+}
+
+export function getAgencyAdmins() {
+  return async () => {
+    dispatch(slice.actions.startLoading());
+    try {
+      const response = await axios.get('/api/admin/agency-admins');
+      dispatch(slice.actions.getAgencyAdminsSuccess(response.data));
+      return response.data;
+    } catch (error) {
+      dispatch(slice.actions.hasError(error));
+      throw error;
+    }
+  };
+}
+
+export function assignAgencyAdmin(userId, agencyId) {
+  return async () => {
+    dispatch(slice.actions.startLoading());
+    try {
+      const response = await axios.put(
+        `/api/admin/users/${userId}/assign-agency-admin?agencyId=${encodeURIComponent(agencyId)}`
+      );
+      dispatch(slice.actions.findUserByEmailSuccess(response.data));
+      return response.data;
+    } catch (error) {
+      dispatch(slice.actions.hasError(error));
+      throw error;
+    }
+  };
+}
+
+export function revokeAgencyAdmin(userId) {
+  return async () => {
+    dispatch(slice.actions.startLoading());
+    try {
+      const response = await axios.put(`/api/admin/users/${userId}/revoke-agency-admin`);
+      return response.data;
+    } catch (error) {
+      dispatch(slice.actions.hasError(error));
+      throw error;
+    }
+  };
+}
+
+export function createAgencyAdmin({ email, name, lastname, agencyId }) {
+  return async () => {
+    try {
+      const response = await axios.post('/api/admin/agency-admins', {
+        email,
+        name,
+        lastname,
+        agencyId,
+      });
+      return response.data;
+    } catch (error) {
+      dispatch(slice.actions.hasError(error));
+      throw error;
+    }
+  };
+}
+
+export function sendAgencyAdminPasswordReset(userId) {
+  return async () => {
+    try {
+      const response = await axios.post(`/api/admin/agency-admins/${userId}/reset-password`);
       return response.data;
     } catch (error) {
       dispatch(slice.actions.hasError(error));

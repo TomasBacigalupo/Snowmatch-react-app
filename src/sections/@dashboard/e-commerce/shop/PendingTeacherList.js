@@ -22,9 +22,10 @@ PendingTeacherList.propTypes = {
   teachers: PropTypes.array.isRequired,
   loading: PropTypes.bool,
   isPending: PropTypes.bool,
+  onOpenDetails: PropTypes.func,
 };
 
-export default function PendingTeacherList({ teachers, loading, isPending = false }) {
+export default function PendingTeacherList({ teachers, loading, isPending = false, onOpenDetails }) {
 
   const { selectedTeacher, isOpenFireModal, isLoadingModal, isOpenHireModal, success, error } = useSelector((state) => state.business);
   const { translate } = useLocales();
@@ -75,8 +76,11 @@ export default function PendingTeacherList({ teachers, loading, isPending = fals
       >
         {(loading ? [...Array(4)] : teachers).map((teacher, index) =>
         (
-          (isPending ? <PendingTeacherCard key={teacher?.id || index} teacher={teacher} />
-            : <MemberTeacherCard key={teacher?.id || index} teacher={teacher} />)
+          (isPending ? (
+            <PendingTeacherCard key={teacher?.id || index} teacher={teacher} onOpenDetails={onOpenDetails} />
+          ) : (
+            <MemberTeacherCard key={teacher?.id || index} teacher={teacher} onOpenDetails={onOpenDetails} />
+          ))
         )
         )}
       </Box>

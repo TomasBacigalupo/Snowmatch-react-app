@@ -9,10 +9,18 @@ const mockNavigate = jest.fn();
 const mockDispatch = jest.fn();
 
 let mockState;
+let mockAuth;
+let mockParams;
 
 jest.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
-  useParams: () => ({ id: '13' }),
+  useParams: () => mockParams,
+  Navigate: ({ to }) => <div>redirect:{to}</div>,
+}));
+
+jest.mock('../../../hooks/useAuth', () => ({
+  __esModule: true,
+  default: () => mockAuth,
 }));
 
 jest.mock('react-redux', () => ({
@@ -57,7 +65,12 @@ jest.mock('../../../components/Page', () => ({
 
 jest.mock('../../../components/HeaderBreadcrumbs', () => ({
   __esModule: true,
-  default: ({ heading }) => <div>{heading}</div>,
+  default: ({ heading, action }) => (
+    <div>
+      {heading}
+      {action}
+    </div>
+  ),
 }));
 
 jest.mock('../../../components/Iconify', () => ({
@@ -77,12 +90,12 @@ jest.mock('../../../sections/@dashboard/admin/list/AdminBookingTableCard', () =>
 
 jest.mock('../../../sections/@dashboard/admin/list/BookingDetailsDrawer', () => ({
   __esModule: true,
-  default: () => null,
+  default: ({ readOnly }) => <div data-testid="lesson-drawer">{readOnly ? 'readonly' : 'editable'}</div>,
 }));
 
 jest.mock('../../../sections/@dashboard/admin/list/GearBookingDetailsDrawer', () => ({
   __esModule: true,
-  default: () => null,
+  default: ({ readOnly }) => <div data-testid="gear-drawer">{readOnly ? 'readonly' : 'editable'}</div>,
 }));
 
 const theme = createTheme();
@@ -132,6 +145,8 @@ describe('AdminAgencyDetail loading skeletons', () => {
   beforeEach(() => {
     mockNavigate.mockClear();
     mockDispatch.mockClear();
+    mockParams = { id: '13' };
+    mockAuth = { isAgencyAdmin: false, user: { role: 'ADMIN' } };
     mockState = {
       agency: {
         agency: null,
@@ -204,7 +219,60 @@ describe('AdminAgencyDetail loading skeletons', () => {
     expect(view.container.textContent).toContain('#88');
     expect(view.container.textContent).toContain('1 resultado');
     expect(view.container.textContent).not.toContain('Cargando');
+    expect(view.container.textContent).toContain('Volver');
 
+    view.unmount();
+  });
+
+  it('hides the agencies back action for an agency admin and opens a read-only drawer', () => {
+    mockAuth = { isAgencyAdmin: true, user: { role: 'AGENCY_ADMIN', managedAgencyId: 13 } };
+    mockState = {
+      agency: {
+        agency: loadedAgency,
+        agencyLoading: false,
+        agenciesError: null,
+      },
+      admin: {
+        bookings: [loadedBooking],
+        isLoadingBookings: false,
+      },
+    };
+
+    const view = renderPage();
+
+    expect(view.container.textContent).toContain('Andes Travel');
+    expect(view.container.textContent).not.toContain('Volver');
+
+    const bookingRow = Array.from(view.container.querySelectorAll('tr')).find((row) =>
+      row.textContent.includes('#88')
+    );
+    expect(bookingRow).toBeTruthy();
+    act(() => {
+      bookingRow.click();
+    });
+
+    expect(view.container.querySelector('[data-testid="lesson-drawer"]')?.textContent).toBe('readonly');
+
+    view.unmount();
+  });
+
+  it('redirects an agency admin who opens another agency', () => {
+    mockParams = { id: '99' };
+    mockAuth = { isAgencyAdmin: true, user: { role: 'AGENCY_ADMIN', managedAgencyId: 13 } };
+    mockState = {
+      agency: {
+        agency: loadedAgency,
+        agencyLoading: false,
+        agenciesError: null,
+      },
+      admin: {
+        bookings: [],
+        isLoadingBookings: false,
+      },
+    };
+
+    const view = renderPage();
+    expect(view.container.textContent).toContain('redirect:/dashboard/admin/agencies/13');
     view.unmount();
   });
 });

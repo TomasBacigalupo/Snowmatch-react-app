@@ -43,6 +43,7 @@ import TeacherAgendaDrawer from '../../sections/@dashboard/admin/list/TeacherAge
 import {
   aggregateMemberLessonHoursByMonth,
   formatYearMonthShortLabel,
+  getLessonHoursSeriesColors,
   listYearMonthsBetween,
 } from '../../sections/@dashboard/general/app/memberLessonHoursUtils';
 
@@ -133,10 +134,11 @@ function getHalfMonthRange(year, month, half) {
 
 function LessonTotalsChart({ categories, assigned, required, labels }) {
   const theme = useTheme();
+  const seriesColors = getLessonHoursSeriesColors(theme);
 
   const chartOptions = merge(BaseOptionChart(), {
     chart: { toolbar: { show: false } },
-    colors: [theme.palette.primary.main, theme.palette.warning.main],
+    colors: [seriesColors.assigned, seriesColors.required],
     plotOptions: {
       bar: {
         columnWidth: categories.length > 1 ? '55%' : '45%',

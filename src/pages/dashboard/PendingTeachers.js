@@ -32,6 +32,8 @@ import CartWidget from '../../sections/@dashboard/e-commerce/CartWidget';
 import useAuth from 'src/hooks/useAuth';
 import { useParams } from 'react-router';
 import useLocales from 'src/hooks/useLocales'
+import TeacherDetailsDrawer from '../../sections/@dashboard/admin/list/TeacherDetailsDrawer';
+import { canManageTeacherNotes } from '../../utils/adminTeacherNotes';
 
 
 // ----------------------------------------------------------------------
@@ -52,6 +54,9 @@ export default function EcommerceShop({ isPending = true }) {
     const { user } = useAuth();
     const query = useQuery()
     const [openFilter, setOpenFilter] = useState(false);
+    const [selectedTeacher, setSelectedTeacher] = useState(null);
+    const [drawerOpen, setDrawerOpen] = useState(false);
+    const canOpenTeacherNotes = canManageTeacherNotes(user?.role);
     const { translate } = useLocales()
 
     const { members, pending, sortBy, filters, isLoading } = useSelector((state) => { return state.business })
@@ -214,8 +219,31 @@ export default function EcommerceShop({ isPending = true }) {
                     )}
                 </Stack>
 
-                <PendingTeacherList teachers={filteredTeachers} loading={!filteredTeachers.length || isLoading} isPending={isPending} />
+                <PendingTeacherList
+                    teachers={filteredTeachers}
+                    loading={!filteredTeachers.length || isLoading}
+                    isPending={isPending}
+                    onOpenDetails={
+                        canOpenTeacherNotes
+                            ? (teacher) => {
+                                setSelectedTeacher(teacher);
+                                setDrawerOpen(true);
+                            }
+                            : undefined
+                    }
+                />
             </Container>
+            {canOpenTeacherNotes && (
+                <TeacherDetailsDrawer
+                    open={drawerOpen}
+                    onClose={() => {
+                        setDrawerOpen(false);
+                        setSelectedTeacher(null);
+                    }}
+                    teacher={selectedTeacher}
+                    variant="overlay"
+                />
+            )}
             <><br /></>
 
         </Page>

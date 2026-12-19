@@ -31,11 +31,11 @@ Identity verification (email / WhatsApp) is currently **non-blocking** so login 
 
 ## Admin clients acquisition
 
-Admin → Clientes shows acquisition KPIs (totals, new last 30 days, bookings/phone/contacted, by resort / signup source, first-bookings chart) from `GET /api/admin/users/acquisition`. List filters support optional resort plus contacted / not contacted and with booking / no booking (`GET /api/admin/filter?contacted=&hasBooking=`). Needs `snowmatch-api` with `users.created_at` / `users.signup_source` (ensured on write; no legacy backfill).
+Admin → Clientes shows acquisition KPIs (totals, new last 30 days, bookings/phone/contacted, by resort / signup source, first-bookings chart) from `GET /api/admin/users/acquisition`. List filters support optional resort plus contacted / not contacted and with booking / no booking (`GET /api/admin/filter?contacted=&hasBooking=`). Needs `snowmatch-api` with `users.created_at` / `users.signup_source` (ensured on write; no legacy backfill). Clicking a row opens a details drawer with the stored student profile (`GET /api/admin/users/:id`: identity, contact, ski profile, account, socials, devices, linked school records, booking intents), plus bookings and group members.
 
 ## Admin teacher review KPIs
 
-Admin → Revisión shows instructor KPIs (totals, new last 30 days, pending/authorized, with lessons, by resort / level, first-lessons chart) from `GET /api/admin/teachers/summary`. Hidden for resort admins. New signups use `users.created_at`; the chart uses each teacher’s first non-declined assigned booking.
+Admin → Revisión shows instructor KPIs (totals, new last 30 days, pending/authorized, with lessons, by resort / level, first-lessons chart) from `GET /api/admin/teachers/summary`. The resort filter on that page also scopes those KPIs (`?resort=`). Hidden for resort admins. New signups use `users.created_at`; the chart uses each teacher’s first non-declined assigned booking. Platform admins and school admins can leave private notes on a teacher from the details drawer (`GET/POST /api/admin/teachers/:teacherId/notes`).
 
 ## Admin resort certificate KPIs
 
@@ -51,7 +51,7 @@ Finanzas → Tarifas profesores (`/dashboard/admin/teacher-pay-rates`) edits N0�
 
 ## Admin school members and lesson hours
 
-Admin → Miembros de escuela is a table + details drawer with KPIs (total, pending, authorized, unauthorized) and add / remove / approve / reject. Needs the Node members/requests routes on `snowmatch-api`. Admin → Horas de miembros charts assigned vs required hours by month from `GET /api/admin/business/:businessId/lesson-stats/members` (`months[]`). The teacher table shows range totals.
+Admin → Miembros de escuela is a table + details drawer with KPIs (total, pending, authorized, unauthorized) and add / remove / approve / reject. Needs the Node members/requests routes on `snowmatch-api`. School admins load their roster from `GET /api/business/members` and `GET /api/business/requests`, and can open a teacher card to read or write private notes. Admin → Horas de miembros charts assigned vs required hours by month from `GET /api/admin/business/:businessId/lesson-stats/members` (`months[]`). The teacher table shows range totals.
 
 ## Admin user chats
 
@@ -59,11 +59,15 @@ Admin → Mensajes is a searchable read-only inbox (`GET /api/admin/chat/convers
 
 ## Admin resort admins
 
-Admin → Administradores (`/dashboard/admin/resort-admins`) lists resort admins, creates a new account (temporary password emailed), assigns an existing user to a resort, changes the resort of a current resort admin, sends a reset-password email, and revokes the role. Needs `snowmatch-api` SES mail (`SES_FROM_EMAIL`) and `managedResort` on user payloads.
+Admin → Administradores → Escuelas (`/dashboard/admin/resort-admins`) lists resort admins, creates a new account (temporary password emailed), assigns an existing user to a resort, changes the resort of a current resort admin, sends a reset-password email, and revokes the role. Admin → Administradores → Agencias (`/dashboard/admin/agency-admins`) does the same for agency admins (`managedAgencyId`). An agency admin logs in and lands on `/dashboard/admin/agencies/:id` for that agency only. Booking drawers are view-only: no instructor reassignment, edits, roster, headcount, payouts, or invoice actions. Needs `snowmatch-api` SES mail (`SES_FROM_EMAIL`) plus `managedResort` / `managedAgencyId` on user payloads.
 
 ## Admin group lesson products
 
 Productos → Clases grupales (`/dashboard/admin/group-lesson-resorts`) lists published group-lesson offers. Clicking a row or **Editar** opens `/dashboard/admin/group-lesson-resorts/:id`, where operators can edit every product setting and see year-to-date stats and reviews for that offer. **Nueva oferta** opens `/dashboard/admin/group-lesson-resorts/new`. Needs `snowmatch-api` `GET /api/admin/group-lesson-resort-config/:id`, `/overview`, and `GET /api/admin/rates?groupLessonConfigId=`. Resort admins use the matching `/api/resort-admin/...` routes.
+
+## Admin gear bookings
+
+Reservas → Equipos (`/dashboard/admin/bookings/equipos`) lists rental bookings. Opening a row goes to `/dashboard/admin/bookings/equipos/:id` with the rental detail. Agency admins can inspect the same rental from their agency booking drawer in view-only mode.
 
 ## Admin lesson reviews
 

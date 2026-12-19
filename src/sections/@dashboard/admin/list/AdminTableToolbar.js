@@ -697,7 +697,17 @@ export default function AdminTableToolbar({
       </Stack>
 
       {activeChips.length > 0 && (
-        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
+        <Stack
+          direction="row"
+          spacing={1}
+          useFlexGap
+          flexWrap="wrap"
+          alignItems="center"
+          sx={{
+            px: bookings ? 0 : 3,
+            pb: bookings ? 0 : 2,
+          }}
+        >
           {activeChips.map((chip) => (
             <Chip
               key={chip.key}

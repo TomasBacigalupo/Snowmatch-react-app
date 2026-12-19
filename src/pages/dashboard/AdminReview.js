@@ -1,5 +1,5 @@
 import { paramCase } from 'change-case';
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
@@ -42,6 +42,7 @@ import { DialogAnimate } from '../../components/animate';
 import DeclineForm from '../../sections/@dashboard/admin/DeclineForm';
 import AdminTableCard from 'src/sections/@dashboard/admin/list/AdminTableCard';
 import axios from '../../utils/axios';
+import { buildTeacherReviewSummaryParams } from '../../utils/adminTeacherReview';
 
 const SORT_BY_OPTIONS = ['priority', 'id'];
 const ROLE_OPTIONS = ['TEACHER', 'STUDENT'];
@@ -100,6 +101,7 @@ export default function AdminReview() {
   const [isLoadingSummary, setIsLoadingSummary] = useState(false);
 
   const debounceRef = useRef(null);
+  const summarySeq = useRef(0);
 
   const panelOpen = drawerOpen && Boolean(selectedTeacher);
   const useInlinePanel = isDesktop && panelOpen;
@@ -145,19 +147,27 @@ export default function AdminReview() {
     dispatch(openModal(email));
   };
 
-  const fetchSummary = async () => {
+  const fetchSummary = useCallback(async () => {
     if (!isFullAdmin) return;
+    const seq = summarySeq.current + 1;
+    summarySeq.current = seq;
     setIsLoadingSummary(true);
     try {
-      const response = await axios.get('/api/admin/teachers/summary');
+      const response = await axios.get('/api/admin/teachers/summary', {
+        params: buildTeacherReviewSummaryParams({ resort: filterResort }),
+      });
+      if (seq !== summarySeq.current) return;
       setSummary(response.data || null);
     } catch (error) {
+      if (seq !== summarySeq.current) return;
       enqueueSnackbar(t('adminReview.summary.loadError'), { variant: 'error' });
       setSummary(null);
     } finally {
-      setIsLoadingSummary(false);
+      if (seq === summarySeq.current) {
+        setIsLoadingSummary(false);
+      }
     }
-  };
+  }, [enqueueSnackbar, filterResort, isFullAdmin, t]);
 
   const handleDeclineCloseModal = () => {
     dispatch(closeModal());
@@ -257,8 +267,7 @@ export default function AdminReview() {
 
   useEffect(() => {
     fetchSummary();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFullAdmin]);
+  }, [fetchSummary]);
 
   const drawerActions = selectedTeacher
     ? {

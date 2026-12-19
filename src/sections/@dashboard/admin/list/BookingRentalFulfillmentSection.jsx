@@ -13,6 +13,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  Skeleton,
 } from '@mui/material';
 import axios from 'src/utils/axios';
 import { isSkiRentalLine } from 'src/utils/rentalSkiPickupCalculations';
@@ -84,6 +85,7 @@ BookingRentalFulfillmentSection.propTypes = {
   onEditLine: PropTypes.func,
   /** Increment to re-fetch rental lines after an edit. */
   linesRefreshKey: PropTypes.number,
+  reservationsBase: PropTypes.string,
 };
 
 export default function BookingRentalFulfillmentSection({
@@ -92,6 +94,7 @@ export default function BookingRentalFulfillmentSection({
   fetchForGearAdmin = false,
   onEditLine,
   linesRefreshKey = 0,
+  reservationsBase = '/api/rental/admin/reservations/booking',
 }) {
   const { t } = useTranslation();
   const emptyValue = t('adminBookings.drawer.emptyValue');
@@ -113,7 +116,7 @@ export default function BookingRentalFulfillmentSection({
     setRentalLinesLoading(true);
     setRentalLinesError(null);
     axios
-      .get(`/api/rental/admin/reservations/booking/${booking.id}`)
+      .get(`${reservationsBase}/${booking.id}`)
       .then((res) => {
         if (!cancelled) {
           setRentalLines(Array.isArray(res.data) ? res.data : []);
@@ -133,7 +136,7 @@ export default function BookingRentalFulfillmentSection({
     return () => {
       cancelled = true;
     };
-  }, [open, booking?.id, booking?.type, booking?.includesEquipments, fetchForGearAdmin, linesRefreshKey]);
+  }, [open, booking?.id, booking?.type, booking?.includesEquipments, fetchForGearAdmin, linesRefreshKey, reservationsBase]);
 
   const showSection =
     fetchForGearAdmin ||
@@ -187,9 +190,12 @@ export default function BookingRentalFulfillmentSection({
         </Stack>
       )}
       {rentalLinesLoading && (
-        <Typography variant="body2" color="text.secondary">
-          {t('adminBookings.rental.loadingLines')}
-        </Typography>
+        <Stack spacing={1} aria-label={t('adminBookings.rental.loadingLines')}>
+          <Skeleton animation="wave" variant="text" width="40%" height={28} />
+          <Skeleton animation="wave" variant="rounded" height={36} />
+          <Skeleton animation="wave" variant="rounded" height={36} />
+          <Skeleton animation="wave" variant="rounded" height={36} />
+        </Stack>
       )}
       {rentalLinesError && (
         <Alert severity="warning" sx={{ mb: 1 }}>

@@ -29,9 +29,10 @@ import { LoadingButton } from '@mui/lab';
 
 MemberTeacherCard.propTypes = {
   teacher: PropTypes.object,
+  onOpenDetails: PropTypes.func,
 };
 
-export default function MemberTeacherCard({ teacher }) {
+export default function MemberTeacherCard({ teacher, onOpenDetails }) {
   const { name, lastname, imageLink, stars, level, information, email, state, resorts, id } = teacher || {};
   const theme = useTheme();
   const { translate } = useLocales();
@@ -50,20 +51,33 @@ export default function MemberTeacherCard({ teacher }) {
     dispatch(selectTeacher(teacher))
   };
 
+  const handleOpenDetails = () => {
+    if (onOpenDetails) {
+      onOpenDetails(teacher);
+      return;
+    }
+    navigate(linkTo);
+  };
 
   return (
     <>{teacher == undefined ? <SkeletonProductItem /> :
       <Card>
         <Box sx={{ position: 'relative' }}>
-          <Image alt={name} src={src} ratio="1/1" onError={() => setSrc('/assets/notFound.jpeg')} onClick={() => navigate(linkTo)} />
+          <Image alt={name} src={src} ratio="1/1" onError={() => setSrc('/assets/notFound.jpeg')} onClick={handleOpenDetails} />
         </Box>
 
         <Stack spacing={2} sx={{ p: 3 }}>
-          <Link to={linkTo} color="inherit" component={RouterLink}>
-            <Typography variant="subtitle2" noWrap>
+          {onOpenDetails ? (
+            <Typography variant="subtitle2" noWrap onClick={handleOpenDetails} sx={{ cursor: 'pointer' }}>
               {name + " " + lastname}
             </Typography>
-          </Link>
+          ) : (
+            <Link to={linkTo} color="inherit" component={RouterLink}>
+              <Typography variant="subtitle2" noWrap>
+                {name + " " + lastname}
+              </Typography>
+            </Link>
+          )}
 
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             {/* <ColorPreview colors={colors} /> */}

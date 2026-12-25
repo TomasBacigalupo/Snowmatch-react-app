@@ -4,6 +4,7 @@ import { Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
 TodayDeskFilters.propTypes = {
   value: PropTypes.string,
   onChange: PropTypes.func,
+  visibleValues: PropTypes.arrayOf(PropTypes.string),
   t: PropTypes.func.isRequired,
 };
 
@@ -14,7 +15,11 @@ const FILTERS = [
   { value: 'unassigned', labelKey: 'adminToday.filters.unassigned' },
 ];
 
-export default function TodayDeskFilters({ value = 'all', onChange, t }) {
+export default function TodayDeskFilters({ value = 'all', onChange, visibleValues, t }) {
+  const filters = visibleValues
+    ? FILTERS.filter((filter) => visibleValues.includes(filter.value))
+    : FILTERS;
+
   return (
     <Stack direction="row" sx={{ mb: 2, overflowX: 'auto' }}>
       <ToggleButtonGroup
@@ -33,7 +38,7 @@ export default function TodayDeskFilters({ value = 'all', onChange, t }) {
           },
         }}
       >
-        {FILTERS.map((filter) => (
+        {filters.map((filter) => (
           <ToggleButton key={filter.value} value={filter.value}>
             {t(filter.labelKey)}
           </ToggleButton>

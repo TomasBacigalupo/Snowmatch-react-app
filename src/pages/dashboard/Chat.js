@@ -25,7 +25,8 @@ export default function Chat() {
   const { translate } = useLocales();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { conversationId } = useParams();
+  const { conversationId, conversationKey } = useParams();
+  const openConversationId = conversationId || conversationKey;
   const {user} = useAuth();
   
   const { conversations, activeConversationId, isLoading, error } = useSelector((state) => state.chat);
@@ -38,15 +39,15 @@ export default function Chat() {
 
   useEffect(() => {
     // Si hay un conversationKey en la URL, mostrar el chat window
-    if (conversationId) {
+    if (openConversationId) {
       setShowChatWindow(true);
     } else {
       setShowChatWindow(false);
     }
-  }, [conversationId]);
+  }, [openConversationId]);
 
   const handleBackToList = () => {
-    if(user.role === 'STUDENT'){
+    if(user?.role === 'STUDENT'){
       navigate(PATH_GUEST.chat);
     }else{
       navigate(PATH_DASHBOARD.chat.root);
@@ -58,7 +59,7 @@ export default function Chat() {
   const handleSelectConversation = (conversationId) => {
     const conversation = conversations.byId[conversationId];
     if (conversation) {
-      if(user.role === 'STUDENT'){
+      if(user?.role === 'STUDENT'){
         navigate(PATH_GUEST.chatView(conversation.conversationId));
       }else{
         navigate(PATH_DASHBOARD.chat.view(conversation.conversationId));

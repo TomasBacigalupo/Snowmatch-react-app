@@ -13,7 +13,9 @@ import { TableMoreMenu } from '../../../../components/table';
 import BookingDetailsDrawer from './BookingDetailsDrawer';
 import GearBookingDetailsDrawer from './GearBookingDetailsDrawer';
 import { formatAdminBookingResortLabel } from '../../../../utils/adminBookingResortOptions';
-import { formatCompactBookingDateRange } from '../../../../utils/adminTodayBookings';
+import { formatCompactBookingDateRange, formatDateQueryParam } from '../../../../utils/adminTodayBookings';
+import { pickListSessionEvent } from '../../../../utils/lessonSessions';
+import LessonSessionStatus from '../LessonSessionStatus';
 import { getBookingCustomerLabel } from '../../../../utils/adminBookingParticipants';
 import { setBookingInvoiceCreated } from '../../../../redux/slices/admin';
 
@@ -439,6 +441,10 @@ export default function AdminBookingTableRow({
                             {dateMeta}
                         </Typography>
                     ) : null}
+                    <LessonSessionStatus
+                        event={pickListSessionEvent(row, formatDateQueryParam(new Date()))}
+                        sx={{ mt: 0.5 }}
+                    />
                 </TableCell>
 
                 {showPrice && (

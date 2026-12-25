@@ -61,7 +61,8 @@ export default function ChatWindow({ monitor = false, selectedTeacherId, onSelec
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const { conversationId } = useParams();
+  const { conversationId: conversationIdParam, conversationKey } = useParams();
+  const conversationId = conversationIdParam || conversationKey;
   const { t } = useTranslation();
   const { isResortAdmin } = useAuth();
   const { contacts, recipients, participants, activeConversationId, isLoading } = useSelector((state) => state.chat);

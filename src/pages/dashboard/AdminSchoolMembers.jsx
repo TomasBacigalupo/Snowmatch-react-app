@@ -198,6 +198,13 @@ export default function AdminSchoolMembers() {
     setPage(0);
   }, [tab, searchQuery, filterResort, filterLevel, setPage]);
 
+  useEffect(() => {
+    const maxPage = Math.max(0, Math.ceil(filteredTeachers.length / rowsPerPage) - 1);
+    if (page > maxPage) {
+      setPage(maxPage);
+    }
+  }, [filteredTeachers.length, page, rowsPerPage, setPage]);
+
   if (!isInitialized) {
     return <LoadingScreen isDashboard />;
   }

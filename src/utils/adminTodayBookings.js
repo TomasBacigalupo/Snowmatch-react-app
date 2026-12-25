@@ -59,16 +59,22 @@ export function getBookingResort(booking) {
 export function filterTodayCerroCatedralBookings(
   bookings,
   targetDate = new Date(),
-  { skipEventDateCheck = false } = {}
+  { skipEventDateCheck = false, managedResort = null } = {}
 ) {
   return normalizeAdminBookingListResponse(bookings).filter((booking) => {
-    if (!matchesCerroCatedral(getBookingResort(booking))) return false;
+    const resort = getBookingResort(booking);
+    if (managedResort ? resort !== managedResort : !matchesCerroCatedral(resort)) return false;
     if (skipEventDateCheck) return true;
     return bookingHappensOnDate(booking, targetDate);
   });
 }
 
-export async function fetchAdminBookingsForToday(bookingKind, targetDate = new Date()) {
+/** `managedResort` switches to the resort-admin endpoint, scoped to that resort. */
+export async function fetchAdminBookingsForToday(
+  bookingKind,
+  targetDate = new Date(),
+  { managedResort = null } = {}
+) {
   const month = String(targetDate.getMonth() + 1).padStart(2, '0');
   const day = targetDate.getDate();
   const year = targetDate.getFullYear();
@@ -81,7 +87,10 @@ export async function fetchAdminBookingsForToday(bookingKind, targetDate = new D
   params.append('year', String(year));
   params.append('bookingKind', bookingKind);
 
-  const response = await axios.get(`/api/admin/bookings/filter?${params.toString()}`);
+  if (managedResort) params.append('resort', managedResort);
+
+  const base = managedResort ? '/api/resort-admin' : '/api/admin';
+  const response = await axios.get(`${base}/bookings/filter?${params.toString()}`);
   const bookings = normalizeAdminBookingListResponse(response.data);
 
   // Gear / GEAR_ONLY bookings often have an empty eventList. Trust the API date/kind filter
@@ -90,7 +99,7 @@ export async function fetchAdminBookingsForToday(bookingKind, targetDate = new D
     return bookings;
   }
 
-  return filterTodayCerroCatedralBookings(bookings, targetDate);
+  return filterTodayCerroCatedralBookings(bookings, targetDate, { managedResort });
 }
 
 export function getIntentResort(intent) {

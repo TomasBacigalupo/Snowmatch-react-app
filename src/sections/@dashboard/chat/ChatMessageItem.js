@@ -63,7 +63,7 @@ export default function ChatMessageItem({ message, conversation, onOpenLightbox,
   const senderName = participantDisplayName(sender) !== '—' ? participantDisplayName(sender) : sender?.name;
   const senderAvatar = participantAvatarSrc(sender);
 
-  const isMine = !monitor && message.senderId == user.id;
+  const isMine = !monitor && user?.id != null && String(message.senderId) === String(user.id);
   const isRight = monitor ? monitorSpeakerSide(message, conversation) === 'right' : isMine;
   const isImage = message.contentType === 'image';
   const firstName = senderName && String(senderName).split(' ')[0];

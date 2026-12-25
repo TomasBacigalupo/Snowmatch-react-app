@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 // utils
 import axios from '../../utils/axios';
+import { conversationsFromResponse } from '../../utils/chatConversations';
 //
 import { dispatch } from '../store';
 
@@ -323,9 +324,7 @@ export function getConversations() {
     dispatch(slice.actions.startLoading());
     try {
       const response = await axios.get('/api/chat/conversations');
-      console.log('API Response:', response.data);
-      console.log('Conversations:', response.data.conversations);
-      dispatch(slice.actions.getConversationsSuccess(response.data.conversations));
+      dispatch(slice.actions.getConversationsSuccess(conversationsFromResponse(response.data)));
     } catch (error) {
       console.error('Error fetching conversations:', error);
       dispatch(slice.actions.hasError(error));

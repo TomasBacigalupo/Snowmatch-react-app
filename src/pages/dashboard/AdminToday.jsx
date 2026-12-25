@@ -51,11 +51,35 @@ import {
   parseDateQueryParam,
 } from '../../utils/adminTodayBookings';
 
+import {
+  countLessonSessions,
+  fetchLessonSessions,
+  filterBookingsBySession,
+  mergeLiveSessions,
+  SESSION_FILTERS,
+} from '../../utils/lessonSessions';
+import { getEffectiveManagedResort } from '../../utils/resortAdminBranding';
+
 const SCHOOL_BUSINESS_ID = 13;
+const LIVE_POLL_MS = 30_000;
+
+/** Resort admins get the lessons desk. Intents, availability, gear and invoices are platform-only APIs. */
+const RESORT_ADMIN_CARDS = ['teaching', 'pendingPayment', 'lessons'];
+const PLATFORM_CARDS = [
+  'unassigned',
+  'teaching',
+  'available',
+  'pendingPayment',
+  'missingInvoice',
+  'lessons',
+  'gear',
+];
+const RESORT_ADMIN_FILTERS = ['all', 'pendingPayment'];
 
 export default function AdminToday() {
   const { themeStretch } = useSettings();
-  const { isAdmin, isInitialized } = useAuth();
+  const { isAdmin, isResortAdmin, isInitialized, user } = useAuth();
+  const managedResort = isResortAdmin ? getEffectiveManagedResort(user) : null;
   const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const schoolMembersRaw = useSelector((state) => state.business.members);
@@ -89,6 +113,9 @@ export default function AdminToday() {
     date.setDate(date.getDate() + dayOffset);
     return date;
   }, [dayOffset]);
+
+  const dayKey = formatDateQueryParam(selectedDate);
+  const isToday = dayOffset === 0;
 
   const handleCreateLessonBooking = useCallback(() => {
     navigate(PATH_DASHBOARD.admin.bookingNew, {
@@ -253,7 +280,22 @@ export default function AdminToday() {
     }
   }, [detailsId, loading, selectedBooking, handleCloseDetails]);
 
-  const loadData = useCallback(async () => {
+  const loadResortData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    setMembersLoading(false);
+    setDayAvailableLoading(false);
+    try {
+      if (!managedResort) throw new Error(t('adminToday.noManagedResort'));
+      setLessonBookings(await fetchAdminBookingsForToday('lesson', selectedDate, { managedResort }));
+    } catch (reason) {
+      setLessonBookings([]);
+      setError(typeof reason === 'string' ? reason : reason?.message || t('adminToday.loadError'));
+    }
+    setLoading(false);
+  }, [managedResort, selectedDate, t]);
+
+  const loadPlatformData = useCallback(async () => {
     setLoading(true);
     setMembersLoading(true);
     setDayAvailableLoading(true);
@@ -305,11 +347,35 @@ export default function AdminToday() {
     setLoading(false);
   }, [dispatch, selectedDate, t]);
 
+  const loadData = isResortAdmin ? loadResortData : loadPlatformData;
+
   useEffect(() => {
-    if (isAdmin) {
+    if (isAdmin || isResortAdmin) {
       loadData();
     }
-  }, [isAdmin, loadData]);
+  }, [isAdmin, isResortAdmin, loadData]);
+
+  // Live status and remaining time, while today's desk is on screen.
+  useEffect(() => {
+    if (!isToday || loading || (!isAdmin && !isResortAdmin)) return undefined;
+    let active = true;
+    const poll = async () => {
+      if (document.hidden) return;
+      try {
+        const rows = await fetchLessonSessions(dayKey, { isResortAdmin });
+        if (active) setLessonBookings((prev) => mergeLiveSessions(prev, rows));
+      } catch {
+        // Keep the last known status; the next poll retries.
+      }
+    };
+    const timer = setInterval(poll, LIVE_POLL_MS);
+    document.addEventListener('visibilitychange', poll);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', poll);
+    };
+  }, [dayKey, isAdmin, isResortAdmin, isToday, loading]);
 
   const schoolAvailableMembers = useMemo(
     () => filterAvailableSchoolMembers(schoolMembers, lessonBookings),
@@ -322,20 +388,25 @@ export default function AdminToday() {
   );
 
   const attentionStats = useMemo(
-    () =>
-      buildTodayAttentionStats({
+    () => ({
+      ...buildTodayAttentionStats({
         lessonBookings,
         gearBookings,
         bookingIntents,
         availableTeachers,
       }),
-    [lessonBookings, gearBookings, bookingIntents, availableTeachers]
+      ...countLessonSessions(lessonBookings, dayKey),
+    }),
+    [lessonBookings, gearBookings, bookingIntents, availableTeachers, dayKey]
   );
+
+  const isSessionFilter = SESSION_FILTERS.includes(deskFilter);
 
   const filteredLessons = useMemo(() => {
     if (deskFilter === 'unassigned') return [];
+    if (isSessionFilter) return filterBookingsBySession(lessonBookings, deskFilter, dayKey);
     return filterBookingsForDesk(lessonBookings, deskFilter);
-  }, [lessonBookings, deskFilter]);
+  }, [lessonBookings, deskFilter, isSessionFilter, dayKey]);
 
   const filteredGear = useMemo(() => {
     if (deskFilter === 'unassigned') return [];
@@ -343,15 +414,17 @@ export default function AdminToday() {
   }, [gearBookings, deskFilter]);
 
   const showIntents =
-    deskFilter === 'unassigned' ||
-    ((loading || bookingIntents.length > 0) && deskFilter === 'all');
+    isAdmin &&
+    (deskFilter === 'unassigned' ||
+      ((loading || bookingIntents.length > 0) && deskFilter === 'all'));
 
   const filterEmptyMessage = useMemo(() => {
     if (deskFilter === 'pendingPayment') return t('adminToday.filters.emptyPendingPayment');
     if (deskFilter === 'missingInvoice') return t('adminToday.filters.emptyMissingInvoice');
     if (deskFilter === 'unassigned') return t('adminToday.filters.emptyUnassigned');
+    if (isSessionFilter) return t('adminToday.filters.emptySession');
     return null;
-  }, [deskFilter, t]);
+  }, [deskFilter, isSessionFilter, t]);
 
   const ganancias = useMemo(
     () => (showGanancias ? calcAdminTodayGanancias(lessonBookings, gearBookings) : null),
@@ -372,7 +445,7 @@ export default function AdminToday() {
     return <LoadingScreen isDashboard />;
   }
 
-  if (!isAdmin) {
+  if (!isAdmin && !isResortAdmin) {
     return <Navigate to="/access-denied" replace />;
   }
 
@@ -452,10 +525,19 @@ export default function AdminToday() {
           stats={attentionStats}
           activeFilter={deskFilter}
           onFilterChange={setDeskFilter}
+          visibleKeys={[
+            ...(isToday ? SESSION_FILTERS : []),
+            ...(isAdmin ? PLATFORM_CARDS : RESORT_ADMIN_CARDS),
+          ]}
           t={t}
         />
 
-        <TodayDeskFilters value={deskFilter} onChange={setDeskFilter} t={t} />
+        <TodayDeskFilters
+          value={deskFilter}
+          onChange={setDeskFilter}
+          visibleValues={isAdmin ? undefined : RESORT_ADMIN_FILTERS}
+          t={t}
+        />
 
         {showIntents && (
           <TodayIntentsSection
@@ -492,13 +574,15 @@ export default function AdminToday() {
                 }
                 onOpenDetails={handleOpenDetails}
                 onBookingUpdated={handleBookingUpdated}
-                createButtonLabel={t('adminBookings.newBooking')}
+                showInvoice={isAdmin}
+                createButtonLabel={isAdmin ? t('adminBookings.newBooking') : undefined}
                 onCreateBooking={handleCreateLessonBooking}
                 t={t}
               />
             </Box>
           )}
 
+          {isAdmin && (
           <Box
             sx={{
               flex: {
@@ -522,9 +606,10 @@ export default function AdminToday() {
               t={t}
             />
           </Box>
+          )}
         </Stack>
 
-        {deskFilter !== 'unassigned' && (
+        {isAdmin && deskFilter !== 'unassigned' && !isSessionFilter && (
           <TodayGearSection
             loading={loading}
             bookings={filteredGear}
@@ -542,7 +627,7 @@ export default function AdminToday() {
           />
         )}
 
-        {showGanancias && (
+        {isAdmin && showGanancias && (
           <TodayGananciasSection
             loading={loading}
             gananciasByCurrency={ganancias?.byCurrency}

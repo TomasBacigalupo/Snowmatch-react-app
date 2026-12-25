@@ -1369,7 +1369,22 @@
         "quincenaFirst": "1ª quincena",
         "quincenaSecond": "2ª quincena"
     },
+    "lessonSession": {
+        "scheduled": "Sin empezar",
+        "inClass": "En clase",
+        "ended": "Terminada",
+        "missed": "No iniciada",
+        "remaining": "Quedan {{minutes}} min",
+        "pastEnd": "Pasó el fin",
+        "startLate": "Inicio cargado después",
+        "endLate": "Fin cargado después",
+        "startedAt": "Empezó {{time}}",
+        "endedAt": "Terminó {{time}}",
+        "startedAtRecorded": "Empezó {{time}} (cargado {{recorded}})",
+        "endedAtRecorded": "Terminó {{time}} (cargado {{recorded}})"
+    },
     "adminToday": {
+        "noManagedResort": "Tu usuario no tiene un centro asignado.",
         "pageTitle": "Hoy",
         "heading": "Hoy",
         "headingTomorrow": "Mañana",
@@ -1395,6 +1410,9 @@
             "net": "Neto"
         },
         "attention": {
+            "inClass": "En clase ahora",
+            "pastEnd": "Pasaron el fin",
+            "missed": "No iniciadas",
             "unassigned": "Sin asignar",
             "teaching": "En clase",
             "available": "Disponibles",
@@ -1404,6 +1422,7 @@
             "gear": "Equipos"
         },
         "filters": {
+            "emptySession": "No hay clases con este estado.",
             "all": "Todos",
             "pendingPayment": "Pagos pendientes",
             "missingInvoice": "Sin factura",

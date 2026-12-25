@@ -1179,7 +1179,22 @@
         "quincenaFirst": "1st half",
         "quincenaSecond": "2nd half"
     },
+    "lessonSession": {
+        "scheduled": "Not started",
+        "inClass": "In class",
+        "ended": "Finished",
+        "missed": "Never started",
+        "remaining": "{{minutes}} min left",
+        "pastEnd": "Past scheduled end",
+        "startLate": "Start added later",
+        "endLate": "End added later",
+        "startedAt": "Started {{time}}",
+        "endedAt": "Ended {{time}}",
+        "startedAtRecorded": "Started {{time}} (entered {{recorded}})",
+        "endedAtRecorded": "Ended {{time}} (entered {{recorded}})"
+    },
     "adminToday": {
+        "noManagedResort": "Your user has no resort assigned.",
         "pageTitle": "Today",
         "heading": "Today",
         "headingTomorrow": "Tomorrow",
@@ -1205,6 +1220,9 @@
             "net": "Net"
         },
         "attention": {
+            "inClass": "In class now",
+            "pastEnd": "Past end",
+            "missed": "Never started",
             "unassigned": "Unassigned",
             "teaching": "Teaching",
             "available": "Available",
@@ -1214,6 +1232,7 @@
             "gear": "Gear"
         },
         "filters": {
+            "emptySession": "No lessons with this status.",
             "all": "All",
             "pendingPayment": "Pending payments",
             "missingInvoice": "Missing invoice",

@@ -70,7 +70,7 @@ export default function ChatConversationList({
     
     // Comportamiento original para compatibilidad
     const conversation = conversations.byId[conversationId]; 
-    if(user.role === 'STUDENT'){
+    if(user?.role === 'STUDENT'){
       navigate(PATH_GUEST.chatView(conversation.conversationId));
     }else{
       navigate(PATH_DASHBOARD.chat.view(conversation.conversationId));

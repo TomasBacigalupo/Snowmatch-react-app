@@ -16,6 +16,8 @@ TodayAttentionStrip.propTypes = {
   stats: PropTypes.object,
   activeFilter: PropTypes.string,
   onFilterChange: PropTypes.func,
+  /** Card keys to show. All of them by default. */
+  visibleKeys: PropTypes.arrayOf(PropTypes.string),
   t: PropTypes.func.isRequired,
 };
 
@@ -24,6 +26,7 @@ export default function TodayAttentionStrip({
   stats,
   activeFilter,
   onFilterChange,
+  visibleKeys,
   t,
 }) {
   const theme = useTheme();
@@ -35,7 +38,31 @@ export default function TodayAttentionStrip({
       ? `${fNumber(pendingCount)} - ${pendingAmounts}`
       : fNumber(pendingCount);
 
-  const cards = [
+  const allCards = [
+    {
+      key: 'inClass',
+      filter: 'inClass',
+      label: t('adminToday.attention.inClass'),
+      value: stats?.inClassCount ?? 0,
+      icon: 'eva:play-circle-fill',
+      color: theme.palette.success.main,
+    },
+    {
+      key: 'pastEnd',
+      filter: 'pastEnd',
+      label: t('adminToday.attention.pastEnd'),
+      value: stats?.pastEndCount ?? 0,
+      icon: 'eva:clock-fill',
+      color: theme.palette.warning.main,
+    },
+    {
+      key: 'missed',
+      filter: 'missed',
+      label: t('adminToday.attention.missed'),
+      value: stats?.missedCount ?? 0,
+      icon: 'eva:close-circle-fill',
+      color: theme.palette.error.main,
+    },
     {
       key: 'unassigned',
       filter: 'unassigned',
@@ -95,6 +122,7 @@ export default function TodayAttentionStrip({
       muted: true,
     },
   ];
+  const cards = visibleKeys ? allCards.filter((card) => visibleKeys.includes(card.key)) : allCards;
 
   return (
     <Stack

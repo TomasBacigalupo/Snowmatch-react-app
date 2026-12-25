@@ -14,8 +14,11 @@ import Label from '../../../../components/Label';
 import { getBookingCustomerLabel } from '../../../../utils/adminBookingParticipants';
 import {
   formatBookingSlotLabel,
+  formatDateQueryParam,
   getBookingHoursForDay,
 } from '../../../../utils/adminTodayBookings';
+import { formatDayClock, getSessionEventsForDay } from '../../../../utils/lessonSessions';
+import LessonSessionStatus from '../LessonSessionStatus';
 import { setBookingInvoiceCreated } from '../../../../redux/slices/admin';
 import { formatDeskMoney, getPaymentStatusColor } from './todayDeskUtils';
 
@@ -24,6 +27,7 @@ TodayDeskBookingRow.propTypes = {
   selectedDate: PropTypes.instanceOf(Date),
   isGear: PropTypes.bool,
   showSlot: PropTypes.bool,
+  showInvoice: PropTypes.bool,
   onOpenDetails: PropTypes.func,
   onBookingUpdated: PropTypes.func,
   t: PropTypes.func.isRequired,
@@ -34,6 +38,7 @@ export default function TodayDeskBookingRow({
   selectedDate,
   isGear = false,
   showSlot = true,
+  showInvoice = true,
   onOpenDetails,
   onBookingUpdated,
   t,
@@ -49,9 +54,11 @@ export default function TodayDeskBookingRow({
   const hoursLabel = isGear
     ? null
     : getBookingHoursForDay(booking, selectedDate, t);
-  const slotLabel = !isGear && showSlot
-    ? formatBookingSlotLabel(booking, selectedDate, t)
-    : null;
+  const dayKey = formatDateQueryParam(selectedDate);
+  const clockLabel = isGear ? '' : formatDayClock(booking, dayKey);
+  const slotLabel =
+    clockLabel || (!isGear && showSlot ? formatBookingSlotLabel(booking, selectedDate, t) : null);
+  const sessionEvents = isGear ? [] : getSessionEventsForDay(booking, dayKey);
   const stateLabel = isGear ? booking?.state || '—' : null;
 
   const handleInvoiceChange = async (event) => {
@@ -138,6 +145,9 @@ export default function TodayDeskBookingRow({
               </Typography>
             )}
           </Stack>
+          {sessionEvents.map((event) => (
+            <LessonSessionStatus key={event.id} event={event} sx={{ pt: 0.5 }} />
+          ))}
         </Stack>
 
         <Stack
@@ -157,22 +167,24 @@ export default function TodayDeskBookingRow({
             })}
           </Label>
 
-          <FormControlLabel
-            control={
-              <Checkbox
-                size="small"
-                checked={!!booking?.invoiceCreated}
-                disabled={invoiceBusy}
-                onChange={handleInvoiceChange}
-              />
-            }
-            label={
-              <Typography variant="caption" color="text.secondary">
-                {t('adminToday.desk.invoice')}
-              </Typography>
-            }
-            sx={{ m: 0, mr: 0 }}
-          />
+          {showInvoice && (
+            <FormControlLabel
+              control={
+                <Checkbox
+                  size="small"
+                  checked={!!booking?.invoiceCreated}
+                  disabled={invoiceBusy}
+                  onChange={handleInvoiceChange}
+                />
+              }
+              label={
+                <Typography variant="caption" color="text.secondary">
+                  {t('adminToday.desk.invoice')}
+                </Typography>
+              }
+              sx={{ m: 0, mr: 0 }}
+            />
+          )}
         </Stack>
       </Stack>
     </Box>

@@ -131,6 +131,7 @@ const AGENCY_ADMIN_NAV_ITEMS = (agencyPath) => [
 
 const RESORT_ADMIN_NAV_ITEMS = [
   { title: 'dashboard', path: PATH_DASHBOARD.admin.dashboard, icon: NAV_ICONS.analytics },
+  { title: 'today', path: PATH_DASHBOARD.admin.today, icon: NAV_ICONS.calendar },
   { title: 'review teachers', path: PATH_DASHBOARD.admin.review, icon: NAV_ICONS.reviewTeachers },
   { title: 'user calendars', path: PATH_DASHBOARD.admin.userCalendars, icon: NAV_ICONS.calendar },
   { title: 'clients', path: PATH_DASHBOARD.admin.reviewClients, icon: NAV_ICONS.people },

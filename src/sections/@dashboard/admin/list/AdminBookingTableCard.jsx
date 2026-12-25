@@ -8,7 +8,9 @@ import { Avatar, Checkbox, TableRow, TableCell, Typography, MenuItem, Box, Card 
 import Label from '../../../../components/Label';
 import Iconify from '../../../../components/Iconify';
 import { TableMoreMenu } from '../../../../components/table';
-import { formatCompactBookingDateRange } from '../../../../utils/adminTodayBookings';
+import { formatCompactBookingDateRange, formatDateQueryParam } from '../../../../utils/adminTodayBookings';
+import { pickListSessionEvent } from '../../../../utils/lessonSessions';
+import LessonSessionStatus from '../LessonSessionStatus';
 import { getBookingCustomerLabel } from '../../../../utils/adminBookingParticipants';
 // ----------------------------------------------------------------------
 
@@ -160,6 +162,10 @@ export default function AdminBookingTableCard({
                                 })}
                             </Label>
                         </Box>
+                        <LessonSessionStatus
+                            event={pickListSessionEvent(row, formatDateQueryParam(new Date()))}
+                            sx={{ mb: 1 }}
+                        />
                     </Box>
 
                     {!compact && (

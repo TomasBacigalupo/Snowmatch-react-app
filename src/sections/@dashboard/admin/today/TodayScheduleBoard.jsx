@@ -24,6 +24,7 @@ TodayScheduleBoard.propTypes = {
   emptyMessage: PropTypes.string,
   onOpenDetails: PropTypes.func,
   onBookingUpdated: PropTypes.func,
+  showInvoice: PropTypes.bool,
   onCreateBooking: PropTypes.func,
   createButtonLabel: PropTypes.string,
   t: PropTypes.func.isRequired,
@@ -34,6 +35,7 @@ function TeacherBlock({
   selectedDate,
   onOpenDetails,
   onBookingUpdated,
+  showInvoice,
   t,
 }) {
   const theme = useTheme();
@@ -86,6 +88,7 @@ function TeacherBlock({
             booking={booking}
             selectedDate={selectedDate}
             showSlot={false}
+            showInvoice={showInvoice}
             onOpenDetails={onOpenDetails}
             onBookingUpdated={onBookingUpdated}
             t={t}
@@ -101,10 +104,11 @@ TeacherBlock.propTypes = {
   selectedDate: PropTypes.instanceOf(Date),
   onOpenDetails: PropTypes.func,
   onBookingUpdated: PropTypes.func,
+  showInvoice: PropTypes.bool,
   t: PropTypes.func.isRequired,
 };
 
-function SlotColumn({ title, groups, loading, selectedDate, onOpenDetails, onBookingUpdated, emptyLabel, t }) {
+function SlotColumn({ title, groups, loading, selectedDate, onOpenDetails, onBookingUpdated, showInvoice, emptyLabel, t }) {
   return (
     <Box sx={{ minWidth: 0, flex: 1 }}>
       <Typography
@@ -133,6 +137,7 @@ function SlotColumn({ title, groups, loading, selectedDate, onOpenDetails, onBoo
             selectedDate={selectedDate}
             onOpenDetails={onOpenDetails}
             onBookingUpdated={onBookingUpdated}
+            showInvoice={showInvoice}
             t={t}
           />
         ))
@@ -148,6 +153,7 @@ SlotColumn.propTypes = {
   selectedDate: PropTypes.instanceOf(Date),
   onOpenDetails: PropTypes.func,
   onBookingUpdated: PropTypes.func,
+  showInvoice: PropTypes.bool,
   emptyLabel: PropTypes.string,
   t: PropTypes.func.isRequired,
 };
@@ -162,6 +168,7 @@ export default function TodayScheduleBoard({
   onBookingUpdated,
   onCreateBooking,
   createButtonLabel,
+  showInvoice = true,
   t,
 }) {
   const teacherGroups = groupLessonsByTeacherForDesk(
@@ -215,6 +222,7 @@ export default function TodayScheduleBoard({
             selectedDate={selectedDate}
             onOpenDetails={onOpenDetails}
             onBookingUpdated={onBookingUpdated}
+            showInvoice={showInvoice}
             emptyLabel={t('adminToday.desk.morningEmpty')}
             t={t}
           />
@@ -225,6 +233,7 @@ export default function TodayScheduleBoard({
             selectedDate={selectedDate}
             onOpenDetails={onOpenDetails}
             onBookingUpdated={onBookingUpdated}
+            showInvoice={showInvoice}
             emptyLabel={t('adminToday.desk.afternoonEmpty')}
             t={t}
           />

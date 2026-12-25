@@ -45,6 +45,7 @@ import PayoutEditModal from './PayoutEditModal';
 import ReassignTeacherDrawer from './ReassignTeacherDrawer';
 import BookingRentalFulfillmentSection from './BookingRentalFulfillmentSection';
 import BookingCapacityEditor from './BookingCapacityEditor';
+import LessonSessionStatus from '../LessonSessionStatus';
 // hooks
 import useResponsive from 'src/hooks/useResponsive';
 // utils
@@ -1394,6 +1395,9 @@ export default function BookingDetailsDrawer({
                           <Typography variant="caption" color="text.secondary">
                             {formatEventDuration(session.start, session.end)}
                           </Typography>
+                          {!['PENDING', 'DECLINED'].includes(booking?.state) && (
+                            <LessonSessionStatus event={session} detailed sx={{ mt: 0.5 }} />
+                          )}
                         </Box>
                         <Iconify icon="eva:chevron-right-fill" sx={{ color: 'text.disabled' }} />
                       </Stack>

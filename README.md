@@ -1,5 +1,9 @@
 School operator dashboard (Create React App + Minimals). Production: https://app.snowmatch.pro
 
+## Rental shop admin
+
+`RENTAL_ADMIN` lands on `/dashboard/rental/mostrador`. Shop pages: counter, rentals (pick-up / return), stock, seasons and prices, discounts, settings. Platform admins pick a shop on those pages and assign a rental admin from Proveedores de rental (`PUT /api/rental/admin/providers/:id/admins/:userId`). Spec: hub `docs/rental.md`.
+
 Repo: https://github.com/TomasBacigalupo/Snowmatch-react-app  
 Hub path: `ui/gs-mgui`
 

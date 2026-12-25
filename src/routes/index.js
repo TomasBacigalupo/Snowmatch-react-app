@@ -388,7 +388,7 @@ export default function Router() {
           path: 'dashboard',
           element: (
             <AuthGuard>
-              <RoleBasedGuard accessibleRoles={['ADMIN', 'TEACHER', 'SCHOOL_ADMIN', 'RESORT_ADMIN', 'AGENCY_ADMIN']}>
+              <RoleBasedGuard accessibleRoles={['ADMIN', 'TEACHER', 'SCHOOL_ADMIN', 'RESORT_ADMIN', 'AGENCY_ADMIN', 'RENTAL_ADMIN']}>
                 <DashboardLayout />
               </RoleBasedGuard>
             </AuthGuard>
@@ -481,6 +481,18 @@ export default function Router() {
                 { element: <Chat />, index: true },
                 { path: 'new', element: <Chat /> },
                 { path: ':conversationKey', element: <Chat /> },
+              ],
+            },
+            {
+              path: 'rental',
+              children: [
+                { element: <Navigate to="/dashboard/rental/mostrador" replace />, index: true },
+                { path: 'mostrador', element: <RentalShopCounter /> },
+                { path: 'alquileres', element: <RentalShopRentals /> },
+                { path: 'stock', element: <RentalShopStock /> },
+                { path: 'precios', element: <RentalShopPrices /> },
+                { path: 'descuentos', element: <RentalShopDiscounts /> },
+                { path: 'ajustes', element: <RentalShopSettings /> },
               ],
             },
             { path: 'calendar', element: <Calendar /> },
@@ -713,6 +725,12 @@ const AdminTeacherPayRates = Loadable(lazy(() => import('../pages/dashboard/Admi
 const AdminResortDashboard = Loadable(lazy(() => import('../pages/dashboard/AdminResortDashboard')));
 const AdminToday = Loadable(lazy(() => import('../pages/dashboard/AdminToday')));
 const AdminRental = Loadable(lazy(() => import('../pages/dashboard/AdminRental')));
+const RentalShopCounter = Loadable(lazy(() => import('../pages/dashboard/RentalShopCounter')));
+const RentalShopRentals = Loadable(lazy(() => import('../pages/dashboard/RentalShopRentals')));
+const RentalShopStock = Loadable(lazy(() => import('../pages/dashboard/RentalShopStock')));
+const RentalShopPrices = Loadable(lazy(() => import('../pages/dashboard/RentalShopPrices')));
+const RentalShopDiscounts = Loadable(lazy(() => import('../pages/dashboard/RentalShopDiscounts')));
+const RentalShopSettings = Loadable(lazy(() => import('../pages/dashboard/RentalShopSettings')));
 const AdminGroupLessonResorts = Loadable(lazy(() => import('../pages/dashboard/AdminGroupLessonResorts')));
 const AdminGroupLessonResortDetail = Loadable(lazy(() => import('../pages/dashboard/AdminGroupLessonResortDetail')));
 const AdminResortCertificates = Loadable(lazy(() => import('../pages/dashboard/AdminResortCertificates')));

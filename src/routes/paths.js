@@ -211,7 +211,16 @@ export const PATH_DASHBOARD = {
     schoolMemberLessons: path(ROOTS_DASHBOARD, '/admin/school-member-lessons'),
     schoolMembers: path(ROOTS_DASHBOARD, '/admin/school-members'),
     pricing: path(ROOTS_DASHBOARD, '/admin/pricing'),
-  }
+  },
+  rentalShop: {
+    root: path(ROOTS_DASHBOARD, '/rental'),
+    counter: path(ROOTS_DASHBOARD, '/rental/mostrador'),
+    rentals: path(ROOTS_DASHBOARD, '/rental/alquileres'),
+    stock: path(ROOTS_DASHBOARD, '/rental/stock'),
+    prices: path(ROOTS_DASHBOARD, '/rental/precios'),
+    discounts: path(ROOTS_DASHBOARD, '/rental/descuentos'),
+    settings: path(ROOTS_DASHBOARD, '/rental/ajustes'),
+  },
 };
 
 export const PATH_DOCS = 'https://docs-minimals.vercel.app/introduction';

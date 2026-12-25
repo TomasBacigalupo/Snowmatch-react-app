@@ -61,7 +61,8 @@ const initialState = {
   isTeacher: false,
   isStudent: false,
   isResortAdmin: false,
-  isAgencyAdmin: false
+  isAgencyAdmin: false,
+  isRentalAdmin: false
 };
 
 const handlers = {
@@ -81,6 +82,7 @@ const handlers = {
       isAdmin: user?.role === 'ADMIN',
       isResortAdmin: user?.role === 'RESORT_ADMIN',
       isAgencyAdmin: user?.role === 'AGENCY_ADMIN',
+      isRentalAdmin: user?.role === 'RENTAL_ADMIN',
     };
   },
   LOGIN: (state, action) => {
@@ -98,6 +100,7 @@ const handlers = {
       isAdmin: user?.role === 'ADMIN',
       isResortAdmin: user?.role === 'RESORT_ADMIN',
       isAgencyAdmin: user?.role === 'AGENCY_ADMIN',
+      isRentalAdmin: user?.role === 'RENTAL_ADMIN',
     };
   },
   ADDTOPREMIUM: (state) => ({
@@ -119,6 +122,7 @@ const handlers = {
       isAdmin: false,
       isResortAdmin: false,
       isAgencyAdmin: false,
+      isRentalAdmin: false,
     };
   },
   REGISTER: (state, action) => {
@@ -137,6 +141,7 @@ const handlers = {
       isAdmin: user?.role === 'ADMIN',
       isResortAdmin: user?.role === 'RESORT_ADMIN',
       isAgencyAdmin: user?.role === 'AGENCY_ADMIN',
+      isRentalAdmin: user?.role === 'RENTAL_ADMIN',
     };
     
     console.log('REGISTER reducer:', { 
@@ -164,6 +169,7 @@ const handlers = {
       isAdmin: user?.role === 'ADMIN',
       isResortAdmin: user?.role === 'RESORT_ADMIN',
       isAgencyAdmin: user?.role === 'AGENCY_ADMIN',
+      isRentalAdmin: user?.role === 'RENTAL_ADMIN',
     };
   },
   UPDATE: (state, action) => {

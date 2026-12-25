@@ -16,6 +16,9 @@ export function validateRentalLine(rental, t, { requireMeasurements = true } = {
   if (!rental.itemId) {
     return t('adminBookings.rental.validationItem');
   }
+  if (!rental.variantId) {
+    return t('adminBookings.rental.validationItem');
+  }
   if (!rental.startDate || !rental.endDate) {
     return t('adminBookings.rental.validationDates');
   }

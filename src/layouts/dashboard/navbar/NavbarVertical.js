@@ -101,6 +101,19 @@ const ADMIN_NAV_ITEMS = [
     ],
   },
   {
+    title: 'rental shop',
+    path: PATH_DASHBOARD.rentalShop.counter,
+    icon: NAV_ICONS.ecommerce,
+    children: [
+      { title: 'rental counter', path: PATH_DASHBOARD.rentalShop.counter },
+      { title: 'rental bookings', path: PATH_DASHBOARD.rentalShop.rentals },
+      { title: 'rental stock', path: PATH_DASHBOARD.rentalShop.stock },
+      { title: 'rental prices', path: PATH_DASHBOARD.rentalShop.prices },
+      { title: 'rental discounts', path: PATH_DASHBOARD.rentalShop.discounts },
+      { title: 'rental settings', path: PATH_DASHBOARD.rentalShop.settings },
+    ],
+  },
+  {
     title: 'escuela',
     path: PATH_DASHBOARD.admin.schoolMembers,
     icon: NAV_ICONS.school,
@@ -127,6 +140,15 @@ const ADMIN_NAV_ITEMS = [
 
 const AGENCY_ADMIN_NAV_ITEMS = (agencyPath) => [
   { title: 'mi agencia', path: agencyPath, icon: NAV_ICONS.user },
+];
+
+const RENTAL_SHOP_NAV_ITEMS = [
+  { title: 'rental counter', path: PATH_DASHBOARD.rentalShop.counter, icon: NAV_ICONS.booking },
+  { title: 'rental bookings', path: PATH_DASHBOARD.rentalShop.rentals, icon: NAV_ICONS.calendar },
+  { title: 'rental stock', path: PATH_DASHBOARD.rentalShop.stock, icon: NAV_ICONS.ecommerce },
+  { title: 'rental prices', path: PATH_DASHBOARD.rentalShop.prices, icon: NAV_ICONS.invoice },
+  { title: 'rental discounts', path: PATH_DASHBOARD.rentalShop.discounts, icon: NAV_ICONS.banking },
+  { title: 'rental settings', path: PATH_DASHBOARD.rentalShop.settings, icon: NAV_ICONS.user },
 ];
 
 const RESORT_ADMIN_NAV_ITEMS = [
@@ -190,6 +212,12 @@ export default function NavbarVertical({ isOpenSidebar, onCloseSidebar, isGuest,
     if (userRole === 'RESORT_ADMIN') {
       return [{
         items: RESORT_ADMIN_NAV_ITEMS,
+      }];
+    }
+
+    if (userRole === 'RENTAL_ADMIN') {
+      return [{
+        items: RENTAL_SHOP_NAV_ITEMS,
       }];
     }
 

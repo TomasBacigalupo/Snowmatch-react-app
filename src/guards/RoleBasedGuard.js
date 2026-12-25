@@ -8,6 +8,7 @@ import { useSnackbar } from 'notistack';
 import AccessDenied from 'src/pages/AccessDenied';
 import { PATH_AUTH, PATH_DASHBOARD } from 'src/routes/paths';
 import { agencyAdminHomePath, isAgencyAdminPath } from 'src/utils/agencyAdmins';
+import { isRentalAdminPath, rentalAdminHomePath } from 'src/utils/rentalAdmins';
 
 // ----------------------------------------------------------------------
 
@@ -23,7 +24,7 @@ const useCurrentRole = () => {
 };
 
 export default function RoleBasedGuard({ accessibleRoles, children }) {
-  const { isAuthenticated, isStudent, isTeacher, isAdmin, isResortAdmin, isAgencyAdmin, user, isInitialized } = useAuth()
+  const { isAuthenticated, isStudent, isTeacher, isAdmin, isResortAdmin, isAgencyAdmin, isRentalAdmin, user, isInitialized } = useAuth()
   const currentRole = useCurrentRole();
   const dispatch = useDispatch()
   const { requestedRoute } = useSelector (state => state.config)
@@ -63,11 +64,18 @@ export default function RoleBasedGuard({ accessibleRoles, children }) {
     if (isAgencyAdmin) {
       return <Navigate to={agencyAdminHomePath(user)} />
     }
+    if (isRentalAdmin) {
+      return <Navigate to={rentalAdminHomePath()} />
+    }
     return <Navigate to={'/access-denied'} />
   }
 
   if (isAgencyAdmin && !isAgencyAdminPath(pathname, user)) {
     return <Navigate to={agencyAdminHomePath(user)} replace />
+  }
+
+  if (isRentalAdmin && !isRentalAdminPath(pathname)) {
+    return <Navigate to={rentalAdminHomePath()} replace />
   }
 
   if (isTeacher) {

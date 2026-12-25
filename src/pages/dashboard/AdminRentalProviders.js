@@ -46,6 +46,7 @@ import {
   clearProvidersError,
 } from '../../redux/slices/rental';
 import useAuth from '../../hooks/useAuth';
+import axios from '../../utils/axios';
 
 const RESORT_OPTIONS = [
   { value: 'CERRO_CATEDRAL', label: 'Cerro Catedral' },
@@ -76,7 +77,9 @@ const emptyForm = () => ({
 export default function AdminRentalProviders() {
   const { themeStretch } = useSettings();
   const dispatch = useDispatch();
-  const { isResortAdmin, user } = useAuth();
+  const { isResortAdmin, isAdmin, user } = useAuth();
+  const [assignUserId, setAssignUserId] = useState('');
+  const [assignProviderId, setAssignProviderId] = useState('');
   const lockedResort = isResortAdmin ? user?.managedResort : null;
   const { providers, providersLoading, providersError } = useSelector((s) => s.rental);
 
@@ -304,6 +307,18 @@ export default function AdminRentalProviders() {
                             <Iconify icon="eva:edit-fill" />
                           </IconButton>
                         </Tooltip>
+                        {isAdmin ? (
+                          <Tooltip title="Asignar admin de rental">
+                            <IconButton
+                              onClick={() => {
+                                setAssignProviderId(row.id);
+                                setAssignUserId('');
+                              }}
+                            >
+                              <Iconify icon="eva:person-add-fill" />
+                            </IconButton>
+                          </Tooltip>
+                        ) : null}
                         <Tooltip title="Eliminar">
                           <IconButton color="error" onClick={() => setDeleteTarget(row)}>
                             <Iconify icon="eva:trash-2-fill" />
@@ -431,6 +446,36 @@ export default function AdminRentalProviders() {
             <Button onClick={() => setDeleteTarget(null)}>Cancelar</Button>
             <Button color="error" variant="contained" onClick={handleDelete} disabled={providersLoading}>
               Eliminar
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+        <Dialog open={Boolean(assignProviderId)} onClose={() => setAssignProviderId('')} maxWidth="xs" fullWidth>
+          <DialogTitle>Asignar admin de rental</DialogTitle>
+          <DialogContent>
+            <TextField
+              sx={{ mt: 1 }}
+              fullWidth
+              label="ID de usuario"
+              value={assignUserId}
+              onChange={(e) => setAssignUserId(e.target.value)}
+            />
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setAssignProviderId('')}>Cancelar</Button>
+            <Button
+              variant="contained"
+              onClick={async () => {
+                try {
+                  await axios.put(`/api/rental/admin/providers/${assignProviderId}/admins/${assignUserId}`);
+                  setSnackbar({ open: true, message: 'Admin de rental asignado', severity: 'success' });
+                  setAssignProviderId('');
+                } catch (e) {
+                  setSnackbar({ open: true, message: String(e || 'No se pudo asignar'), severity: 'error' });
+                }
+              }}
+            >
+              Asignar
             </Button>
           </DialogActions>
         </Dialog>

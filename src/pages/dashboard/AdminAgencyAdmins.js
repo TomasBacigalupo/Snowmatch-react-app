@@ -28,6 +28,7 @@ import { useSnackbar } from 'notistack';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Page from '../../components/Page';
+import LoadingScreen from '../../components/LoadingScreen';
 import HeaderBreadcrumbs from '../../components/HeaderBreadcrumbs';
 import { DialogAnimate } from '../../components/animate';
 import useSettings from '../../hooks/useSettings';
@@ -52,7 +53,7 @@ function agencyLabel(agencies, agencyId) {
 export default function AdminAgencyAdmins() {
   const { t } = useTranslation();
   const { themeStretch } = useSettings();
-  const { isAdmin } = useAuth();
+  const { isAdmin, isInitialized } = useAuth();
   const dispatch = useDispatch();
   const { enqueueSnackbar } = useSnackbar();
   const { agencyAdmins, searchedUser, isLoading } = useSelector((state) => state.admin);
@@ -80,7 +81,7 @@ export default function AdminAgencyAdmins() {
   const defaultAgencyId = agencyOptions[0]?.id != null ? String(agencyOptions[0].id) : '';
 
   useEffect(() => {
-    if (!isAdmin) return undefined;
+    if (!isInitialized || !isAdmin) return undefined;
     let cancelled = false;
     Promise.all([dispatch(getAgencyAdmins()), dispatch(getAgencies())])
       .catch(() => undefined)
@@ -90,7 +91,7 @@ export default function AdminAgencyAdmins() {
     return () => {
       cancelled = true;
     };
-  }, [dispatch, isAdmin]);
+  }, [dispatch, isAdmin, isInitialized]);
 
   useEffect(() => {
     if (!selectedAgencyId && defaultAgencyId) setSelectedAgencyId(defaultAgencyId);
@@ -101,6 +102,10 @@ export default function AdminAgencyAdmins() {
 
   const rows = useMemo(() => agencyAdmins || [], [agencyAdmins]);
   const showSkeleton = !hasLoaded || (isLoading && !rows.length);
+
+  if (!isInitialized) {
+    return <LoadingScreen isDashboard />;
+  }
 
   if (!isAdmin) {
     return <Navigate to="/access-denied" replace />;

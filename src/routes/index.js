@@ -11,8 +11,8 @@ import GuestGuard from '../guards/GuestGuard';
 import AuthGuard from '../guards/AuthGuard';
 // import RoleBasedGuard from '../guards/RoleBasedGuard';
 // config
-import { PATH_AFTER_LOGIN } from '../config';
 import { PATH_EL_COLORADO_DECK } from './paths';
+import RoleHomeRedirect from '../guards/RoleHomeRedirect';
 // components
 import LoadingScreen from '../components/LoadingScreen';
 import DeepLinkHandler from '../components/DeepLinkHandler';
@@ -57,6 +57,7 @@ const AdminRentalProviders = Loadable(lazy(() => import('../pages/dashboard/Admi
 const AdminAgencies = Loadable(lazy(() => import('../pages/dashboard/AdminAgencies')));
 const AdminAgencyDetail = Loadable(lazy(() => import('../pages/dashboard/AdminAgencyDetail')));
 const AdminAgencyAdmins = Loadable(lazy(() => import('../pages/dashboard/AdminAgencyAdmins')));
+const AdminRentalAdmins = Loadable(lazy(() => import('../pages/dashboard/AdminRentalAdmins')));
 
 export default function Router() {
   const isMobile = false;
@@ -394,7 +395,7 @@ export default function Router() {
             </AuthGuard>
           ),
           children: [
-            { element: <Navigate to={PATH_AFTER_LOGIN} replace />, index: true },
+            { element: <RoleHomeRedirect />, index: true },
             { path: 'app', element: <GeneralApp /> },
             { path: 'ecommerce', element: <GeneralEcommerce /> },
             { path: 'discounts', element: <Discounts /> },
@@ -537,6 +538,7 @@ export default function Router() {
                 { path: 'clinic-interests', element: <AdminClinicInterests /> },
                 { path: 'resort-admins', element: <AdminResortAdmins /> },
                 { path: 'agency-admins', element: <AdminAgencyAdmins /> },
+                { path: 'rental-admins', element: <AdminRentalAdmins /> },
                 { path: 'school-member-lessons', element: <AdminSchoolMemberLessons /> },
                 { path: 'school-members', element: <AdminSchoolMembers /> },
                 { path: 'user-calendars', element: <AdminUserCalendars /> },

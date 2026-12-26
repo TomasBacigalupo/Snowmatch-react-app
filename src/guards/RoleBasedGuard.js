@@ -1,14 +1,11 @@
 import PropTypes from 'prop-types';
-import { Container, Alert, AlertTitle } from '@mui/material';
 import useAuth from 'src/hooks/useAuth';
 import { useDispatch, useSelector } from 'src/redux/store';
 import { setRequestedRoute } from 'src/redux/slices/config';
 import { Navigate, useLocation } from 'react-router';
-import { useSnackbar } from 'notistack';
-import AccessDenied from 'src/pages/AccessDenied';
-import { PATH_AUTH, PATH_DASHBOARD } from 'src/routes/paths';
-import { agencyAdminHomePath, isAgencyAdminPath } from 'src/utils/agencyAdmins';
-import { isRentalAdminPath, rentalAdminHomePath } from 'src/utils/rentalAdmins';
+import LoadingScreen from 'src/components/LoadingScreen';
+import { PATH_AUTH } from 'src/routes/paths';
+import { canAccessDashboardPath, roleHomePath } from 'src/utils/roleAccess';
 
 // ----------------------------------------------------------------------
 
@@ -24,15 +21,14 @@ const useCurrentRole = () => {
 };
 
 export default function RoleBasedGuard({ accessibleRoles, children }) {
-  const { isAuthenticated, isStudent, isTeacher, isAdmin, isResortAdmin, isAgencyAdmin, isRentalAdmin, user, isInitialized } = useAuth()
+  const { isAuthenticated, isStudent, isTeacher, user, isInitialized } = useAuth()
   const currentRole = useCurrentRole();
   const dispatch = useDispatch()
   const { requestedRoute } = useSelector (state => state.config)
-  const {enqueueSnackbar} = useSnackbar()
   const { pathname } = useLocation()
 
   if (!isInitialized) {
-    return <>{children}</>;
+    return <LoadingScreen isDashboard={pathname.startsWith('/dashboard')} />;
   }
 
   if (isAuthenticated && requestedRoute !== null) {
@@ -43,7 +39,6 @@ export default function RoleBasedGuard({ accessibleRoles, children }) {
   
 
   if (!accessibleRoles.includes(currentRole)) { 
-    // enqueueSnackbar('You should not be here', { variant: 'error' })
     if (isStudent) {
       return <Navigate to={'/'} />
     }
@@ -53,29 +48,12 @@ export default function RoleBasedGuard({ accessibleRoles, children }) {
       if (user && !user.resorts && (!user.resorts || user.resorts.length === 0)) {
         return <Navigate to={PATH_AUTH.teacherDetails} />
       }
-      return <Navigate to={'/dashboard'} />
     }
-    if (isAdmin) {
-      return <Navigate to={'/dashboard/admin/bookings'} />
-    }
-    if (isResortAdmin) {
-      return <Navigate to={PATH_DASHBOARD.admin.dashboard} />
-    }
-    if (isAgencyAdmin) {
-      return <Navigate to={agencyAdminHomePath(user)} />
-    }
-    if (isRentalAdmin) {
-      return <Navigate to={rentalAdminHomePath()} />
-    }
-    return <Navigate to={'/access-denied'} />
+    return <Navigate to={roleHomePath(user)} replace />
   }
 
-  if (isAgencyAdmin && !isAgencyAdminPath(pathname, user)) {
-    return <Navigate to={agencyAdminHomePath(user)} replace />
-  }
-
-  if (isRentalAdmin && !isRentalAdminPath(pathname)) {
-    return <Navigate to={rentalAdminHomePath()} replace />
+  if (pathname.startsWith('/dashboard') && !canAccessDashboardPath(user, pathname)) {
+    return <Navigate to={roleHomePath(user)} replace />
   }
 
   if (isTeacher) {

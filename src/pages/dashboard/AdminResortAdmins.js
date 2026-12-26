@@ -28,6 +28,7 @@ import { useSnackbar } from 'notistack';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Page from '../../components/Page';
+import LoadingScreen from '../../components/LoadingScreen';
 import HeaderBreadcrumbs from '../../components/HeaderBreadcrumbs';
 import { DialogAnimate } from '../../components/animate';
 import useSettings from '../../hooks/useSettings';
@@ -53,7 +54,7 @@ const RESORT_OPTIONS = ADMIN_BOOKING_RESORT_OPTIONS.filter((option) => option.va
 export default function AdminResortAdmins() {
   const { t } = useTranslation();
   const { themeStretch } = useSettings();
-  const { isAdmin } = useAuth();
+  const { isAdmin, isInitialized } = useAuth();
   const dispatch = useDispatch();
   const { enqueueSnackbar } = useSnackbar();
   const { resortAdmins, searchedUser, isLoading } = useSelector((state) => state.admin);
@@ -77,7 +78,7 @@ export default function AdminResortAdmins() {
   const [busyUserId, setBusyUserId] = useState(null);
 
   useEffect(() => {
-    if (!isAdmin) return undefined;
+    if (!isInitialized || !isAdmin) return undefined;
     let cancelled = false;
     dispatch(getResortAdmins(1))
       .catch(() => undefined)
@@ -87,10 +88,14 @@ export default function AdminResortAdmins() {
     return () => {
       cancelled = true;
     };
-  }, [dispatch, isAdmin]);
+  }, [dispatch, isAdmin, isInitialized]);
 
   const rows = useMemo(() => resortAdmins || [], [resortAdmins]);
   const showSkeleton = !hasLoaded || (isLoading && !rows.length);
+
+  if (!isInitialized) {
+    return <LoadingScreen isDashboard />;
+  }
 
   if (!isAdmin) {
     return <Navigate to="/access-denied" replace />;

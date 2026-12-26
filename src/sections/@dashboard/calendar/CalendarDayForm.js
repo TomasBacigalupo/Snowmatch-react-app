@@ -30,6 +30,7 @@ import { getTeacher, getTeachers } from 'src/redux/slices/admin';
 import { useSelector } from 'react-redux';
 import { SKI_RESORTS } from 'src/utils/constants';
 import dayjs from 'dayjs';
+import { blockLimitErrorMessage, datesInRange } from '../../../utils/blockLimits';
 
 
 // ----------------------------------------------------------------------
@@ -92,6 +93,8 @@ export default function CalendarDayForm({ event, range, onCancel, clients, membe
   const { teachers } = useSelector((state) => state.admin)
 
   const [block, setBlock] = useState('block')
+  const [blockReason, setBlockReason] = useState('TRAINING')
+  const [blockNote, setBlockNote] = useState('')
   const [timeSelected, setTimeSelected] = useState(null)
   const [customStartTime, setCustomStartTime] = useState(dayjs().hour(9).minute(0))
   const [customEndTime, setCustomEndTime] = useState(dayjs().hour(17).minute(0))
@@ -129,17 +132,27 @@ export default function CalendarDayForm({ event, range, onCancel, clients, membe
     // price: Yup.number().min(0).max(1000000).required('Description is required'),
   });
 
-  const handleBlock = () => {
-    const [start, end] = values.dateRange; // Destructure start and end from dateRange
-
-    dispatch(blockDays(
-      start,
-      end,
-      timeSelected,
-      "Bloqueado por el instructor"
-    ))
-    enqueueSnackbar("Calendario bloqueado");
-    onCancel();
+  const handleBlock = async () => {
+    const [start, end] = values.dateRange;
+    const noteByReason = {
+      SICK: 'Sick',
+      TRAINING: 'Training',
+      REST: 'Descanso',
+      COURSE: 'Course',
+      OTHER: blockNote.trim() || 'Blocked',
+    };
+    try {
+      await dispatch(blockDays(start, end, timeSelected, noteByReason[blockReason], {
+        dates: datesInRange(start, end),
+        reason: blockReason,
+        startTime: timeSelected === 'CUSTOM' ? customStartTime.format('HH:mm') : undefined,
+        endTime: timeSelected === 'CUSTOM' ? customEndTime.format('HH:mm') : undefined,
+      }));
+      enqueueSnackbar(translate('blockLimits.blocked'));
+      onCancel();
+    } catch (error) {
+      enqueueSnackbar(blockLimitErrorMessage(error, (key, vars) => translate(key, vars) || key), { variant: 'error' });
+    }
   }
 
   const handleAssign = () => {
@@ -485,6 +498,32 @@ export default function CalendarDayForm({ event, range, onCancel, clients, membe
           />
         </Box>
         {block === 'block' && <>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label={translate('blockLimits.reason')}
+            value={blockReason}
+            onChange={(event) => setBlockReason(event.target.value)}
+            sx={{ mt: 2 }}
+            SelectProps={{ native: true }}
+          >
+            <option value="TRAINING">{translate('blockLimits.reasons.TRAINING')}</option>
+            <option value="SICK">{translate('blockLimits.reasons.SICK')}</option>
+            <option value="REST">{translate('blockLimits.reasons.REST')}</option>
+            <option value="COURSE">{translate('blockLimits.reasons.COURSE')}</option>
+            <option value="OTHER">{translate('blockLimits.reasons.OTHER')}</option>
+          </TextField>
+          {blockReason === 'OTHER' ? (
+            <TextField
+              fullWidth
+              size="small"
+              label={translate('blockLimits.detail')}
+              value={blockNote}
+              onChange={(event) => setBlockNote(event.target.value.slice(0, 150))}
+              sx={{ mt: 1 }}
+            />
+          ) : null}
           <Grid spacing={2} direction={{ xs: 'column', md: 'column ' }}>
             <Paper
               onClick={() => {

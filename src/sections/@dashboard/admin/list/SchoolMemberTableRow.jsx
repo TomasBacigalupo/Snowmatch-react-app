@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Box, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
+import { Avatar, Box, Chip, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import Iconify from '../../../../components/Iconify';
 import Label from '../../../../components/Label';
@@ -23,6 +23,7 @@ SchoolMemberTableRow.propTypes = {
   onApprove: PropTypes.func,
   onReject: PropTypes.func,
   onRemove: PropTypes.func,
+  overSickLimit: PropTypes.bool,
 };
 
 export default function SchoolMemberTableRow({
@@ -35,6 +36,7 @@ export default function SchoolMemberTableRow({
   onApprove,
   onReject,
   onRemove,
+  overSickLimit = false,
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -58,6 +60,9 @@ export default function SchoolMemberTableRow({
       <TableCell sx={{ display: 'flex', alignItems: 'center' }}>
         <Avatar alt={name} src={row?.imageLink} sx={{ mr: 2 }} />
         <StackName name={name} email={row?.email} />
+        {overSickLimit ? (
+          <Chip size="small" color="warning" label={t('blockLimits.overSickLimit')} sx={{ ml: 1 }} />
+        ) : null}
       </TableCell>
       <TableCell>{resorts || '—'}</TableCell>
       <TableCell>{row?.level ?? '—'}</TableCell>

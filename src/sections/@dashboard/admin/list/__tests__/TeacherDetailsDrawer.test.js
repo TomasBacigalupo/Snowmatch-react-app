@@ -5,6 +5,10 @@ import TeacherDetailsDrawer, { teacherDrawerVisibleMaxHeight } from '../TeacherD
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
+jest.mock('notistack', () => ({
+  useSnackbar: () => ({ enqueueSnackbar: jest.fn() }),
+}));
+
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key, vars) => {
@@ -72,6 +76,11 @@ jest.mock('src/components/Iconify', () => ({
 jest.mock('../TeacherAdminNotes', () => ({
   __esModule: true,
   default: () => <div>Notas internas</div>,
+}));
+
+jest.mock('../TeacherBlockLimits', () => ({
+  __esModule: true,
+  default: () => <div>Límites de bloqueo</div>,
 }));
 
 jest.mock('../InstructorCertificateDetailsDrawer', () => ({

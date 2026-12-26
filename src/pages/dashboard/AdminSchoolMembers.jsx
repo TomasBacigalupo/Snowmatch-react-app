@@ -54,6 +54,14 @@ import {
 } from '../../redux/slices/business';
 import { getTeachers } from '../../redux/slices/admin';
 import TeacherDetailsDrawer from '../../sections/@dashboard/admin/list/TeacherDetailsDrawer';
+import BlockLimitsDialog from '../../sections/@dashboard/admin/BlockLimitsDialog';
+import axios from '../../utils/axios';
+import {
+  currentMonthKey,
+  DEFAULT_SCHOOL_BUSINESS_ID,
+  isOverSickLimit,
+  usageByTeacherId,
+} from '../../utils/blockLimits';
 import SchoolMembersSummary from '../../sections/@dashboard/admin/list/SchoolMembersSummary';
 import SchoolMemberTableRow from '../../sections/@dashboard/admin/list/SchoolMemberTableRow';
 import SchoolMemberTableCard from '../../sections/@dashboard/admin/list/SchoolMemberTableCard';
@@ -66,7 +74,7 @@ import {
   getSchoolMemberDisplayName,
 } from '../../utils/schoolMembers';
 
-const SCHOOL_BUSINESS_ID = 13;
+const SCHOOL_BUSINESS_ID = DEFAULT_SCHOOL_BUSINESS_ID;
 
 const getTeacherLabel = (teacher) => {
   if (!teacher) return '';
@@ -111,6 +119,10 @@ export default function AdminSchoolMembers() {
   const [isAdding, setIsAdding] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null);
   const [isConfirming, setIsConfirming] = useState(false);
+  const [businessId, setBusinessId] = useState(SCHOOL_BUSINESS_ID);
+  const [schools, setSchools] = useState([]);
+  const [limitsOpen, setLimitsOpen] = useState(false);
+  const [usageMap, setUsageMap] = useState({});
 
   const isPending = tab === 'pending';
   const sourceTeachers = isPending ? pending : members;
@@ -166,25 +178,47 @@ export default function AdminSchoolMembers() {
       ? t('adminSchoolMembers.emptyPending')
       : t('adminSchoolMembers.emptyMembers');
 
-  const loadLists = async () => {
+  const loadLists = async (schoolId = businessId) => {
     await Promise.all([
-      dispatch(getAdminBusinessMembers(SCHOOL_BUSINESS_ID)),
-      dispatch(getAdminBusinessPending(SCHOOL_BUSINESS_ID)),
+      dispatch(getAdminBusinessMembers(schoolId)),
+      dispatch(getAdminBusinessPending(schoolId)),
     ]);
+    try {
+      const usage = await axios.get(`/api/admin/business/${schoolId}/block-usage`, {
+        params: { month: currentMonthKey() },
+      });
+      setUsageMap(usageByTeacherId(usage.data));
+    } catch (error) {
+      setUsageMap({});
+    }
     setHasLoaded(true);
   };
 
   useEffect(() => {
     if (!isInitialized || !isAdmin) return undefined;
+    axios
+      .get('/api/business')
+      .then((response) => {
+        const rows = Array.isArray(response.data) ? response.data : [];
+        setSchools(rows.filter((school) => school?.id != null));
+      })
+      .catch(() => setSchools([]));
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, isInitialized]);
 
-    dispatch(setManagedBusinessId(SCHOOL_BUSINESS_ID));
-    loadLists();
+  useEffect(() => {
+    if (!isInitialized || !isAdmin) return undefined;
+
+    setHasLoaded(false);
+    dispatch(setManagedBusinessId(businessId));
+    loadLists(businessId);
 
     return () => {
       dispatch(setManagedBusinessId(null));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, isAdmin, isInitialized]);
+  }, [dispatch, isAdmin, isInitialized, businessId]);
 
   useEffect(() => {
     if (!addDialogOpen) return undefined;
@@ -336,14 +370,38 @@ export default function AdminSchoolMembers() {
           <Typography component="h1" variant="h5" sx={{ fontWeight: 700, lineHeight: 1.3 }}>
             {t('adminSchoolMembers.heading')}
           </Typography>
-          <Button
-            variant="contained"
-            size="small"
-            startIcon={<Iconify icon="eva:plus-fill" />}
-            onClick={handleOpenAddDialog}
-          >
-            {t('adminSchoolMembers.addMember.button')}
-          </Button>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <FormControl size="small" sx={{ minWidth: 180 }}>
+              <InputLabel>{t('blockLimits.school')}</InputLabel>
+              <Select
+                label={t('blockLimits.school')}
+                value={businessId}
+                onChange={(event) => setBusinessId(Number(event.target.value))}
+              >
+                {(schools.some((school) => Number(school.id) === businessId)
+                  ? schools
+                  : [{ id: businessId, name: t('blockLimits.defaultSchool') }, ...schools]
+                ).map(
+                  (school) => (
+                    <MenuItem key={school.id} value={school.id}>
+                      {school.name || school.id}
+                    </MenuItem>
+                  )
+                )}
+              </Select>
+            </FormControl>
+            <Button variant="outlined" size="small" onClick={() => setLimitsOpen(true)}>
+              {t('blockLimits.schoolTitle')}
+            </Button>
+            <Button
+              variant="contained"
+              size="small"
+              startIcon={<Iconify icon="eva:plus-fill" />}
+              onClick={handleOpenAddDialog}
+            >
+              {t('adminSchoolMembers.addMember.button')}
+            </Button>
+          </Stack>
         </Stack>
 
         <SchoolMembersSummary kpis={kpis} loading={!hasLoaded} />
@@ -455,6 +513,7 @@ export default function AdminSchoolMembers() {
                             onApprove={() => openConfirm('approve', row)}
                             onReject={() => openConfirm('reject', row)}
                             onRemove={() => openConfirm('remove', row)}
+                            overSickLimit={isOverSickLimit(usageMap[row.id])}
                           />
                         ))}
                     {!showSkeleton && (
@@ -485,6 +544,7 @@ export default function AdminSchoolMembers() {
                         onApprove={() => openConfirm('approve', row)}
                         onReject={() => openConfirm('reject', row)}
                         onRemove={() => openConfirm('remove', row)}
+                        overSickLimit={isOverSickLimit(usageMap[row.id])}
                       />
                     ))}
                 {!showSkeleton && isNotFound && (
@@ -521,6 +581,7 @@ export default function AdminSchoolMembers() {
           open={drawerOpen}
           onClose={handleCloseDrawer}
           teacher={selectedTeacher}
+          businessId={businessId}
           onWapp={() => handleContactWapp(selectedTeacher)}
           onEvents={() => selectedTeacher?.id && navigate(PATH_DASHBOARD.admin.events(selectedTeacher.id))}
           onConfirm={isPending ? () => openConfirm('approve', selectedTeacher) : undefined}
@@ -534,6 +595,13 @@ export default function AdminSchoolMembers() {
             isPending ? t('adminSchoolMembers.menu.reject') : t('adminSchoolMembers.menu.remove')
           }
           confirmIcon="eva:checkmark-circle-2-fill"
+        />
+
+        <BlockLimitsDialog
+          open={limitsOpen}
+          onClose={() => setLimitsOpen(false)}
+          businessId={businessId}
+          onSaved={() => loadLists(businessId)}
         />
 
         <DialogAnimate open={addDialogOpen} onClose={handleCloseAddDialog}>

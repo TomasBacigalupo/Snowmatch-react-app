@@ -1,4 +1,36 @@
 {
+    "blockLimits": {
+        "school": "School",
+        "defaultSchool": "School 13",
+        "schoolTitle": "Block limits",
+        "schoolHelp": "Empty means unlimited. 0 means none allowed. Sick is counted in days; the other reasons in half days.",
+        "sickUnit": "Days per month",
+        "halfDayUnit": "Half days per month",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saved": "Limits saved",
+        "memberSaved": "Instructor limits saved",
+        "invalidLimit": "Enter a whole number of 0 or more, or leave it empty",
+        "memberTitle": "Block limits",
+        "useSchoolLimit": "Use school limit",
+        "customLimit": "Custom limit",
+        "reload": "Reload",
+        "overSickLimit": "Over sick limit",
+        "unlimitedUsed": "{{used}} used · unlimited",
+        "usedOfLimit": "{{used}} of {{limit}}",
+        "exceeded": "You cannot block {{reason}}: {{used}} of {{limit}} in {{month}}",
+        "saveError": "Could not save the limits",
+        "reason": "Reason",
+        "detail": "Details",
+        "blocked": "Calendar blocked",
+        "reasons": {
+            "SICK": "Sick",
+            "TRAINING": "Training",
+            "REST": "Rest",
+            "COURSE": "Course",
+            "OTHER": "Other"
+        }
+    },
     "themeMode": {
         "switchToDark": "Switch to dark mode",
         "switchToLight": "Switch to light mode"
@@ -721,6 +753,7 @@
         "administradores": "Administrators",
         "resort admins": "Schools",
         "agency admins": "Agencies",
+        "rental admins": "Rental",
         "mi agencia": "My agency",
         "school member lessons": "Teacher hours",
         "school members": "School members",
@@ -972,6 +1005,62 @@
             "button": "Revoke",
             "title": "Revoke admin?",
             "message": "{{name}} will no longer be an agency admin.",
+            "cancel": "Cancel",
+            "confirm": "Revoke",
+            "success": "Admin revoked.",
+            "error": "Could not revoke the admin."
+        }
+    },
+    "adminRentalAdmins": {
+        "title": "Rental admins",
+        "heading": "Rental admins",
+        "shop": "Shop",
+        "empty": "There are no rental admins yet.",
+        "table": {
+            "name": "Name",
+            "email": "Email",
+            "shop": "Shop",
+            "actions": "Actions"
+        },
+        "create": {
+            "button": "Create admin",
+            "title": "Create rental admin",
+            "email": "Email",
+            "name": "Name",
+            "lastname": "Last name",
+            "cancel": "Cancel",
+            "submit": "Create and send password",
+            "success": "Admin created. We sent a temporary password by email.",
+            "error": "Could not create the admin."
+        },
+        "assign": {
+            "title": "Assign an existing user",
+            "email": "User email",
+            "search": "Search",
+            "notFound": "We could not find a user with that email.",
+            "found": "Found: {{name}} ({{email}}) — role: {{role}}",
+            "button": "Assign as admin",
+            "success": "User assigned as rental admin.",
+            "error": "Could not assign the admin."
+        },
+        "assignShop": {
+            "button": "Assign shop",
+            "title": "Assign shop",
+            "message": "Choose the shop managed by {{name}}.",
+            "cancel": "Cancel",
+            "confirm": "Save shop",
+            "success": "Shop assigned.",
+            "error": "Could not assign the shop."
+        },
+        "reset": {
+            "button": "Send reset",
+            "success": "We sent a password reset email.",
+            "error": "Could not send the reset email."
+        },
+        "revoke": {
+            "button": "Revoke",
+            "title": "Revoke admin?",
+            "message": "{{name}} will no longer be a rental admin.",
             "cancel": "Cancel",
             "confirm": "Revoke",
             "success": "Admin revoked.",
@@ -1693,6 +1782,10 @@
             "clientHint": "Optional for a pending booking (intent). With instructor and no student it stays pending with the instructor on the calendar. With both, a confirmed booking is created.",
             "children": "Children",
             "adults": "Adults",
+            "decreaseChildren": "Decrease children",
+            "increaseChildren": "Increase children",
+            "decreaseAdults": "Decrease adults",
+            "increaseAdults": "Increase adults",
             "comment": "Comment",
             "selectedDates": "Selected dates",
             "teacherTitle": "Instructor",
@@ -1721,17 +1814,30 @@
             "review": {
                 "client": "Client",
                 "persons": "People",
+                "personsSummary": "{{adults}} adults, {{children}} children",
                 "resort": "Resort",
                 "dates": "Dates",
                 "total": "Total",
                 "payment": "Payment",
+                "paymentStatus": "Status",
+                "paymentMethod": "Method",
                 "type": "Type",
                 "agency": "Agency",
                 "groupProduct": "Group product",
                 "teacher": "Instructor",
                 "extras": "Extras",
                 "comment": "Comment",
-                "internalComment": "Internal comment"
+                "internalComment": "Internal comment",
+                "edit": "Edit",
+                "email": "Email",
+                "phone": "Phone",
+                "lesson": "Lesson",
+                "notes": "Notes",
+                "days": "Days",
+                "daysCount_one": "{{count}} day",
+                "daysCount_other": "{{count}} days",
+                "noExtras": "No extras",
+                "broadcastNames": "Pending · {{names}}"
             }
         },
         "agencyBooking": {

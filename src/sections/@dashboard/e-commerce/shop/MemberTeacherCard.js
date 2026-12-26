@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import { paramCase } from 'change-case';
 import { Link as RouterLink, Router, useNavigate } from 'react-router-dom';
 // @mui
-import { Box, Card, Link, Typography, Stack, DialogTitle, DialogActions, Button } from '@mui/material';
+import { Box, Card, Chip, Link, Typography, Stack, DialogTitle, DialogActions, Button } from '@mui/material';
 // routes
 import { PATH_DASHBOARD, PATH_GUEST } from '../../../../routes/paths';
 // utils
@@ -30,9 +30,10 @@ import { LoadingButton } from '@mui/lab';
 MemberTeacherCard.propTypes = {
   teacher: PropTypes.object,
   onOpenDetails: PropTypes.func,
+  overSickLimit: PropTypes.bool,
 };
 
-export default function MemberTeacherCard({ teacher, onOpenDetails }) {
+export default function MemberTeacherCard({ teacher, onOpenDetails, overSickLimit = false }) {
   const { name, lastname, imageLink, stars, level, information, email, state, resorts, id } = teacher || {};
   const theme = useTheme();
   const { translate } = useLocales();
@@ -78,6 +79,9 @@ export default function MemberTeacherCard({ teacher, onOpenDetails }) {
               </Typography>
             </Link>
           )}
+          {overSickLimit ? (
+            <Chip size="small" color="warning" label={translate('blockLimits.overSickLimit')} sx={{ alignSelf: 'flex-start' }} />
+          ) : null}
 
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             {/* <ColorPreview colors={colors} /> */}

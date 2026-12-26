@@ -809,29 +809,36 @@ export function getResortAdminEventsByUserId(id) {
   };
 }
 
-export function blockDays(from, to, lessonTime, note) {
+export function blockDays(from, to, lessonTime, note, extra = {}) {
   return async () => {
     dispatch(slice.actions.startLoading());
     try {
       const createdEvent = await axios.post(`/api/events/block`, {
         from: lessonTime === "AFTERNOON" ? dayjs(from).set('hour', 14): dayjs(from).set('hour', 9),
         to: lessonTime === "MORNING" ? dayjs(to).set('hour', 13): dayjs(to).set('hour', 17),
-        lessonTime,
-        note
+        lessonTime: lessonTime === 'CUSTOM' ? undefined : lessonTime,
+        note,
+        dates: extra.dates,
+        reason: extra.reason,
+        startTime: extra.startTime,
+        endTime: extra.endTime,
       });
+      const created = Array.isArray(createdEvent.data) ? createdEvent.data[0] : createdEvent.data;
       dispatch(slice.actions.createEventSuccess({
         start: lessonTime === "AFTERNOON" ? dayjs(from).set('hour', 14): dayjs(from).set('hour', 9),
         end: lessonTime === "MORNING" ? dayjs(to).set('hour', 13): dayjs(to).set('hour', 17),
-        title: createdEvent.data.title,
-        description: "Bloqueado por el instructor",
+        title: created?.title,
+        description: note || "Bloqueado por el instructor",
         clients: [],
         assignedUsers: [],
         students: [],
-        textColor: createdEvent.data.textColor,
-        id: createdEvent.data.id
+        textColor: created?.textColor,
+        id: created?.id
       }));
+      return createdEvent.data;
     } catch (error) {
       dispatch(slice.actions.hasError(error));
+      throw error;
     }
   };
 }

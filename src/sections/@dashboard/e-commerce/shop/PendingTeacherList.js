@@ -23,9 +23,10 @@ PendingTeacherList.propTypes = {
   loading: PropTypes.bool,
   isPending: PropTypes.bool,
   onOpenDetails: PropTypes.func,
+  overSickIds: PropTypes.array,
 };
 
-export default function PendingTeacherList({ teachers, loading, isPending = false, onOpenDetails }) {
+export default function PendingTeacherList({ teachers, loading, isPending = false, onOpenDetails, overSickIds = [] }) {
 
   const { selectedTeacher, isOpenFireModal, isLoadingModal, isOpenHireModal, success, error } = useSelector((state) => state.business);
   const { translate } = useLocales();
@@ -79,7 +80,12 @@ export default function PendingTeacherList({ teachers, loading, isPending = fals
           (isPending ? (
             <PendingTeacherCard key={teacher?.id || index} teacher={teacher} onOpenDetails={onOpenDetails} />
           ) : (
-            <MemberTeacherCard key={teacher?.id || index} teacher={teacher} onOpenDetails={onOpenDetails} />
+            <MemberTeacherCard
+              key={teacher?.id || index}
+              teacher={teacher}
+              onOpenDetails={onOpenDetails}
+              overSickLimit={overSickIds.includes(Number(teacher?.id))}
+            />
           ))
         )
         )}

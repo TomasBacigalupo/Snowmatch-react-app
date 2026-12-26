@@ -12,7 +12,6 @@ import {
   Checkbox,
   Chip,
   Container,
-  Divider,
   FormControl,
   FormControlLabel,
   Grid,
@@ -34,6 +33,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
+import RemoveIcon from '@mui/icons-material/Remove';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import Page from '../../components/Page';
 import { PATH_DASHBOARD } from '../../routes/paths';
@@ -52,10 +52,7 @@ import {
   setIntentSuccess,
 } from '../../redux/slices/bookings';
 import { fetchGroupLessonResortConfigs } from '../../redux/slices/groupLessonResortConfig';
-import {
-  ADMIN_BOOKING_RESORT_OPTIONS,
-  formatAdminBookingResortLabel,
-} from '../../utils/adminBookingResortOptions';
+import { ADMIN_BOOKING_RESORT_OPTIONS } from '../../utils/adminBookingResortOptions';
 import {
   buildRentalRenterFromClient,
   clearRentalRenterFields,
@@ -73,6 +70,7 @@ import CreateStudentModal from '../../sections/@dashboard/admin/CreateStudentMod
 import AdminAgencySelect from '../../sections/@dashboard/admin/AdminAgencySelect';
 import AgencyBookingStepperModal from '../../sections/@dashboard/admin/AgencyBookingStepperModal';
 import BroadcastTeacherMultiSelect from '../../sections/@dashboard/admin/BroadcastTeacherMultiSelect';
+import AdminCreateBookingReview from '../../sections/@dashboard/admin/AdminCreateBookingReview';
 
 const DEFAULT_RENTAL = {
   itemId: '',
@@ -136,14 +134,6 @@ const PAYMENT_METHOD_LABELS = {
   CREDIT_CARD: 'Tarjeta de Crédito',
 };
 
-const LESSON_TIME_LABELS = {
-  MORNING: 'Morning',
-  MORNING_2_HS: 'Morning (2hs)',
-  AFTERNOON: 'Afternoon',
-  AFTERNOON_2_HS: 'Afternoon (2hs)',
-  ALL_DAY: 'All Day',
-};
-
 function buildInitialFormFromLocation(dateStr) {
   const parsed = parseDateQueryParam(dateStr);
   if (!parsed) {
@@ -195,6 +185,7 @@ export default function AdminCreateBooking() {
   const { intentSuccess, error } = useSelector((state) => state.bookings);
   const groupLessonOffers = useSelector((state) => state.groupLessonResortConfig?.items || []);
   const { agencies } = useSelector((state) => state.agency);
+  const rentalItems = useSelector((state) => state.rental?.items || []);
 
   const resolvedStudentId = formData.student?.id ?? studentId;
   const resolvedTeacherId = formData.teacher?.id ?? teacherId;
@@ -840,8 +831,11 @@ export default function AdminCreateBooking() {
                 }))
               }
               color="primary"
+              aria-label={t('adminBookings.createStepper.decreaseChildren', {
+                defaultValue: 'Restar niños',
+              })}
             >
-              -
+              <RemoveIcon />
             </IconButton>
             <TextField
               sx={{ width: 100 }}
@@ -860,8 +854,11 @@ export default function AdminCreateBooking() {
                 }))
               }
               color="primary"
+              aria-label={t('adminBookings.createStepper.increaseChildren', {
+                defaultValue: 'Sumar niños',
+              })}
             >
-              +
+              <AddIcon />
             </IconButton>
           </Box>
         </Grid>
@@ -875,8 +872,11 @@ export default function AdminCreateBooking() {
                 }))
               }
               color="primary"
+              aria-label={t('adminBookings.createStepper.decreaseAdults', {
+                defaultValue: 'Restar adultos',
+              })}
             >
-              -
+              <RemoveIcon />
             </IconButton>
             <TextField
               sx={{ width: 100 }}
@@ -895,8 +895,11 @@ export default function AdminCreateBooking() {
                 }))
               }
               color="primary"
+              aria-label={t('adminBookings.createStepper.increaseAdults', {
+                defaultValue: 'Sumar adultos',
+              })}
             >
-              +
+              <AddIcon />
             </IconButton>
           </Box>
         </Grid>
@@ -1413,127 +1416,19 @@ export default function AdminCreateBooking() {
     </Box>
   );
 
-  const renderReviewStep = () => {
-    const studentLabel = formData.student
-      ? `${formData.student.name || ''} ${formData.student.lastname || ''}`.trim()
-      : t('adminBookings.createStepper.noClient', { defaultValue: 'Sin cliente' });
-    const teacherLabel = formData.teacher
-      ? `${formData.teacher.name || ''} ${formData.teacher.lastname || ''}`.trim()
-      : broadcastTeacherIds.length > 0
-        ? t('adminBookings.createStepper.broadcastPending', {
-            count: broadcastTeacherIds.length,
-            defaultValue: 'Pendiente · broadcast a {{count}} instructores',
-          })
-        : t('adminBookings.createStepper.pendingTeacher', { defaultValue: 'Pendiente (sin instructor)' });
-
-    return (
-      <Box>
-        <Typography variant="h6" sx={{ mb: 2 }}>
-          {t('adminBookings.createStepper.reviewTitle', { defaultValue: 'Revisión' })}
-        </Typography>
-        <Stack spacing={1.5} sx={{ maxWidth: 640 }}>
-          <ReviewRow
-            label={t('adminBookings.createStepper.review.client', { defaultValue: 'Cliente' })}
-            value={studentLabel}
-          />
-          <ReviewRow
-            label={t('adminBookings.createStepper.review.persons', { defaultValue: 'Personas' })}
-            value={`${formData.adults} adultos, ${formData.children} niños`}
-          />
-          <ReviewRow
-            label={t('adminBookings.createStepper.review.resort', { defaultValue: 'Resort' })}
-            value={formatAdminBookingResortLabel(formData.resort, t)}
-          />
-          <ReviewRow
-            label={t('adminBookings.createStepper.review.dates', { defaultValue: 'Fechas' })}
-            value={
-              formData.dateTimes
-                .filter((dt) => dt.date)
-                .map(
-                  (dt) =>
-                    `${dt.date} · ${LESSON_TIME_LABELS[dt.time] || dt.time} · ${formData.currency} ${dt.price || 0}`
-                )
-                .join('\n') || '—'
-            }
-            multiline
-          />
-          <ReviewRow
-            label={t('adminBookings.createStepper.review.total', { defaultValue: 'Total' })}
-            value={`${formData.currency} ${totalPrice}`}
-          />
-          <ReviewRow
-            label={t('adminBookings.createStepper.review.payment', { defaultValue: 'Pago' })}
-            value={`${PAYMENT_STATUS_LABELS[formData.paymentStatus] || formData.paymentStatus} · ${
-              PAYMENT_METHOD_LABELS[formData.paymentMethod] || formData.paymentMethod
-            }`}
-          />
-          <ReviewRow
-            label={t('adminBookings.createStepper.review.type', { defaultValue: 'Tipo' })}
-            value={formData.bookingType === 'REFERRED' ? 'Referida' : 'Asignado'}
-          />
-          {agencyName ? (
-            <ReviewRow
-              label={t('adminBookings.createStepper.review.agency', { defaultValue: 'Agencia' })}
-              value={agencyName}
-            />
-          ) : null}
-          {formData.groupLessonOffer ? (
-            <ReviewRow
-              label={t('adminBookings.createStepper.review.groupProduct', {
-                defaultValue: 'Producto grupal',
-              })}
-              value={
-                formData.groupLessonOffer.title ||
-                formData.groupLessonOffer.resortDisplayName ||
-                formData.groupLessonOffer.resort
-              }
-            />
-          ) : null}
-          <ReviewRow
-            label={t('adminBookings.createStepper.review.teacher', { defaultValue: 'Instructor' })}
-            value={teacherLabel}
-          />
-          <ReviewRow
-            label={t('adminBookings.createStepper.review.extras', { defaultValue: 'Extras' })}
-            value={[
-              formData.includesLaunch ? 'Almuerzo' : null,
-              formData.includesEquipment ? 'Equipo' : null,
-              formData.showPriceToTeacher ? 'Precio al instructor' : null,
-              formData.needTeacherInvoice ? 'Factura instructor' : null,
-            ]
-              .filter(Boolean)
-              .join(' · ') || '—'}
-          />
-          {formData.comment ? (
-            <ReviewRow
-              label={t('adminBookings.createStepper.review.comment', { defaultValue: 'Comentario' })}
-              value={formData.comment}
-              multiline
-            />
-          ) : null}
-          {formData.internalComment ? (
-            <ReviewRow
-              label={t('adminBookings.createStepper.review.internalComment', {
-                defaultValue: 'Comentario interno',
-              })}
-              value={formData.internalComment}
-              multiline
-            />
-          ) : null}
-          <Divider sx={{ my: 1 }} />
-          <Typography variant="body2" color="text.secondary">
-            {willCreateConfirmedBooking
-              ? t('adminBookings.createStepper.willConfirm', {
-                  defaultValue: 'Se creará una reserva confirmada.',
-                })
-              : t('adminBookings.createStepper.willPending', {
-                  defaultValue: 'Se guardará como reserva pendiente.',
-                })}
-          </Typography>
-        </Stack>
-      </Box>
-    );
-  };
+  const renderReviewStep = () => (
+    <AdminCreateBookingReview
+      formData={formData}
+      totalPrice={totalPrice}
+      agencyName={agencyName}
+      resolvedTeacherId={resolvedTeacherId}
+      isGroupLessonProduct={isGroupLessonProduct}
+      broadcastTeacherIds={broadcastTeacherIds}
+      teachers={teachers}
+      rentalItems={rentalItems}
+      onEditStep={setActiveStep}
+    />
+  );
 
   const renderStepContent = () => {
     switch (activeStep) {
@@ -1658,21 +1553,5 @@ export default function AdminCreateBooking() {
         onApply={handleAgencyBookingApply}
       />
     </Page>
-  );
-}
-
-function ReviewRow({ label, value, multiline }) {
-  return (
-    <Box>
-      <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-        {label}
-      </Typography>
-      <Typography
-        variant="body1"
-        sx={multiline ? { whiteSpace: 'pre-line' } : undefined}
-      >
-        {value}
-      </Typography>
-    </Box>
   );
 }

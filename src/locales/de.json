@@ -1,9 +1,42 @@
 {
+    "blockLimits": {
+        "school": "Schule",
+        "defaultSchool": "Schule 13",
+        "schoolTitle": "Sperrlimits",
+        "schoolHelp": "Leer bedeutet unbegrenzt. 0 bedeutet nicht erlaubt. Krankheit zählt in Tagen, die anderen Gründe in halben Tagen.",
+        "sickUnit": "Tage pro Monat",
+        "halfDayUnit": "Halbe Tage pro Monat",
+        "cancel": "Abbrechen",
+        "save": "Speichern",
+        "saved": "Limits gespeichert",
+        "memberSaved": "Limits des Lehrers gespeichert",
+        "invalidLimit": "Ganze Zahl ab 0 eingeben oder leer lassen",
+        "memberTitle": "Sperrlimits",
+        "useSchoolLimit": "Schullimit verwenden",
+        "customLimit": "Eigenes Limit",
+        "reload": "Aktualisieren",
+        "overSickLimit": "Über dem Krankheitslimit",
+        "unlimitedUsed": "{{used}} genutzt · unbegrenzt",
+        "usedOfLimit": "{{used}} von {{limit}}",
+        "exceeded": "{{reason}} kann nicht gesperrt werden: {{used}} von {{limit}} in {{month}}",
+        "saveError": "Limits konnten nicht gespeichert werden",
+        "reason": "Grund",
+        "detail": "Details",
+        "blocked": "Kalender gesperrt",
+        "reasons": {
+            "SICK": "Krankheit",
+            "TRAINING": "Training",
+            "REST": "Pause",
+            "COURSE": "Kurs",
+            "OTHER": "Sonstiges"
+        }
+    },
     "menu": {
         "lesson reviews": "Bewertungen",
         "administradores": "Administratoren",
         "resort admins": "Schulen",
-        "agency admins": "Agenturen"
+        "agency admins": "Agenturen",
+        "rental admins": "Verleih"
     },
     "themeMode": {
         "switchToDark": "Zum dunklen Modus wechseln",

@@ -133,6 +133,7 @@ export default function NavbarVerticalWithSearch({ isOpenSidebar, onCloseSidebar
               { title: 'rental providers', path: PATH_DASHBOARD.admin.rentalProviders },
               { title: 'group lessons by resort', path: PATH_DASHBOARD.admin.groupLessonResorts },
               { title: 'resort admins', path: PATH_DASHBOARD.admin.resortAdmins },
+              { title: 'rental admins', path: PATH_DASHBOARD.admin.rentalAdmins },
               { title: 'user calendars', path: PATH_DASHBOARD.admin.userCalendars },
             ],
           }]})

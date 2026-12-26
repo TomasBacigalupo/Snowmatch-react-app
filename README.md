@@ -1,8 +1,10 @@
 School operator dashboard (Create React App + Minimals). Production: https://app.snowmatch.pro
 
+Role homes: platform admin `/dashboard/app`, resort admin `/dashboard/admin/dashboard`, rental admin `/dashboard/rental/mostrador`, agency admin their agency page, teacher and school admin `/dashboard/app`. After login the dashboard waits for auth, then sends each role to that home and blocks pages outside the role.
+
 ## Rental shop admin
 
-`RENTAL_ADMIN` lands on `/dashboard/rental/mostrador`. Shop pages: counter, rentals (pick-up / return), stock, seasons and prices, discounts, settings. Platform admins pick a shop on those pages and assign a rental admin from Proveedores de rental (`PUT /api/rental/admin/providers/:id/admins/:userId`). Spec: hub `docs/rental.md`.
+`RENTAL_ADMIN` lands on `/dashboard/rental/mostrador`. Shop pages: counter, rentals (pick-up / return), stock, seasons and prices, discounts, settings. Platform admins pick a shop on those pages. Rental admins are managed from Administradores → Rental (`/dashboard/admin/rental-admins`): create with a temporary password, assign an existing user, change shop, reset password, revoke. Spec: hub `docs/rental.md`.
 
 Repo: https://github.com/TomasBacigalupo/Snowmatch-react-app  
 Hub path: `ui/gs-mgui`
@@ -57,13 +59,21 @@ Finanzas → Tarifas profesores (`/dashboard/admin/teacher-pay-rates`) edits N0�
 
 Admin → Miembros de escuela is a table + details drawer with KPIs (total, pending, authorized, unauthorized) and add / remove / approve / reject. Needs the Node members/requests routes on `snowmatch-api`. School admins load their roster from `GET /api/business/members` and `GET /api/business/requests`, and can open a teacher card to read or write private notes. Admin → Horas de miembros charts assigned vs required hours by month from `GET /api/admin/business/:businessId/lesson-stats/members` (`months[]`). The teacher table shows range totals.
 
+## Monthly block limits
+
+Platform admins pick a school on Miembros de escuela (default school 13) and open **Límites de bloqueo**. School admins open the same dialog from their teachers page. Limits are monthly per reason. Empty is unlimited; `0` is none. The member drawer shows this month's usage and a custom limit per reason, with **Usar límite de la escuela**. Members over the sick limit get a chip on the table, cards, and drawer. Teachers blocking from the calendar pick a reason and see a 409 when a hard limit is exceeded. Needs `snowmatch-api` block-limit routes. Spec: hub `docs/block-limits.md`.
+
+## Admin create booking review
+
+Reservas → Nueva reserva ends on a review step with client, headcount, dates, payment, extras, rental, and instructor outcome. Each card can jump back to that step. Headcount uses plus/minus steppers.
+
 ## Admin user chats
 
 Admin → Mensajes is a searchable read-only inbox (`GET /api/admin/chat/conversations?q=`). Resort admins use the matching `/api/resort-admin/chat/conversations` search.
 
 ## Admin resort admins
 
-Admin → Administradores → Escuelas (`/dashboard/admin/resort-admins`) lists resort admins, creates a new account (temporary password emailed), assigns an existing user to a resort, changes the resort of a current resort admin, sends a reset-password email, and revokes the role. Admin → Administradores → Agencias (`/dashboard/admin/agency-admins`) does the same for agency admins (`managedAgencyId`). An agency admin logs in and lands on `/dashboard/admin/agencies/:id` for that agency only. Booking drawers are view-only: no instructor reassignment, edits, roster, headcount, payouts, or invoice actions. Needs `snowmatch-api` SES mail (`SES_FROM_EMAIL`) plus `managedResort` / `managedAgencyId` on user payloads.
+Admin → Administradores → Escuelas (`/dashboard/admin/resort-admins`) lists resort admins, creates a new account (temporary password emailed), assigns an existing user to a resort, changes the resort of a current resort admin, sends a reset-password email, and revokes the role. Admin → Administradores → Agencias (`/dashboard/admin/agency-admins`) does the same for agency admins (`managedAgencyId`). Admin → Administradores → Rental (`/dashboard/admin/rental-admins`) does the same for rental shop operators (`managedRentalProviderId`). An agency admin logs in and lands on `/dashboard/admin/agencies/:id` for that agency only. Booking drawers are view-only: no instructor reassignment, edits, roster, headcount, payouts, or invoice actions. Needs `snowmatch-api` SES mail (`SES_FROM_EMAIL`) plus `managedResort` / `managedAgencyId` on user payloads.
 
 ## Admin group lesson products
 

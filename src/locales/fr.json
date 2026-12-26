@@ -1,9 +1,42 @@
 {
+    "blockLimits": {
+        "school": "École",
+        "defaultSchool": "École 13",
+        "schoolTitle": "Limites de blocage",
+        "schoolHelp": "Vide signifie illimité. 0 signifie aucun autorisé. La maladie se compte en jours ; les autres motifs en demi-journées.",
+        "sickUnit": "Jours par mois",
+        "halfDayUnit": "Demi-journées par mois",
+        "cancel": "Annuler",
+        "save": "Enregistrer",
+        "saved": "Limites enregistrées",
+        "memberSaved": "Limites de l’instructeur enregistrées",
+        "invalidLimit": "Saisissez un entier supérieur ou égal à 0, ou laissez vide",
+        "memberTitle": "Limites de blocage",
+        "useSchoolLimit": "Utiliser la limite de l’école",
+        "customLimit": "Limite personnalisée",
+        "reload": "Actualiser",
+        "overSickLimit": "Maladie au-delà de la limite",
+        "unlimitedUsed": "{{used}} utilisés · illimité",
+        "usedOfLimit": "{{used}} sur {{limit}}",
+        "exceeded": "Impossible de bloquer {{reason}} : {{used}} sur {{limit}} en {{month}}",
+        "saveError": "Impossible d’enregistrer les limites",
+        "reason": "Motif",
+        "detail": "Détail",
+        "blocked": "Calendrier bloqué",
+        "reasons": {
+            "SICK": "Maladie",
+            "TRAINING": "Entraînement",
+            "REST": "Repos",
+            "COURSE": "Cours",
+            "OTHER": "Autre"
+        }
+    },
     "menu": {
         "lesson reviews": "Avis",
         "administradores": "Administrateurs",
         "resort admins": "Écoles",
-        "agency admins": "Agences"
+        "agency admins": "Agences",
+        "rental admins": "Location"
     },
     "mainHeader": {
         "nuestroEquipo": "Notre équipe"

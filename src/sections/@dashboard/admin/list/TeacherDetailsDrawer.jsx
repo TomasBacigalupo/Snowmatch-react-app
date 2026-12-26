@@ -31,6 +31,8 @@ import { canManageTeacherNotes } from 'src/utils/adminTeacherNotes';
 import { formatAdminBookingResortLabel } from 'src/utils/adminBookingResortOptions';
 import TeacherResortYearsFields from './TeacherResortYearsFields';
 import { resortYearsFromMap, resortYearsMap } from 'src/utils/teacherPayBands';
+import TeacherBlockLimits from './TeacherBlockLimits';
+import { DEFAULT_SCHOOL_BUSINESS_ID } from 'src/utils/blockLimits';
 
 const PANEL_WIDTH = 440;
 const INLINE_PANEL_MAX_HEIGHT = 'calc(100vh - 104px)';
@@ -77,6 +79,7 @@ TeacherDetailsDrawer.propTypes = {
   confirmLabel: PropTypes.string,
   declineLabel: PropTypes.string,
   confirmIcon: PropTypes.string,
+  businessId: PropTypes.number,
 };
 
 export default function TeacherDetailsDrawer({
@@ -91,6 +94,7 @@ export default function TeacherDetailsDrawer({
   confirmLabel,
   declineLabel,
   confirmIcon,
+  businessId,
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -596,6 +600,14 @@ export default function TeacherDetailsDrawer({
                 teacherId={teacherId}
                 currentUserId={currentUserId}
                 currentUserRole={user?.role}
+              />
+            )}
+
+            {canSeeNotes && teacherId && (
+              <TeacherBlockLimits
+                teacherId={Number(teacherId)}
+                businessId={businessId || DEFAULT_SCHOOL_BUSINESS_ID}
+                schoolAdmin={user?.role === 'SCHOOL_ADMIN'}
               />
             )}
           </Stack>

@@ -3,7 +3,8 @@ import orderBy from 'lodash/orderBy';
 // form
 import { useForm } from 'react-hook-form';
 // @mui
-import { Container, Typography, Stack } from '@mui/material';
+import { Button, Container, Typography, Stack } from '@mui/material';
+import BlockLimitsDialog from '../../sections/@dashboard/admin/BlockLimitsDialog';
 // redux
 import { useDispatch, useSelector } from '../../redux/store';
 import { getBusinessPending, getBusinessMembers, filterTeachers } from '../../redux/slices/business';
@@ -34,6 +35,8 @@ import { useParams } from 'react-router';
 import useLocales from 'src/hooks/useLocales'
 import TeacherDetailsDrawer from '../../sections/@dashboard/admin/list/TeacherDetailsDrawer';
 import { canManageTeacherNotes } from '../../utils/adminTeacherNotes';
+import axios from '../../utils/axios';
+import { currentMonthKey, isOverSickLimit, usageByTeacherId } from '../../utils/blockLimits';
 
 
 // ----------------------------------------------------------------------
@@ -56,6 +59,9 @@ export default function EcommerceShop({ isPending = true }) {
     const [openFilter, setOpenFilter] = useState(false);
     const [selectedTeacher, setSelectedTeacher] = useState(null);
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const [limitsOpen, setLimitsOpen] = useState(false);
+    const [usageMap, setUsageMap] = useState({});
+    const isSchoolAdmin = user?.role === 'SCHOOL_ADMIN';
     const canOpenTeacherNotes = canManageTeacherNotes(user?.role);
     const { translate } = useLocales()
 
@@ -64,6 +70,19 @@ export default function EcommerceShop({ isPending = true }) {
     useEffect(() => {
         dispatch(filterTeachers({ resort: query.get('resort') }))
     }, [])
+
+    const loadUsage = () => {
+        if (!isSchoolAdmin || isPending) return;
+        axios
+            .get('/api/business/block-usage', { params: { month: currentMonthKey() } })
+            .then((response) => setUsageMap(usageByTeacherId(response.data)))
+            .catch(() => setUsageMap({}));
+    };
+
+    useEffect(() => {
+        loadUsage();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isSchoolAdmin, isPending]);
 
     const filteredTeachers = applyFilter(isPending ? pending : members, sortBy, filters);
 
@@ -181,6 +200,11 @@ export default function EcommerceShop({ isPending = true }) {
                     <ShopProductSearch teachers={filteredTeachers} />
 
                     <Stack direction="row" spacing={1} flexShrink={0} sx={{ my: 1 }}>
+                        {isSchoolAdmin && !isPending ? (
+                            <Button variant="outlined" size="small" onClick={() => setLimitsOpen(true)}>
+                                {translate('blockLimits.schoolTitle')}
+                            </Button>
+                        ) : null}
                         <FormProvider methods={methods}>
                             <ShopFilterSidebar
                                 onResetAll={handleResetFilter}
@@ -231,6 +255,7 @@ export default function EcommerceShop({ isPending = true }) {
                             }
                             : undefined
                     }
+                    overSickIds={Object.keys(usageMap).filter((id) => isOverSickLimit(usageMap[id])).map(Number)}
                 />
             </Container>
             {canOpenTeacherNotes && (
@@ -245,6 +270,14 @@ export default function EcommerceShop({ isPending = true }) {
                 />
             )}
             <><br /></>
+            {isSchoolAdmin ? (
+                <BlockLimitsDialog
+                    open={limitsOpen}
+                    onClose={() => setLimitsOpen(false)}
+                    schoolAdmin
+                    onSaved={loadUsage}
+                />
+            ) : null}
 
         </Page>
     );

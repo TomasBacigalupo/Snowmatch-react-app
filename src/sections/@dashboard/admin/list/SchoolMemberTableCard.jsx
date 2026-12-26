@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Box, Button, Card, Stack, Typography } from '@mui/material';
+import { Avatar, Box, Button, Card, Chip, Stack, Typography } from '@mui/material';
 import { formatAdminBookingResortLabel } from '../../../../utils/adminBookingResortOptions';
 import {
   getSchoolMemberDisplayName,
@@ -16,6 +16,7 @@ SchoolMemberTableCard.propTypes = {
   onApprove: PropTypes.func,
   onReject: PropTypes.func,
   onRemove: PropTypes.func,
+  overSickLimit: PropTypes.bool,
 };
 
 export default function SchoolMemberTableCard({
@@ -26,6 +27,7 @@ export default function SchoolMemberTableCard({
   onApprove,
   onReject,
   onRemove,
+  overSickLimit = false,
 }) {
   const { t } = useTranslation();
   const name = getSchoolMemberDisplayName(row);
@@ -66,9 +68,12 @@ export default function SchoolMemberTableCard({
               .join(' · ') || '—'}
           </Typography>
         </Box>
-        <Typography variant="caption" color={authorized ? 'success.main' : 'warning.main'}>
-          {authorized ? t('adminSchoolMembers.authorizedYes') : t('adminSchoolMembers.authorizedNo')}
-        </Typography>
+        <Stack alignItems="flex-end" spacing={0.5}>
+          <Typography variant="caption" color={authorized ? 'success.main' : 'warning.main'}>
+            {authorized ? t('adminSchoolMembers.authorizedYes') : t('adminSchoolMembers.authorizedNo')}
+          </Typography>
+          {overSickLimit ? <Chip size="small" color="warning" label={t('blockLimits.overSickLimit')} /> : null}
+        </Stack>
       </Stack>
       <Stack direction="row" spacing={1} sx={{ mt: 1.5 }} onClick={(event) => event.stopPropagation()}>
         {isPending ? (

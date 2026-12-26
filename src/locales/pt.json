@@ -1,4 +1,36 @@
 {
+    "blockLimits": {
+        "school": "Escola",
+        "defaultSchool": "Escola 13",
+        "schoolTitle": "Limites de bloqueio",
+        "schoolHelp": "Vazio significa sem limite. 0 significa que não é permitido. Doença conta em dias; os outros motivos, em meios dias.",
+        "sickUnit": "Dias por mês",
+        "halfDayUnit": "Meios dias por mês",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saved": "Limites salvos",
+        "memberSaved": "Limites do instrutor salvos",
+        "invalidLimit": "Informe um número inteiro maior ou igual a 0, ou deixe vazio",
+        "memberTitle": "Limites de bloqueio",
+        "useSchoolLimit": "Usar limite da escola",
+        "customLimit": "Limite personalizado",
+        "reload": "Atualizar",
+        "overSickLimit": "Doença acima do limite",
+        "unlimitedUsed": "{{used}} usados · sem limite",
+        "usedOfLimit": "{{used}} de {{limit}}",
+        "exceeded": "Você não pode bloquear {{reason}}: {{used}} de {{limit}} em {{month}}",
+        "saveError": "Não foi possível salvar os limites",
+        "reason": "Motivo",
+        "detail": "Detalhe",
+        "blocked": "Calendário bloqueado",
+        "reasons": {
+            "SICK": "Doença",
+            "TRAINING": "Treino",
+            "REST": "Descanso",
+            "COURSE": "Curso",
+            "OTHER": "Outro"
+        }
+    },
     "mainHeader": {
         "nuestroEquipo": "Nossa equipe"
     },
@@ -1158,6 +1190,7 @@
         "administradores": "Administradores",
         "resort admins": "Escolas",
         "agency admins": "Agências",
+        "rental admins": "Rental",
         "mi agencia": "Minha agência",
         "school member lessons": "Horas dos professores",
         "school members": "School members",
@@ -1399,6 +1432,62 @@
             "button": "Revogar",
             "title": "Revogar administrador?",
             "message": "{{name}} deixa de ser administrador de agência.",
+            "cancel": "Cancelar",
+            "confirm": "Revogar",
+            "success": "Administrador revogado.",
+            "error": "Não foi possível revogar o administrador."
+        }
+    },
+    "adminRentalAdmins": {
+        "title": "Administradores de rental",
+        "heading": "Administradores de rental",
+        "shop": "Loja",
+        "empty": "Ainda não há administradores de rental.",
+        "table": {
+            "name": "Nome",
+            "email": "Email",
+            "shop": "Loja",
+            "actions": "Ações"
+        },
+        "create": {
+            "button": "Criar administrador",
+            "title": "Criar administrador de rental",
+            "email": "Email",
+            "name": "Nome",
+            "lastname": "Sobrenome",
+            "cancel": "Cancelar",
+            "submit": "Criar e enviar senha",
+            "success": "Administrador criado. Enviamos uma senha temporária por email.",
+            "error": "Não foi possível criar o administrador."
+        },
+        "assign": {
+            "title": "Atribuir usuário existente",
+            "email": "Email do usuário",
+            "search": "Buscar",
+            "notFound": "Não encontramos um usuário com esse email.",
+            "found": "Encontrado: {{name}} ({{email}}) — função: {{role}}",
+            "button": "Atribuir como administrador",
+            "success": "Usuário atribuído como administrador de rental.",
+            "error": "Não foi possível atribuir o administrador."
+        },
+        "assignShop": {
+            "button": "Atribuir loja",
+            "title": "Atribuir loja",
+            "message": "Escolha a loja administrada por {{name}}.",
+            "cancel": "Cancelar",
+            "confirm": "Salvar loja",
+            "success": "Loja atribuída.",
+            "error": "Não foi possível atribuir a loja."
+        },
+        "reset": {
+            "button": "Enviar redefinição",
+            "success": "Enviamos um email para redefinir a senha.",
+            "error": "Não foi possível enviar o email de redefinição."
+        },
+        "revoke": {
+            "button": "Revogar",
+            "title": "Revogar administrador?",
+            "message": "{{name}} deixa de ser administrador de rental.",
             "cancel": "Cancelar",
             "confirm": "Revogar",
             "success": "Administrador revogado.",
@@ -2115,6 +2204,10 @@
             "clientHint": "Opcional para uma reserva pendente (intent). Com instrutor e sem aluno fica pendente com o instrutor no calendário. Com ambos, cria uma reserva confirmada.",
             "children": "Crianças",
             "adults": "Adultos",
+            "decreaseChildren": "Diminuir crianças",
+            "increaseChildren": "Aumentar crianças",
+            "decreaseAdults": "Diminuir adultos",
+            "increaseAdults": "Aumentar adultos",
             "comment": "Comentário",
             "selectedDates": "Datas selecionadas",
             "teacherTitle": "Instrutor",
@@ -2142,17 +2235,30 @@
             "review": {
                 "client": "Cliente",
                 "persons": "Pessoas",
+                "personsSummary": "{{adults}} adultos, {{children}} crianças",
                 "resort": "Resort",
                 "dates": "Datas",
                 "total": "Total",
                 "payment": "Pagamento",
+                "paymentStatus": "Status",
+                "paymentMethod": "Método",
                 "type": "Tipo",
                 "agency": "Agência",
                 "groupProduct": "Produto em grupo",
                 "teacher": "Instrutor",
                 "extras": "Extras",
                 "comment": "Comentário",
-                "internalComment": "Comentário interno"
+                "internalComment": "Comentário interno",
+                "edit": "Editar",
+                "email": "Email",
+                "phone": "Telefone",
+                "lesson": "Aula",
+                "notes": "Notas",
+                "days": "Dias",
+                "daysCount_one": "{{count}} dia",
+                "daysCount_other": "{{count}} dias",
+                "noExtras": "Sem extras",
+                "broadcastNames": "Pendente · {{names}}"
             }
         },
         "agencyBooking": {

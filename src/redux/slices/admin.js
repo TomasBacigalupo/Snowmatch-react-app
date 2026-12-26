@@ -30,6 +30,7 @@ const initialState = {
   bookingIntents: [],
   resortAdmins: [],
   agencyAdmins: [],
+  rentalAdmins: [],
   searchedUser: null,
   financialData: {
     bookings: [],
@@ -329,6 +330,11 @@ const slice = createSlice({
     getAgencyAdminsSuccess(state, action) {
       state.isLoading = false;
       state.agencyAdmins = action.payload;
+    },
+
+    getRentalAdminsSuccess(state, action) {
+      state.isLoading = false;
+      state.rentalAdmins = action.payload;
     },
 
     findUserByEmailSuccess(state, action) {
@@ -1808,6 +1814,78 @@ export function sendAgencyAdminPasswordReset(userId) {
   return async () => {
     try {
       const response = await axios.post(`/api/admin/agency-admins/${userId}/reset-password`);
+      return response.data;
+    } catch (error) {
+      dispatch(slice.actions.hasError(error));
+      throw error;
+    }
+  };
+}
+
+export function getRentalAdmins() {
+  return async () => {
+    dispatch(slice.actions.startLoading());
+    try {
+      const response = await axios.get('/api/admin/rental-admins');
+      dispatch(slice.actions.getRentalAdminsSuccess(response.data));
+      return response.data;
+    } catch (error) {
+      dispatch(slice.actions.hasError(error));
+      throw error;
+    }
+  };
+}
+
+export function assignRentalAdmin(userId, providerId) {
+  return async () => {
+    dispatch(slice.actions.startLoading());
+    try {
+      const response = await axios.put(
+        `/api/admin/users/${userId}/assign-rental-admin?providerId=${encodeURIComponent(providerId)}`
+      );
+      dispatch(slice.actions.findUserByEmailSuccess(response.data));
+      return response.data;
+    } catch (error) {
+      dispatch(slice.actions.hasError(error));
+      throw error;
+    }
+  };
+}
+
+export function revokeRentalAdmin(userId) {
+  return async () => {
+    dispatch(slice.actions.startLoading());
+    try {
+      const response = await axios.put(`/api/admin/users/${userId}/revoke-rental-admin`);
+      return response.data;
+    } catch (error) {
+      dispatch(slice.actions.hasError(error));
+      throw error;
+    }
+  };
+}
+
+export function createRentalAdmin({ email, name, lastname, providerId }) {
+  return async () => {
+    try {
+      const response = await axios.post('/api/admin/rental-admins', {
+        email,
+        name,
+        lastname,
+        providerId,
+      });
+      return response.data;
+    } catch (error) {
+      dispatch(slice.actions.hasError(error));
+      throw error;
+    }
+  };
+}
+
+export function sendRentalAdminPasswordReset(userId) {
+  return async () => {
+    try {
+      const response = await axios.post(`/api/admin/rental-admins/${userId}/reset-password`);
       return response.data;
     } catch (error) {
       dispatch(slice.actions.hasError(error));

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
@@ -52,7 +52,12 @@ import {
   setIntentSuccess,
 } from '../../redux/slices/bookings';
 import { fetchGroupLessonResortConfigs } from '../../redux/slices/groupLessonResortConfig';
+import { fetchSchoolLessonPrice } from '../../redux/slices/schoolLessonPrices';
 import { ADMIN_BOOKING_RESORT_OPTIONS } from '../../utils/adminBookingResortOptions';
+import {
+  applyLessonPricesToDateTimes,
+  createLessonDateTimeRow,
+} from '../../utils/schoolLessonPrices';
 import {
   buildRentalRenterFromClient,
   clearRentalRenterFields,
@@ -92,7 +97,7 @@ const DEFAULT_RENTAL = {
 const DEFAULT_FORM_DATA = {
   teacher: null,
   student: null,
-  dateTimes: [{ date: '', time: 'ALL_DAY', price: '' }],
+  dateTimes: [{ date: '', time: 'ALL_DAY', price: '', priceEdited: false }],
   resort: 'CERRO_CATEDRAL',
   children: 0,
   adults: 0,
@@ -148,7 +153,7 @@ function buildInitialFormFromLocation(dateStr) {
       ...DEFAULT_FORM_DATA,
       rental: { ...DEFAULT_RENTAL },
       groupLessonOffer: null,
-      dateTimes: [{ date: iso, time: 'ALL_DAY', price: '' }],
+      dateTimes: [{ date: iso, time: 'ALL_DAY', price: '', priceEdited: false }],
     },
     dateRange: { startDate: parsed, endDate: parsed },
   };
@@ -180,10 +185,14 @@ export default function AdminCreateBooking() {
   const [rentalPrefillSource, setRentalPrefillSource] = useState('');
   const [broadcastTeacherIds, setBroadcastTeacherIds] = useState([]);
   const [agencyStepperOpen, setAgencyStepperOpen] = useState(false);
+  const appliedPriceResortRef = useRef(null);
 
   const { teachers } = useSelector((state) => state.admin);
   const { intentSuccess, error } = useSelector((state) => state.bookings);
   const groupLessonOffers = useSelector((state) => state.groupLessonResortConfig?.items || []);
+  const schoolLessonPriceRow = useSelector(
+    (state) => state.schoolLessonPrices?.byResort?.[formData.resort] || null
+  );
   const { agencies } = useSelector((state) => state.agency);
   const rentalItems = useSelector((state) => state.rental?.items || []);
 
@@ -288,6 +297,33 @@ export default function AdminCreateBooking() {
   }, [dispatch]);
 
   useEffect(() => {
+    if (!formData.resort) return;
+    dispatch(fetchSchoolLessonPrice({ resort: formData.resort }));
+  }, [dispatch, formData.resort]);
+
+  useEffect(() => {
+    if (!schoolLessonPriceRow) return;
+    setFormData((prev) => {
+      if (prev.resort !== schoolLessonPriceRow.resort) return prev;
+      const dateTimes = applyLessonPricesToDateTimes(prev.dateTimes, schoolLessonPriceRow);
+      const shouldSyncCurrency =
+        prev.resort !== appliedPriceResortRef.current &&
+        !prev.groupLessonOffer &&
+        !prev.agencyId;
+      appliedPriceResortRef.current = schoolLessonPriceRow.resort;
+      const nextCurrency = shouldSyncCurrency
+        ? schoolLessonPriceRow.currency || prev.currency
+        : prev.currency;
+      if (dateTimes === prev.dateTimes && nextCurrency === prev.currency) return prev;
+      return {
+        ...prev,
+        dateTimes,
+        currency: nextCurrency,
+      };
+    });
+  }, [schoolLessonPriceRow]);
+
+  useEffect(() => {
     if (intentSuccess) {
       enqueueSnackbar(
         t('adminBookings.createStepper.pendingSaved', { defaultValue: 'Reserva pendiente guardada.' }),
@@ -322,7 +358,7 @@ export default function AdminCreateBooking() {
   const handleAddDateTime = () => {
     setFormData((prevData) => ({
       ...prevData,
-      dateTimes: [...prevData.dateTimes, { date: '', time: 'ALL_DAY', price: '' }],
+      dateTimes: [...prevData.dateTimes, createLessonDateTimeRow(schoolLessonPriceRow)],
     }));
   };
 
@@ -334,11 +370,11 @@ export default function AdminCreateBooking() {
       let currentDate = startDate;
 
       while (currentDate <= endDate) {
-        dates.push({
-          date: format(currentDate, 'yyyy-MM-dd'),
-          time: 'ALL_DAY',
-          price: '',
-        });
+        dates.push(
+          createLessonDateTimeRow(schoolLessonPriceRow, {
+            date: format(currentDate, 'yyyy-MM-dd'),
+          })
+        );
         currentDate = addDays(currentDate, 1);
       }
 
@@ -355,29 +391,36 @@ export default function AdminCreateBooking() {
   };
 
   const handlePriceChange = (value, index) => {
-    const updatedDateTimes = [...formData.dateTimes];
-    updatedDateTimes[index].price = value;
     setFormData((prev) => ({
       ...prev,
-      dateTimes: updatedDateTimes,
+      dateTimes: prev.dateTimes.map((dateTime, i) =>
+        i === index ? { ...dateTime, price: value, priceEdited: true } : dateTime
+      ),
     }));
   };
 
   const handleTimeChange = (value, index) => {
-    const updatedDateTimes = [...formData.dateTimes];
-    updatedDateTimes[index].time = value;
-    setFormData((prev) => ({
-      ...prev,
-      dateTimes: updatedDateTimes,
-    }));
+    setFormData((prev) => {
+      const updatedDateTimes = prev.dateTimes.map((dateTime, i) =>
+        i === index ? { ...dateTime, time: value } : dateTime
+      );
+      return {
+        ...prev,
+        dateTimes: applyLessonPricesToDateTimes(updatedDateTimes, schoolLessonPriceRow),
+      };
+    });
   };
 
   const handleRemoveDate = (index) => {
-    const updatedDateTimes = formData.dateTimes.filter((_, i) => i !== index);
-    setFormData((prev) => ({
-      ...prev,
-      dateTimes: updatedDateTimes.length ? updatedDateTimes : [{ date: '', time: 'ALL_DAY', price: '' }],
-    }));
+    setFormData((prev) => {
+      const updatedDateTimes = prev.dateTimes.filter((_, i) => i !== index);
+      return {
+        ...prev,
+        dateTimes: updatedDateTimes.length
+          ? updatedDateTimes
+          : [createLessonDateTimeRow(schoolLessonPriceRow)],
+      };
+    });
   };
 
   const validateRental = () => {
@@ -619,10 +662,9 @@ export default function AdminCreateBooking() {
       }
       if (offer?.price != null && Number.isFinite(Number(offer.price))) {
         const price = String(offer.price);
-        next.dateTimes = prev.dateTimes.map((dt) => ({
-          ...dt,
-          price: dt.price || price,
-        }));
+        next.dateTimes = prev.dateTimes.map((dt) =>
+          dt.priceEdited ? dt : { ...dt, price, priceEdited: true }
+        );
       }
       if (offer?.currency) {
         next.currency = offer.currency;
@@ -671,6 +713,7 @@ export default function AdminCreateBooking() {
             date,
             time: lessonTime,
             price: String(agencyPrice),
+            priceEdited: true,
           },
         ],
       }));
@@ -979,6 +1022,7 @@ export default function AdminCreateBooking() {
           }
         >
           <MenuItem value="ARS">ARS</MenuItem>
+          <MenuItem value="CLP">CLP</MenuItem>
           <MenuItem value="USD">USD</MenuItem>
           <MenuItem value="BRL">BRL</MenuItem>
         </Select>
@@ -995,11 +1039,12 @@ export default function AdminCreateBooking() {
               label={`Date ${index + 1}`}
               value={dateTime.date ? parseISO(dateTime.date) : null}
               onChange={(newValue) => {
-                const updatedDateTimes = [...formData.dateTimes];
-                updatedDateTimes[index].date = newValue ? format(newValue, 'yyyy-MM-dd') : '';
+                const nextDate = newValue ? format(newValue, 'yyyy-MM-dd') : '';
                 setFormData((prev) => ({
                   ...prev,
-                  dateTimes: updatedDateTimes,
+                  dateTimes: prev.dateTimes.map((dateTime, i) =>
+                    i === index ? { ...dateTime, date: nextDate } : dateTime
+                  ),
                 }));
               }}
               slotProps={{ textField: { sx: { minWidth: 180 } } }}

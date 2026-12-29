@@ -1908,6 +1908,27 @@
             }
         }
     },
+    "adminSchoolLessonPrices": {
+        "pageTitle": "Prix des cours particuliers",
+        "heading": "Catalogue des cours particuliers",
+        "subheader": "Prix totaux fixes par durée. Les champs vides ne remplissent pas automatiquement le prix.",
+        "resort": "Station de ski",
+        "currency": "Devise",
+        "currencyHint": "La devise de la station est suggérée lors de la création d'une réservation.",
+        "price2h": "2 heures",
+        "price2hHelper": "MORNING 2 HS / AFTERNOON 2 HS",
+        "priceHalfDay": "Demi-journée (3 h)",
+        "priceHalfDayHelper": "MORNING / AFTERNOON",
+        "priceFullDay": "Journée complète (6 h)",
+        "priceFullDayHelper": "ALL DAY",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "saveSuccess": "Prix enregistrés.",
+        "saveError": "Impossible d'enregistrer les prix.",
+        "loadError": "Impossible de charger les prix.",
+        "invalidAmounts": "Vérifiez que tous les montants sont des nombres valides (≥ 0).",
+        "info": "Configurez le prix total fixe des cours particuliers par station et devise. Lors de la création d'une réservation, le prix est rempli automatiquement selon l'horaire choisi et la devise de la station, mais reste modifiable."
+    },
     "adminBookings": {
         "gearDetail": {
             "pageTitle": "Admin : Réservation de matériel #{{id}}",

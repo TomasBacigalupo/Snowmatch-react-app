@@ -1631,6 +1631,27 @@
         "hoursUnit": "h",
         "yearsUnit": "years"
     },
+    "adminSchoolLessonPrices": {
+        "pageTitle": "Private lesson prices",
+        "heading": "Private lesson catalog",
+        "subheader": "Fixed total prices by duration. Empty fields will not autofill a price.",
+        "resort": "Ski resort",
+        "currency": "Currency",
+        "currencyHint": "The resort currency is suggested as the currency when creating a booking.",
+        "price2h": "2 hours",
+        "price2hHelper": "MORNING 2 HS / AFTERNOON 2 HS",
+        "priceHalfDay": "Half day (3 h)",
+        "priceHalfDayHelper": "MORNING / AFTERNOON",
+        "priceFullDay": "Full day (6 h)",
+        "priceFullDayHelper": "ALL DAY",
+        "save": "Save",
+        "saving": "Saving…",
+        "saveSuccess": "Prices saved.",
+        "saveError": "Could not save prices.",
+        "loadError": "Could not load prices.",
+        "invalidAmounts": "Check that every amount is a valid number (≥ 0).",
+        "info": "Set fixed total prices for private lessons by ski resort and currency. When creating a booking, the price is autofilled based on the selected time and resort currency, but remains editable."
+    },
     "adminBookings": {
         "pageTitle": "Admin Review: List",
         "heading": "Bookings Review List",

@@ -24,6 +24,7 @@ import groupLessonResortConfigReducer from './slices/groupLessonResortConfig';
 import clinicsReducer from './slices/clinics';
 import resortCertificatesReducer from './slices/resortCertificates';
 import teacherPayRatesReducer from './slices/teacherPayRates';
+import schoolLessonPricesReducer from './slices/schoolLessonPrices';
 import agencyReducer from './slices/agency';
 
 
@@ -65,6 +66,7 @@ const rootReducer = combineReducers({
   clinics: clinicsReducer,
   resortCertificates: resortCertificatesReducer,
   teacherPayRates: teacherPayRatesReducer,
+  schoolLessonPrices: schoolLessonPricesReducer,
   agency: agencyReducer,
 });
 

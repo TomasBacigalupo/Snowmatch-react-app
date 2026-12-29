@@ -2058,6 +2058,27 @@
         "hoursUnit": "h",
         "yearsUnit": "anos"
     },
+    "adminSchoolLessonPrices": {
+        "pageTitle": "Preços de aulas particulares",
+        "heading": "Catálogo de aulas particulares",
+        "subheader": "Preços totais fixos por duração. Campos vazios não preenchem preço automaticamente.",
+        "resort": "Centro de esqui",
+        "currency": "Moeda",
+        "currencyHint": "A moeda do centro é sugerida como moeda ao criar uma reserva.",
+        "price2h": "2 horas",
+        "price2hHelper": "MORNING 2 HS / AFTERNOON 2 HS",
+        "priceHalfDay": "Meio dia (3 h)",
+        "priceHalfDayHelper": "MORNING / AFTERNOON",
+        "priceFullDay": "Dia inteiro (6 h)",
+        "priceFullDayHelper": "ALL DAY",
+        "save": "Salvar",
+        "saving": "Salvando…",
+        "saveSuccess": "Preços salvos.",
+        "saveError": "Não foi possível salvar os preços.",
+        "loadError": "Não foi possível carregar os preços.",
+        "invalidAmounts": "Verifique se todos os valores são números válidos (≥ 0).",
+        "info": "Configure o preço total fixo das aulas particulares por centro de esqui e moeda. Ao criar uma reserva, o preço é preenchido automaticamente conforme o horário escolhido e a moeda do centro, mas continua editável."
+    },
     "adminBookings": {
         "pageTitle": "Admin Revisão: Lista",
         "heading": "Lista de revisão de reservas",

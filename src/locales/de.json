@@ -371,6 +371,27 @@
             }
         }
     },
+    "adminSchoolLessonPrices": {
+        "pageTitle": "Preise für Privatstunden",
+        "heading": "Katalog für Privatstunden",
+        "subheader": "Feste Gesamtpreise pro Dauer. Leere Felder füllen keinen Preis automatisch aus.",
+        "resort": "Skigebiet",
+        "currency": "Währung",
+        "currencyHint": "Die Währung des Gebiets wird beim Erstellen einer Buchung vorgeschlagen.",
+        "price2h": "2 Stunden",
+        "price2hHelper": "MORNING 2 HS / AFTERNOON 2 HS",
+        "priceHalfDay": "Halbtag (3 h)",
+        "priceHalfDayHelper": "MORNING / AFTERNOON",
+        "priceFullDay": "Ganzer Tag (6 h)",
+        "priceFullDayHelper": "ALL DAY",
+        "save": "Speichern",
+        "saving": "Speichern…",
+        "saveSuccess": "Preise gespeichert.",
+        "saveError": "Preise konnten nicht gespeichert werden.",
+        "loadError": "Preise konnten nicht geladen werden.",
+        "invalidAmounts": "Prüfe, dass alle Beträge gültige Zahlen sind (≥ 0).",
+        "info": "Lege feste Gesamtpreise für Privatstunden pro Skigebiet und Währung fest. Beim Erstellen einer Buchung wird der Preis anhand der gewählten Zeit und der Währung des Gebiets automatisch ausgefüllt, bleibt aber bearbeitbar."
+    },
     "adminBookings": {
         "gearDetail": {
             "pageTitle": "Admin: Ausrüstungsbuchung #{{id}}",

@@ -89,6 +89,7 @@ const ADMIN_NAV_ITEMS = [
     children: [
       { title: 'rental products', path: PATH_DASHBOARD.admin.rental },
       { title: 'group lessons by resort', path: PATH_DASHBOARD.admin.groupLessonResorts },
+      { title: 'group lesson classes', path: PATH_DASHBOARD.admin.groupLessonClasses },
     ],
   },
   {
@@ -161,6 +162,7 @@ const RESORT_ADMIN_NAV_ITEMS = [
   { title: 'user chats', path: PATH_DASHBOARD.admin.userChats, icon: NAV_ICONS.chat },
   { title: 'rental products', path: PATH_DASHBOARD.admin.rental, icon: NAV_ICONS.ecommerce },
   { title: 'group lessons by resort', path: PATH_DASHBOARD.admin.groupLessonResorts, icon: NAV_ICONS.calendar },
+  { title: 'group lesson classes', path: PATH_DASHBOARD.admin.groupLessonClasses, icon: NAV_ICONS.calendar },
   { title: 'pricing', path: PATH_DASHBOARD.admin.pricing, icon: NAV_ICONS.invoice },
 ];
 

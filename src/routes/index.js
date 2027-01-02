@@ -532,6 +532,7 @@ export default function Router() {
                 { path: 'group-lesson-resorts', element: <AdminGroupLessonResorts /> },
                 { path: 'group-lesson-resorts/new', element: <AdminGroupLessonResortDetail /> },
                 { path: 'group-lesson-resorts/:id', element: <AdminGroupLessonResortDetail /> },
+                { path: 'group-lesson-classes', element: <AdminGroupLessonClasses /> },
                 { path: 'resort-certificates', element: <AdminResortCertificates /> },
                 { path: 'clinics', element: <AdminClinics /> },
                 { path: 'clinics/:id', element: <AdminClinicDetail /> },
@@ -735,6 +736,7 @@ const RentalShopDiscounts = Loadable(lazy(() => import('../pages/dashboard/Renta
 const RentalShopSettings = Loadable(lazy(() => import('../pages/dashboard/RentalShopSettings')));
 const AdminGroupLessonResorts = Loadable(lazy(() => import('../pages/dashboard/AdminGroupLessonResorts')));
 const AdminGroupLessonResortDetail = Loadable(lazy(() => import('../pages/dashboard/AdminGroupLessonResortDetail')));
+const AdminGroupLessonClasses = Loadable(lazy(() => import('../pages/dashboard/AdminGroupLessonClasses')));
 const AdminResortCertificates = Loadable(lazy(() => import('../pages/dashboard/AdminResortCertificates')));
 const AdminClinics = Loadable(lazy(() => import('../pages/dashboard/AdminClinics')));
 const AdminClinicDetail = Loadable(lazy(() => import('../pages/dashboard/AdminClinicDetail')));

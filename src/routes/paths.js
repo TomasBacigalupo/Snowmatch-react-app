@@ -196,6 +196,7 @@ export const PATH_DASHBOARD = {
     groupLessonResorts: path(ROOTS_DASHBOARD, '/admin/group-lesson-resorts'),
     groupLessonResortNew: path(ROOTS_DASHBOARD, '/admin/group-lesson-resorts/new'),
     groupLessonResort: (id) => path(ROOTS_DASHBOARD, `/admin/group-lesson-resorts/${id}`),
+    groupLessonClasses: path(ROOTS_DASHBOARD, '/admin/group-lesson-classes'),
     resortCertificates: path(ROOTS_DASHBOARD, '/admin/resort-certificates'),
     clinics: path(ROOTS_DASHBOARD, '/admin/clinics'),
     clinicDetail: (id) => path(ROOTS_DASHBOARD, `/admin/clinics/${id}`),

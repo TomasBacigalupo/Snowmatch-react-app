@@ -39,6 +39,7 @@ describe('canAccessDashboardPath', () => {
     expect(canAccessDashboardPath(resortAdmin, '/dashboard/admin/42/confirm')).toBe(true);
     expect(canAccessDashboardPath(resortAdmin, '/dashboard/admin/user-chats/abc')).toBe(true);
     expect(canAccessDashboardPath(resortAdmin, '/dashboard/admin/group-lesson-resorts/9')).toBe(true);
+    expect(canAccessDashboardPath(resortAdmin, '/dashboard/admin/group-lesson-classes')).toBe(true);
     expect(canAccessDashboardPath(resortAdmin, '/dashboard/admin/agency-admins')).toBe(false);
     expect(canAccessDashboardPath(resortAdmin, '/dashboard/admin/bookings/equipos')).toBe(false);
     expect(canAccessDashboardPath(resortAdmin, '/dashboard/admin/bookings/new')).toBe(false);

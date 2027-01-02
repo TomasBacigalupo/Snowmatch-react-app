@@ -23,6 +23,7 @@ const RESORT_ADMIN_EXACT_PATHS = new Set([
   '/dashboard/admin/rental',
   '/dashboard/admin/group-lesson-resorts',
   '/dashboard/admin/group-lesson-resorts/new',
+  '/dashboard/admin/group-lesson-classes',
   '/dashboard/admin/pricing',
   '/dashboard/user/profile',
   '/dashboard/user/account',

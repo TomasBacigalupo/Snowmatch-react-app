@@ -132,6 +132,7 @@ export default function NavbarVerticalWithSearch({ isOpenSidebar, onCloseSidebar
               { title: 'rental products', path: PATH_DASHBOARD.admin.rental },
               { title: 'rental providers', path: PATH_DASHBOARD.admin.rentalProviders },
               { title: 'group lessons by resort', path: PATH_DASHBOARD.admin.groupLessonResorts },
+              { title: 'group lesson classes', path: PATH_DASHBOARD.admin.groupLessonClasses },
               { title: 'resort admins', path: PATH_DASHBOARD.admin.resortAdmins },
               { title: 'rental admins', path: PATH_DASHBOARD.admin.rentalAdmins },
               { title: 'user calendars', path: PATH_DASHBOARD.admin.userCalendars },
@@ -148,6 +149,7 @@ export default function NavbarVerticalWithSearch({ isOpenSidebar, onCloseSidebar
             { title: 'user chats', path: PATH_DASHBOARD.admin.userChats, icon: ICONS.chat },
             { title: 'rental products', path: PATH_DASHBOARD.admin.rental, icon: ICONS.ecommerce },
             { title: 'group lessons by resort', path: PATH_DASHBOARD.admin.groupLessonResorts, icon: ICONS.calendar },
+            { title: 'group lesson classes', path: PATH_DASHBOARD.admin.groupLessonClasses, icon: ICONS.calendar },
           ],
         })
     }
